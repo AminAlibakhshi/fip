@@ -69,7 +69,6 @@ const ROLE_MAP = rawRoleMetrics as Record<string, RoleMetrics>;
 const CLUBS = Array.from(new Set(PLAYERS.map((p) => p.team))).sort();
 const POSITIONS: PositionFilter[] = ["ALL", "GK", "DEF", "MID", "FWD"];
 
-// Smart position rules per sort metric
 const SORT_RULES: Record<
   SortKey,
   { allowed: PlayerPos[]; defaultPos: PositionFilter; note: string | null }
@@ -152,14 +151,16 @@ export default function HomePage() {
   const allowAllTab = rule.allowed.length > 1;
 
   function handleSortChange(nextSort: SortKey) {
+    const prevRule = SORT_RULES[sortBy];
+    const nextRule = SORT_RULES[nextSort];
     setSortBy(nextSort);
     setVisibleCount(24);
-    const nextRule = SORT_RULES[nextSort];
+
     if (nextRule.allowed.length === 1) {
       setPosition(nextRule.allowed[0]);
     } else if (
-      position !== "ALL" &&
-      !nextRule.allowed.includes(position)
+      prevRule.allowed.length === 1 ||
+      (position !== "ALL" && !nextRule.allowed.includes(position))
     ) {
       setPosition(nextRule.defaultPos);
     }

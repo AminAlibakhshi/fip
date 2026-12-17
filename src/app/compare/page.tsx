@@ -81,26 +81,55 @@ function getName(p: PlayerRecord): string {
 function PlayerPicker({
   label,
   selected,
+  otherPlayer,
   onSelect,
   accent,
 }: {
   label: string;
   selected: PlayerRecord | null;
+  otherPlayer: PlayerRecord | null;
   onSelect: (p: PlayerRecord | null) => void;
   accent: "emerald" | "sky";
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [samePosOnly, setSamePosOnly] = useState(false);
+
+  const isGkLocked = otherPlayer?.position === "GK";
+  const isOutfieldLocked = !!otherPlayer && otherPlayer.position !== "GK";
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return PLAYERS.slice(0, 8);
-    return PLAYERS.filter(
-      (p) =>
+
+    const pool = PLAYERS.filter((p) => {
+      // Never allow comparing a player with themselves
+      if (otherPlayer && p.id === otherPlayer.id) return false;
+      // Strict GK <-> Outfield separation
+      if (isGkLocked && p.position !== "GK") return false;
+      if (isOutfieldLocked && p.position === "GK") return false;
+      // Optional same-position filter for outfielders
+      if (isOutfieldLocked && samePosOnly && otherPlayer && p.position !== otherPlayer.position) {
+        return false;
+      }
+      if (!q) return true;
+      return (
         getName(p).toLowerCase().includes(q) ||
         p.team.toLowerCase().includes(q)
-    ).slice(0, 10);
-  }, [query]);
+      );
+    });
+
+    // Prioritize same-position players first, then higher minutes
+    return pool
+      .sort((a, b) => {
+        if (otherPlayer) {
+          const aSame = a.position === otherPlayer.position ? 1 : 0;
+          const bSame = b.position === otherPlayer.position ? 1 : 0;
+          if (aSame !== bSame) return bSame - aSame;
+        }
+        return b.minutes - a.minutes;
+      })
+      .slice(0, 10);
+  }, [query, otherPlayer, isGkLocked, isOutfieldLocked, samePosOnly]);
 
   const badgeClass =
     accent === "emerald"
@@ -109,14 +138,27 @@ function PlayerPicker({
 
   const selectedRole = selected ? ROLE_MAP[String(selected.id)] : null;
 
+  const placeholderText = isGkLocked
+    ? "Search Goalkeepers only..."
+    : isOutfieldLocked
+      ? `Search outfield players (${otherPlayer?.position} shown first)...`
+      : "Search player or club...";
+
   return (
     <div className="relative rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <span
-          className={`rounded-md border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${badgeClass}`}
-        >
-          {label}
-        </span>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span
+            className={`rounded-md border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${badgeClass}`}
+          >
+            {label}
+          </span>
+          {!selected && isGkLocked && (
+            <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+              GK only
+            </span>
+          )}
+        </div>
         {selected && (
           <button
             type="button"
@@ -206,14 +248,27 @@ function PlayerPicker({
               setQuery(e.target.value);
               setOpen(true);
             }}
-            placeholder="Search player or club..."
+            placeholder={placeholderText}
             className="w-full rounded-xl border border-white/10 bg-slate-950/90 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
           />
+
+          {isOutfieldLocked && otherPlayer && (
+            <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-400 select-none">
+              <input
+                type="checkbox"
+                checked={samePosOnly}
+                onChange={(e) => setSamePosOnly(e.target.checked)}
+                className="h-3.5 w-3.5 accent-emerald-500"
+              />
+              Same position only ({otherPlayer.position})
+            </label>
+          )}
+
           {open && (
             <div className="absolute left-5 right-5 z-30 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-white/10 bg-slate-950 shadow-2xl">
               {suggestions.length === 0 ? (
                 <div className="p-3.5 text-xs text-slate-400">
-                  No matches found.
+                  No compatible players found.
                 </div>
               ) : (
                 suggestions.map((p) => (
@@ -286,39 +341,69 @@ function CompareContent() {
     if (palmer) setPlayerB(palmer);
   }
 
+  // Block invalid comparisons (GK vs Outfield, or identical player)
+  const isGkOutfieldMismatch =
+    !!playerA &&
+    !!playerB &&
+    (playerA.position === "GK") !== (playerB.position === "GK");
+  const isSamePlayer = !!playerA && !!playerB && playerA.id === playerB.id;
+  const isValidPair =
+    !!playerA && !!playerB && !isGkOutfieldMismatch && !isSamePlayer;
+
   const roleA = playerA ? ROLE_MAP[String(playerA.id)] : null;
   const roleB = playerB ? ROLE_MAP[String(playerB.id)] : null;
 
   const compareMode: "GK" | "DEF" | "ATT" =
-    playerA && playerB && playerA.position === "GK" && playerB.position === "GK"
+    isValidPair && playerA.position === "GK" && playerB.position === "GK"
       ? "GK"
-      : playerA &&
-          playerB &&
-          playerA.position === "DEF" &&
-          playerB.position === "DEF"
+      : isValidPair && playerA.position === "DEF" && playerB.position === "DEF"
         ? "DEF"
         : "ATT";
 
-  const metrics: MetricRow[] =
-    playerA && playerB
-      ? compareMode === "GK" && roleA && roleB
+  const metrics: MetricRow[] = isValidPair
+    ? compareMode === "GK" && roleA && roleB
+      ? [
+          {
+            label: "Goals Prevented / 90",
+            a: roleA.per90.goals_prevented_p90,
+            b: roleB.per90.goals_prevented_p90,
+            signed: true,
+          },
+          {
+            label: "Clean Sheets / 90",
+            a: roleA.per90.clean_sheets_p90,
+            b: roleB.per90.clean_sheets_p90,
+          },
+          {
+            label: "Goals Conceded / 90 (↓)",
+            a: roleA.per90.goals_conceded_p90,
+            b: roleB.per90.goals_conceded_p90,
+            invert: true,
+          },
+          {
+            label: "xGC / 90 (↓)",
+            a: roleA.per90.xgc_p90,
+            b: roleB.per90.xgc_p90,
+            invert: true,
+          },
+          {
+            label: "Saves / 90",
+            a: roleA.per90.saves_p90,
+            b: roleB.per90.saves_p90,
+          },
+          {
+            label: "BPS / 90",
+            a: roleA.per90.bps_p90,
+            b: roleB.per90.bps_p90,
+            decimals: 1,
+          },
+        ]
+      : compareMode === "DEF" && roleA && roleB
         ? [
-            {
-              label: "Goals Prevented / 90",
-              a: roleA.per90.goals_prevented_p90,
-              b: roleB.per90.goals_prevented_p90,
-              signed: true,
-            },
             {
               label: "Clean Sheets / 90",
               a: roleA.per90.clean_sheets_p90,
               b: roleB.per90.clean_sheets_p90,
-            },
-            {
-              label: "Goals Conceded / 90 (↓)",
-              a: roleA.per90.goals_conceded_p90,
-              b: roleB.per90.goals_conceded_p90,
-              invert: true,
             },
             {
               label: "xGC / 90 (↓)",
@@ -327,9 +412,10 @@ function CompareContent() {
               invert: true,
             },
             {
-              label: "Saves / 90",
-              a: roleA.per90.saves_p90,
-              b: roleB.per90.saves_p90,
+              label: "Goals Conceded / 90 (↓)",
+              a: roleA.per90.goals_conceded_p90,
+              b: roleB.per90.goals_conceded_p90,
+              invert: true,
             },
             {
               label: "BPS / 90",
@@ -337,78 +423,57 @@ function CompareContent() {
               b: roleB.per90.bps_p90,
               decimals: 1,
             },
+            {
+              label: "xA / 90",
+              a: playerA.per90.xa_p90,
+              b: playerB.per90.xa_p90,
+            },
+            {
+              label: "xGI / 90",
+              a: playerA.per90.xgi_p90,
+              b: playerB.per90.xgi_p90,
+            },
           ]
-        : compareMode === "DEF" && roleA && roleB
-          ? [
-              {
-                label: "Clean Sheets / 90",
-                a: roleA.per90.clean_sheets_p90,
-                b: roleB.per90.clean_sheets_p90,
-              },
-              {
-                label: "xGC / 90 (↓)",
-                a: roleA.per90.xgc_p90,
-                b: roleB.per90.xgc_p90,
-                invert: true,
-              },
-              {
-                label: "Goals Conceded / 90 (↓)",
-                a: roleA.per90.goals_conceded_p90,
-                b: roleB.per90.goals_conceded_p90,
-                invert: true,
-              },
-              {
-                label: "BPS / 90",
-                a: roleA.per90.bps_p90,
-                b: roleB.per90.bps_p90,
-                decimals: 1,
-              },
-              {
-                label: "xA / 90",
-                a: playerA.per90.xa_p90,
-                b: playerB.per90.xa_p90,
-              },
-              {
-                label: "xGI / 90",
-                a: playerA.per90.xgi_p90,
-                b: playerB.per90.xgi_p90,
-              },
-            ]
-          : [
-              {
-                label: "Goals / 90",
-                a: playerA.per90.goals_p90,
-                b: playerB.per90.goals_p90,
-              },
-              {
-                label: "Assists / 90",
-                a: playerA.per90.assists_p90,
-                b: playerB.per90.assists_p90,
-              },
-              {
-                label: "xG / 90",
-                a: playerA.per90.xg_p90,
-                b: playerB.per90.xg_p90,
-              },
-              {
-                label: "xA / 90",
-                a: playerA.per90.xa_p90,
-                b: playerB.per90.xa_p90,
-              },
-              {
-                label: "xGI / 90",
-                a: playerA.per90.xgi_p90,
-                b: playerB.per90.xgi_p90,
-              },
-            ]
-      : [];
+        : [
+            {
+              label: "Goals / 90",
+              a: playerA.per90.goals_p90,
+              b: playerB.per90.goals_p90,
+            },
+            {
+              label: "Assists / 90",
+              a: playerA.per90.assists_p90,
+              b: playerB.per90.assists_p90,
+            },
+            {
+              label: "xG / 90",
+              a: playerA.per90.xg_p90,
+              b: playerB.per90.xg_p90,
+            },
+            {
+              label: "xA / 90",
+              a: playerA.per90.xa_p90,
+              b: playerB.per90.xa_p90,
+            },
+            {
+              label: "xGI / 90",
+              a: playerA.per90.xgi_p90,
+              b: playerB.per90.xgi_p90,
+            },
+          ]
+    : [];
 
   const bothEligible =
-    !!playerA && !!playerB && playerA.minutes >= 600 && playerB.minutes >= 600;
+    isValidPair && playerA.minutes >= 600 && playerB.minutes >= 600;
 
   let radarAxes: RadarAxis[] = [];
-  if (playerA && playerB) {
-    if (compareMode === "GK" && bothEligible && roleA?.percentiles && roleB?.percentiles) {
+  if (isValidPair) {
+    if (
+      compareMode === "GK" &&
+      bothEligible &&
+      roleA?.percentiles &&
+      roleB?.percentiles
+    ) {
       radarAxes = [
         {
           label: "Prevented/90",
@@ -520,8 +585,8 @@ function CompareContent() {
             Head-to-Head Compare
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Metrics and radar axes automatically adapt for Goalkeepers,
-            Defenders, and Attackers.
+            Goalkeepers compare strictly with Goalkeepers; outfield metrics and
+            radar axes adapt automatically by role.
           </p>
         </div>
 
@@ -541,18 +606,47 @@ function CompareContent() {
         <PlayerPicker
           label="Player A"
           selected={playerA}
+          otherPlayer={playerB}
           onSelect={setPlayerA}
           accent="emerald"
         />
         <PlayerPicker
           label="Player B"
           selected={playerB}
+          otherPlayer={playerA}
           onSelect={setPlayerB}
           accent="sky"
         />
       </div>
 
-      {playerA && playerB ? (
+      {/* Incompatible Pair Guardrail */}
+      {isGkOutfieldMismatch && playerA && playerB && (
+        <div className="mt-6 rounded-3xl border border-rose-500/35 bg-rose-500/10 p-6 text-center">
+          <h2 className="text-base font-bold text-rose-200">
+            Incompatible Positions ({playerA.position} vs {playerB.position})
+          </h2>
+          <p className="mt-2 text-sm text-slate-300">
+            Goalkeepers cannot be compared directly with outfield players.
+            Please choose two Goalkeepers or two outfield players.
+          </p>
+          <button
+            type="button"
+            onClick={() => setPlayerB(null)}
+            className="mt-4 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+          >
+            Clear Player B & Pick a {playerA.position}
+          </button>
+        </div>
+      )}
+
+      {isSamePlayer && (
+        <div className="mt-6 rounded-3xl border border-amber-500/35 bg-amber-500/10 p-6 text-center text-sm text-amber-200">
+          You selected the same player on both sides. Clear one side to choose a
+          different player.
+        </div>
+      )}
+
+      {isValidPair && playerA && playerB ? (
         <div className="mt-6 space-y-6">
           {/* Warnings */}
           {(playerA.position !== playerB.position ||
@@ -628,7 +722,6 @@ function CompareContent() {
                   const aLeads = m.invert ? m.a < m.b : m.a > m.b;
                   const bLeads = m.invert ? m.b < m.a : m.b > m.a;
 
-                  // Safe bar scaling even for negative values like Goals Prevented
                   const minVal = Math.min(m.a, m.b, 0);
                   const shiftA = m.a - minVal;
                   const shiftB = m.b - minVal;
@@ -755,12 +848,12 @@ function CompareContent() {
             )}
           </div>
         </div>
-      ) : (
+      ) : !isGkOutfieldMismatch && !isSamePlayer ? (
         <div className="mt-6 rounded-3xl border border-dashed border-white/10 p-12 text-center text-sm text-slate-400">
-          Select two players above to compare their portraits, role-aware radar
-          overlays, and Premier League 2024/25 per-90 profiles.
+          Select two compatible players above to compare their portraits,
+          role-aware radar overlays, and Premier League 2024/25 per-90 profiles.
         </div>
-      )}
+      ) : null}
     </main>
   );
 }

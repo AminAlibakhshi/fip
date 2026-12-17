@@ -26,22 +26,27 @@ export default function RadarChart({
 
   const cx = size / 2;
   const cy = size / 2;
-  const radius = size * 0.34;
+  const radius = size * 0.33;
+  const labelRadius = radius + 24;
   const rings = [25, 50, 75, 100];
 
-  const pointAt = (index: number, pct: number) => {
+  const pointAt = (index: number, r: number) => {
     const angle = (Math.PI * 2 * index) / count - Math.PI / 2;
-    const r = (Math.max(0, Math.min(100, pct)) / 100) * radius;
     return {
       x: cx + r * Math.cos(angle),
       y: cy + r * Math.sin(angle),
     };
   };
 
+  const pctPointAt = (index: number, pct: number) => {
+    const r = (Math.max(0, Math.min(100, pct)) / 100) * radius;
+    return pointAt(index, r);
+  };
+
   const buildPolygon = (values: number[]) =>
     values
       .map((v, i) => {
-        const pt = pointAt(i, v);
+        const pt = pctPointAt(i, v);
         return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
       })
       .join(" ");
@@ -51,7 +56,7 @@ export default function RadarChart({
   const polyB = hasB ? buildPolygon(axes.map((a) => a.valueB ?? 0)) : null;
 
   return (
-    <div className="flex flex-col items-center px-6 py-3">
+    <div className="flex flex-col items-center px-10 py-4">
       <svg
         width={size}
         height={size}
@@ -71,14 +76,21 @@ export default function RadarChart({
 
         {/* Axis spokes & cleanly separated outer labels */}
         {axes.map((axis, i) => {
-          const outer = pointAt(i, 100);
-          const labelPt = pointAt(i, 128);
-          const dx = labelPt.x - cx;
-          const dy = labelPt.y - cy;
+          const outer = pointAt(i, radius);
+          const rawLabel = pointAt(i, labelRadius);
+          const dx = rawLabel.x - cx;
+          const dy = rawLabel.y - cy;
 
-          const textAnchor: "start" | "middle" | "end" =
-            Math.abs(dx) < 12 ? "middle" : dx > 0 ? "start" : "end";
-          const yOffset = dy < -radius ? -8 : dy > radius ? 10 : 0;
+          const isTopOrBottom = Math.abs(dx) < 14;
+          const textAnchor: "start" | "middle" | "end" = isTopOrBottom
+            ? "middle"
+            : dx > 0
+              ? "start"
+              : "end";
+
+          const xOffset = isTopOrBottom ? 0 : dx > 0 ? 6 : -6;
+          const yOffset =
+            dy < -radius * 0.6 ? -8 : dy > radius * 0.6 ? 10 : 0;
 
           return (
             <g key={axis.label}>
@@ -91,8 +103,8 @@ export default function RadarChart({
                 strokeWidth={1}
               />
               <text
-                x={labelPt.x}
-                y={labelPt.y + yOffset}
+                x={rawLabel.x + xOffset}
+                y={rawLabel.y + yOffset}
                 textAnchor={textAnchor}
                 dominantBaseline="middle"
                 className="fill-slate-300 text-[11px] font-medium"
@@ -114,7 +126,7 @@ export default function RadarChart({
               strokeWidth={2}
             />
             {axes.map((axis, i) => {
-              const pt = pointAt(i, axis.valueB ?? 0);
+              const pt = pctPointAt(i, axis.valueB ?? 0);
               return (
                 <circle
                   key={`b-${axis.label}`}
@@ -138,7 +150,7 @@ export default function RadarChart({
             strokeWidth={2.2}
           />
           {axes.map((axis, i) => {
-            const pt = pointAt(i, axis.valueA);
+            const pt = pctPointAt(i, axis.valueA);
             return (
               <circle
                 key={`a-${axis.label}`}
@@ -153,7 +165,7 @@ export default function RadarChart({
       </svg>
 
       {/* Legend */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-300">
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-300">
         <span className="flex items-center gap-1.5">
           <span
             className="inline-block h-2.5 w-2.5 rounded-full"
