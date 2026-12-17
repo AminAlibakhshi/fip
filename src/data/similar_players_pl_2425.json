@@ -1,0 +1,8142 @@
+{
+  "15": [
+    {
+      "id": 347,
+      "similarity": 87.5
+    },
+    {
+      "id": 554,
+      "similarity": 78.1
+    },
+    {
+      "id": 325,
+      "similarity": 77.7
+    },
+    {
+      "id": 383,
+      "similarity": 77.1
+    },
+    {
+      "id": 201,
+      "similarity": 76.8
+    }
+  ],
+  "201": [
+    {
+      "id": 383,
+      "similarity": 93.1
+    },
+    {
+      "id": 358,
+      "similarity": 90.3
+    },
+    {
+      "id": 185,
+      "similarity": 88.3
+    },
+    {
+      "id": 47,
+      "similarity": 86.0
+    },
+    {
+      "id": 310,
+      "similarity": 85.2
+    }
+  ],
+  "235": [
+    {
+      "id": 443,
+      "similarity": 93.7
+    },
+    {
+      "id": 413,
+      "similarity": 92.6
+    },
+    {
+      "id": 185,
+      "similarity": 88.9
+    },
+    {
+      "id": 152,
+      "similarity": 87.2
+    },
+    {
+      "id": 310,
+      "similarity": 80.0
+    }
+  ],
+  "248": [
+    {
+      "id": 283,
+      "similarity": 97.1
+    },
+    {
+      "id": 508,
+      "similarity": 91.8
+    },
+    {
+      "id": 304,
+      "similarity": 85.1
+    },
+    {
+      "id": 513,
+      "similarity": 82.1
+    },
+    {
+      "id": 47,
+      "similarity": 80.6
+    }
+  ],
+  "443": [
+    {
+      "id": 235,
+      "similarity": 93.7
+    },
+    {
+      "id": 185,
+      "similarity": 89.1
+    },
+    {
+      "id": 413,
+      "similarity": 87.9
+    },
+    {
+      "id": 310,
+      "similarity": 83.5
+    },
+    {
+      "id": 152,
+      "similarity": 82.5
+    }
+  ],
+  "91": [
+    {
+      "id": 488,
+      "similarity": 89.0
+    },
+    {
+      "id": 521,
+      "similarity": 83.7
+    },
+    {
+      "id": 14,
+      "similarity": 81.0
+    },
+    {
+      "id": 568,
+      "similarity": 70.7
+    },
+    {
+      "id": 293,
+      "similarity": 68.2
+    }
+  ],
+  "146": [
+    {
+      "id": 554,
+      "similarity": 89.2
+    },
+    {
+      "id": 304,
+      "similarity": 87.5
+    },
+    {
+      "id": 358,
+      "similarity": 86.6
+    },
+    {
+      "id": 47,
+      "similarity": 85.3
+    },
+    {
+      "id": 508,
+      "similarity": 85.2
+    }
+  ],
+  "47": [
+    {
+      "id": 304,
+      "similarity": 94.3
+    },
+    {
+      "id": 358,
+      "similarity": 92.8
+    },
+    {
+      "id": 383,
+      "similarity": 88.5
+    },
+    {
+      "id": 508,
+      "similarity": 87.5
+    },
+    {
+      "id": 201,
+      "similarity": 86.0
+    }
+  ],
+  "383": [
+    {
+      "id": 358,
+      "similarity": 95.1
+    },
+    {
+      "id": 201,
+      "similarity": 93.1
+    },
+    {
+      "id": 554,
+      "similarity": 89.4
+    },
+    {
+      "id": 47,
+      "similarity": 88.5
+    },
+    {
+      "id": 304,
+      "similarity": 84.8
+    }
+  ],
+  "185": [
+    {
+      "id": 413,
+      "similarity": 90.2
+    },
+    {
+      "id": 443,
+      "similarity": 89.1
+    },
+    {
+      "id": 235,
+      "similarity": 88.9
+    },
+    {
+      "id": 201,
+      "similarity": 88.3
+    },
+    {
+      "id": 310,
+      "similarity": 87.4
+    }
+  ],
+  "152": [
+    {
+      "id": 413,
+      "similarity": 93.9
+    },
+    {
+      "id": 235,
+      "similarity": 87.2
+    },
+    {
+      "id": 185,
+      "similarity": 86.4
+    },
+    {
+      "id": 47,
+      "similarity": 84.4
+    },
+    {
+      "id": 443,
+      "similarity": 82.5
+    }
+  ],
+  "14": [
+    {
+      "id": 488,
+      "similarity": 90.6
+    },
+    {
+      "id": 568,
+      "similarity": 84.3
+    },
+    {
+      "id": 521,
+      "similarity": 82.7
+    },
+    {
+      "id": 293,
+      "similarity": 82.1
+    },
+    {
+      "id": 91,
+      "similarity": 81.0
+    }
+  ],
+  "554": [
+    {
+      "id": 383,
+      "similarity": 89.4
+    },
+    {
+      "id": 146,
+      "similarity": 89.2
+    },
+    {
+      "id": 358,
+      "similarity": 88.4
+    },
+    {
+      "id": 201,
+      "similarity": 83.6
+    },
+    {
+      "id": 47,
+      "similarity": 83.1
+    }
+  ],
+  "413": [
+    {
+      "id": 152,
+      "similarity": 93.9
+    },
+    {
+      "id": 235,
+      "similarity": 92.6
+    },
+    {
+      "id": 185,
+      "similarity": 90.2
+    },
+    {
+      "id": 443,
+      "similarity": 87.9
+    },
+    {
+      "id": 201,
+      "similarity": 82.2
+    }
+  ],
+  "310": [
+    {
+      "id": 325,
+      "similarity": 90.0
+    },
+    {
+      "id": 185,
+      "similarity": 87.4
+    },
+    {
+      "id": 201,
+      "similarity": 85.2
+    },
+    {
+      "id": 443,
+      "similarity": 83.5
+    },
+    {
+      "id": 235,
+      "similarity": 80.0
+    }
+  ],
+  "293": [
+    {
+      "id": 568,
+      "similarity": 96.0
+    },
+    {
+      "id": 14,
+      "similarity": 82.1
+    },
+    {
+      "id": 764,
+      "similarity": 79.6
+    },
+    {
+      "id": 521,
+      "similarity": 76.5
+    },
+    {
+      "id": 488,
+      "similarity": 76.4
+    }
+  ],
+  "347": [
+    {
+      "id": 15,
+      "similarity": 87.5
+    },
+    {
+      "id": 325,
+      "similarity": 74.1
+    },
+    {
+      "id": 310,
+      "similarity": 70.2
+    },
+    {
+      "id": 554,
+      "similarity": 68.6
+    },
+    {
+      "id": 201,
+      "similarity": 67.7
+    }
+  ],
+  "513": [
+    {
+      "id": 248,
+      "similarity": 82.1
+    },
+    {
+      "id": 283,
+      "similarity": 81.5
+    },
+    {
+      "id": 508,
+      "similarity": 80.5
+    },
+    {
+      "id": 152,
+      "similarity": 79.1
+    },
+    {
+      "id": 304,
+      "similarity": 78.0
+    }
+  ],
+  "508": [
+    {
+      "id": 283,
+      "similarity": 94.5
+    },
+    {
+      "id": 304,
+      "similarity": 92.6
+    },
+    {
+      "id": 248,
+      "similarity": 91.8
+    },
+    {
+      "id": 47,
+      "similarity": 87.5
+    },
+    {
+      "id": 146,
+      "similarity": 85.2
+    }
+  ],
+  "568": [
+    {
+      "id": 293,
+      "similarity": 96.0
+    },
+    {
+      "id": 14,
+      "similarity": 84.3
+    },
+    {
+      "id": 521,
+      "similarity": 79.7
+    },
+    {
+      "id": 488,
+      "similarity": 79.2
+    },
+    {
+      "id": 764,
+      "similarity": 78.2
+    }
+  ],
+  "764": [
+    {
+      "id": 204,
+      "similarity": 92.0
+    },
+    {
+      "id": 293,
+      "similarity": 79.6
+    },
+    {
+      "id": 568,
+      "similarity": 78.2
+    },
+    {
+      "id": 513,
+      "similarity": 68.8
+    },
+    {
+      "id": 248,
+      "similarity": 66.4
+    }
+  ],
+  "521": [
+    {
+      "id": 488,
+      "similarity": 87.8
+    },
+    {
+      "id": 91,
+      "similarity": 83.7
+    },
+    {
+      "id": 14,
+      "similarity": 82.7
+    },
+    {
+      "id": 568,
+      "similarity": 79.7
+    },
+    {
+      "id": 293,
+      "similarity": 76.5
+    }
+  ],
+  "358": [
+    {
+      "id": 383,
+      "similarity": 95.1
+    },
+    {
+      "id": 47,
+      "similarity": 92.8
+    },
+    {
+      "id": 201,
+      "similarity": 90.3
+    },
+    {
+      "id": 304,
+      "similarity": 89.1
+    },
+    {
+      "id": 554,
+      "similarity": 88.4
+    }
+  ],
+  "304": [
+    {
+      "id": 47,
+      "similarity": 94.3
+    },
+    {
+      "id": 508,
+      "similarity": 92.6
+    },
+    {
+      "id": 358,
+      "similarity": 89.1
+    },
+    {
+      "id": 146,
+      "similarity": 87.5
+    },
+    {
+      "id": 283,
+      "similarity": 87.5
+    }
+  ],
+  "325": [
+    {
+      "id": 310,
+      "similarity": 90.0
+    },
+    {
+      "id": 185,
+      "similarity": 78.7
+    },
+    {
+      "id": 396,
+      "similarity": 78.0
+    },
+    {
+      "id": 15,
+      "similarity": 77.7
+    },
+    {
+      "id": 201,
+      "similarity": 77.7
+    }
+  ],
+  "396": [
+    {
+      "id": 325,
+      "similarity": 78.0
+    },
+    {
+      "id": 310,
+      "similarity": 72.2
+    },
+    {
+      "id": 443,
+      "similarity": 68.3
+    },
+    {
+      "id": 185,
+      "similarity": 65.2
+    },
+    {
+      "id": 235,
+      "similarity": 64.0
+    }
+  ],
+  "283": [
+    {
+      "id": 248,
+      "similarity": 97.1
+    },
+    {
+      "id": 508,
+      "similarity": 94.5
+    },
+    {
+      "id": 304,
+      "similarity": 87.5
+    },
+    {
+      "id": 47,
+      "similarity": 82.8
+    },
+    {
+      "id": 146,
+      "similarity": 81.9
+    }
+  ],
+  "488": [
+    {
+      "id": 14,
+      "similarity": 90.6
+    },
+    {
+      "id": 91,
+      "similarity": 89.0
+    },
+    {
+      "id": 521,
+      "similarity": 87.8
+    },
+    {
+      "id": 568,
+      "similarity": 79.2
+    },
+    {
+      "id": 293,
+      "similarity": 76.4
+    }
+  ],
+  "204": [
+    {
+      "id": 764,
+      "similarity": 92.0
+    },
+    {
+      "id": 293,
+      "similarity": 73.6
+    },
+    {
+      "id": 568,
+      "similarity": 72.6
+    },
+    {
+      "id": 248,
+      "similarity": 69.9
+    },
+    {
+      "id": 513,
+      "similarity": 69.6
+    }
+  ],
+  "88": [
+    {
+      "id": 355,
+      "similarity": 76.8
+    },
+    {
+      "id": 506,
+      "similarity": 76.8
+    },
+    {
+      "id": 388,
+      "similarity": 73.2
+    },
+    {
+      "id": 369,
+      "similarity": 70.0
+    },
+    {
+      "id": 70,
+      "similarity": 69.3
+    }
+  ],
+  "524": [
+    {
+      "id": 120,
+      "similarity": 93.3
+    },
+    {
+      "id": 191,
+      "similarity": 87.0
+    },
+    {
+      "id": 189,
+      "similarity": 84.4
+    },
+    {
+      "id": 85,
+      "similarity": 84.2
+    },
+    {
+      "id": 767,
+      "similarity": 84.2
+    }
+  ],
+  "70": [
+    {
+      "id": 388,
+      "similarity": 82.4
+    },
+    {
+      "id": 504,
+      "similarity": 75.6
+    },
+    {
+      "id": 559,
+      "similarity": 75.2
+    },
+    {
+      "id": 231,
+      "similarity": 73.8
+    },
+    {
+      "id": 172,
+      "similarity": 71.4
+    }
+  ],
+  "339": [
+    {
+      "id": 194,
+      "similarity": 83.5
+    },
+    {
+      "id": 18,
+      "similarity": 83.3
+    },
+    {
+      "id": 200,
+      "similarity": 80.9
+    },
+    {
+      "id": 162,
+      "similarity": 79.9
+    },
+    {
+      "id": 187,
+      "similarity": 79.9
+    }
+  ],
+  "395": [
+    {
+      "id": 194,
+      "similarity": 86.1
+    },
+    {
+      "id": 326,
+      "similarity": 82.8
+    },
+    {
+      "id": 436,
+      "similarity": 82.7
+    },
+    {
+      "id": 81,
+      "similarity": 82.6
+    },
+    {
+      "id": 219,
+      "similarity": 82.5
+    }
+  ],
+  "573": [
+    {
+      "id": 415,
+      "similarity": 85.6
+    },
+    {
+      "id": 159,
+      "similarity": 79.4
+    },
+    {
+      "id": 3,
+      "similarity": 78.3
+    },
+    {
+      "id": 163,
+      "similarity": 68.3
+    },
+    {
+      "id": 380,
+      "similarity": 65.9
+    }
+  ],
+  "350": [
+    {
+      "id": 415,
+      "similarity": 67.9
+    },
+    {
+      "id": 573,
+      "similarity": 63.3
+    },
+    {
+      "id": 3,
+      "similarity": 63.0
+    },
+    {
+      "id": 163,
+      "similarity": 59.5
+    },
+    {
+      "id": 159,
+      "similarity": 56.8
+    }
+  ],
+  "211": [
+    {
+      "id": 533,
+      "similarity": 56.8
+    },
+    {
+      "id": 415,
+      "similarity": 56.0
+    },
+    {
+      "id": 350,
+      "similarity": 55.8
+    },
+    {
+      "id": 3,
+      "similarity": 55.5
+    },
+    {
+      "id": 498,
+      "similarity": 50.4
+    }
+  ],
+  "436": [
+    {
+      "id": 162,
+      "similarity": 83.1
+    },
+    {
+      "id": 395,
+      "similarity": 82.7
+    },
+    {
+      "id": 44,
+      "similarity": 82.3
+    },
+    {
+      "id": 339,
+      "similarity": 79.0
+    },
+    {
+      "id": 720,
+      "similarity": 78.8
+    }
+  ],
+  "255": [
+    {
+      "id": 36,
+      "similarity": 67.2
+    },
+    {
+      "id": 399,
+      "similarity": 66.3
+    },
+    {
+      "id": 105,
+      "similarity": 62.0
+    },
+    {
+      "id": 506,
+      "similarity": 61.1
+    },
+    {
+      "id": 388,
+      "similarity": 60.7
+    }
+  ],
+  "388": [
+    {
+      "id": 70,
+      "similarity": 82.4
+    },
+    {
+      "id": 504,
+      "similarity": 78.8
+    },
+    {
+      "id": 172,
+      "similarity": 76.3
+    },
+    {
+      "id": 88,
+      "similarity": 73.2
+    },
+    {
+      "id": 506,
+      "similarity": 71.9
+    }
+  ],
+  "162": [
+    {
+      "id": 194,
+      "similarity": 86.3
+    },
+    {
+      "id": 543,
+      "similarity": 85.1
+    },
+    {
+      "id": 720,
+      "similarity": 84.6
+    },
+    {
+      "id": 436,
+      "similarity": 83.1
+    },
+    {
+      "id": 395,
+      "similarity": 82.1
+    }
+  ],
+  "630": [
+    {
+      "id": 542,
+      "similarity": 85.7
+    },
+    {
+      "id": 572,
+      "similarity": 80.4
+    },
+    {
+      "id": 767,
+      "similarity": 80.3
+    },
+    {
+      "id": 524,
+      "similarity": 79.1
+    },
+    {
+      "id": 245,
+      "similarity": 78.9
+    }
+  ],
+  "650": [
+    {
+      "id": 437,
+      "similarity": 79.4
+    },
+    {
+      "id": 498,
+      "similarity": 73.4
+    },
+    {
+      "id": 49,
+      "similarity": 72.2
+    },
+    {
+      "id": 18,
+      "similarity": 70.0
+    },
+    {
+      "id": 194,
+      "similarity": 69.0
+    }
+  ],
+  "533": [
+    {
+      "id": 495,
+      "similarity": 70.7
+    },
+    {
+      "id": 172,
+      "similarity": 64.9
+    },
+    {
+      "id": 45,
+      "similarity": 62.5
+    },
+    {
+      "id": 163,
+      "similarity": 58.1
+    },
+    {
+      "id": 520,
+      "similarity": 58.0
+    }
+  ],
+  "85": [
+    {
+      "id": 567,
+      "similarity": 90.9
+    },
+    {
+      "id": 305,
+      "similarity": 87.3
+    },
+    {
+      "id": 52,
+      "similarity": 86.3
+    },
+    {
+      "id": 484,
+      "similarity": 86.2
+    },
+    {
+      "id": 677,
+      "similarity": 84.5
+    }
+  ],
+  "210": [
+    {
+      "id": 24,
+      "similarity": 86.5
+    },
+    {
+      "id": 369,
+      "similarity": 73.5
+    },
+    {
+      "id": 36,
+      "similarity": 71.9
+    },
+    {
+      "id": 418,
+      "similarity": 71.0
+    },
+    {
+      "id": 26,
+      "similarity": 70.4
+    }
+  ],
+  "231": [
+    {
+      "id": 32,
+      "similarity": 82.2
+    },
+    {
+      "id": 422,
+      "similarity": 76.6
+    },
+    {
+      "id": 409,
+      "similarity": 75.8
+    },
+    {
+      "id": 559,
+      "similarity": 75.7
+    },
+    {
+      "id": 26,
+      "similarity": 75.0
+    }
+  ],
+  "241": [
+    {
+      "id": 189,
+      "similarity": 86.8
+    },
+    {
+      "id": 288,
+      "similarity": 85.7
+    },
+    {
+      "id": 477,
+      "similarity": 85.3
+    },
+    {
+      "id": 191,
+      "similarity": 84.4
+    },
+    {
+      "id": 472,
+      "similarity": 84.2
+    }
+  ],
+  "200": [
+    {
+      "id": 380,
+      "similarity": 88.0
+    },
+    {
+      "id": 543,
+      "similarity": 83.7
+    },
+    {
+      "id": 580,
+      "similarity": 82.4
+    },
+    {
+      "id": 339,
+      "similarity": 80.9
+    },
+    {
+      "id": 162,
+      "similarity": 79.5
+    }
+  ],
+  "18": [
+    {
+      "id": 339,
+      "similarity": 83.3
+    },
+    {
+      "id": 194,
+      "similarity": 81.0
+    },
+    {
+      "id": 162,
+      "similarity": 78.2
+    },
+    {
+      "id": 720,
+      "similarity": 77.3
+    },
+    {
+      "id": 395,
+      "similarity": 76.9
+    }
+  ],
+  "422": [
+    {
+      "id": 32,
+      "similarity": 83.0
+    },
+    {
+      "id": 236,
+      "similarity": 78.1
+    },
+    {
+      "id": 231,
+      "similarity": 76.6
+    },
+    {
+      "id": 436,
+      "similarity": 76.5
+    },
+    {
+      "id": 145,
+      "similarity": 74.1
+    }
+  ],
+  "163": [
+    {
+      "id": 580,
+      "similarity": 79.0
+    },
+    {
+      "id": 159,
+      "similarity": 78.0
+    },
+    {
+      "id": 380,
+      "similarity": 75.5
+    },
+    {
+      "id": 520,
+      "similarity": 72.4
+    },
+    {
+      "id": 3,
+      "similarity": 70.8
+    }
+  ],
+  "144": [
+    {
+      "id": 120,
+      "similarity": 85.2
+    },
+    {
+      "id": 524,
+      "similarity": 83.5
+    },
+    {
+      "id": 85,
+      "similarity": 82.0
+    },
+    {
+      "id": 305,
+      "similarity": 82.0
+    },
+    {
+      "id": 44,
+      "similarity": 80.9
+    }
+  ],
+  "44": [
+    {
+      "id": 720,
+      "similarity": 83.5
+    },
+    {
+      "id": 436,
+      "similarity": 82.3
+    },
+    {
+      "id": 162,
+      "similarity": 81.4
+    },
+    {
+      "id": 144,
+      "similarity": 80.9
+    },
+    {
+      "id": 472,
+      "similarity": 79.2
+    }
+  ],
+  "415": [
+    {
+      "id": 573,
+      "similarity": 85.6
+    },
+    {
+      "id": 3,
+      "similarity": 80.5
+    },
+    {
+      "id": 159,
+      "similarity": 73.2
+    },
+    {
+      "id": 350,
+      "similarity": 67.9
+    },
+    {
+      "id": 163,
+      "similarity": 66.1
+    }
+  ],
+  "236": [
+    {
+      "id": 162,
+      "similarity": 80.1
+    },
+    {
+      "id": 395,
+      "similarity": 78.9
+    },
+    {
+      "id": 32,
+      "similarity": 78.3
+    },
+    {
+      "id": 145,
+      "similarity": 78.3
+    },
+    {
+      "id": 422,
+      "similarity": 78.1
+    }
+  ],
+  "476": [
+    {
+      "id": 457,
+      "similarity": 81.1
+    },
+    {
+      "id": 505,
+      "similarity": 78.1
+    },
+    {
+      "id": 630,
+      "similarity": 74.8
+    },
+    {
+      "id": 504,
+      "similarity": 74.8
+    },
+    {
+      "id": 122,
+      "similarity": 73.4
+    }
+  ],
+  "295": [
+    {
+      "id": 270,
+      "similarity": 80.2
+    },
+    {
+      "id": 301,
+      "similarity": 80.2
+    },
+    {
+      "id": 472,
+      "similarity": 79.2
+    },
+    {
+      "id": 291,
+      "similarity": 78.6
+    },
+    {
+      "id": 104,
+      "similarity": 78.6
+    }
+  ],
+  "559": [
+    {
+      "id": 231,
+      "similarity": 75.7
+    },
+    {
+      "id": 26,
+      "similarity": 75.6
+    },
+    {
+      "id": 70,
+      "similarity": 75.2
+    },
+    {
+      "id": 506,
+      "similarity": 74.0
+    },
+    {
+      "id": 594,
+      "similarity": 73.5
+    }
+  ],
+  "594": [
+    {
+      "id": 305,
+      "similarity": 85.1
+    },
+    {
+      "id": 484,
+      "similarity": 81.9
+    },
+    {
+      "id": 85,
+      "similarity": 81.5
+    },
+    {
+      "id": 120,
+      "similarity": 81.1
+    },
+    {
+      "id": 244,
+      "similarity": 80.6
+    }
+  ],
+  "409": [
+    {
+      "id": 145,
+      "similarity": 85.6
+    },
+    {
+      "id": 26,
+      "similarity": 79.1
+    },
+    {
+      "id": 594,
+      "similarity": 77.6
+    },
+    {
+      "id": 231,
+      "similarity": 75.8
+    },
+    {
+      "id": 32,
+      "similarity": 75.0
+    }
+  ],
+  "461": [
+    {
+      "id": 291,
+      "similarity": 88.8
+    },
+    {
+      "id": 270,
+      "similarity": 87.8
+    },
+    {
+      "id": 528,
+      "similarity": 84.9
+    },
+    {
+      "id": 572,
+      "similarity": 84.2
+    },
+    {
+      "id": 767,
+      "similarity": 79.5
+    }
+  ],
+  "291": [
+    {
+      "id": 270,
+      "similarity": 94.8
+    },
+    {
+      "id": 461,
+      "similarity": 88.8
+    },
+    {
+      "id": 572,
+      "similarity": 86.4
+    },
+    {
+      "id": 767,
+      "similarity": 85.2
+    },
+    {
+      "id": 472,
+      "similarity": 83.4
+    }
+  ],
+  "369": [
+    {
+      "id": 506,
+      "similarity": 75.8
+    },
+    {
+      "id": 355,
+      "similarity": 74.0
+    },
+    {
+      "id": 171,
+      "similarity": 73.6
+    },
+    {
+      "id": 210,
+      "similarity": 73.5
+    },
+    {
+      "id": 437,
+      "similarity": 72.3
+    }
+  ],
+  "267": [
+    {
+      "id": 474,
+      "similarity": 81.3
+    },
+    {
+      "id": 467,
+      "similarity": 79.6
+    },
+    {
+      "id": 105,
+      "similarity": 68.2
+    },
+    {
+      "id": 122,
+      "similarity": 66.5
+    },
+    {
+      "id": 363,
+      "similarity": 65.7
+    }
+  ],
+  "191": [
+    {
+      "id": 767,
+      "similarity": 92.4
+    },
+    {
+      "id": 189,
+      "similarity": 90.6
+    },
+    {
+      "id": 524,
+      "similarity": 87.0
+    },
+    {
+      "id": 477,
+      "similarity": 86.6
+    },
+    {
+      "id": 572,
+      "similarity": 84.8
+    }
+  ],
+  "567": [
+    {
+      "id": 85,
+      "similarity": 90.9
+    },
+    {
+      "id": 677,
+      "similarity": 87.7
+    },
+    {
+      "id": 219,
+      "similarity": 87.5
+    },
+    {
+      "id": 564,
+      "similarity": 85.8
+    },
+    {
+      "id": 305,
+      "similarity": 85.1
+    }
+  ],
+  "495": [
+    {
+      "id": 45,
+      "similarity": 75.7
+    },
+    {
+      "id": 533,
+      "similarity": 70.7
+    },
+    {
+      "id": 36,
+      "similarity": 64.6
+    },
+    {
+      "id": 172,
+      "similarity": 62.7
+    },
+    {
+      "id": 105,
+      "similarity": 60.5
+    }
+  ],
+  "437": [
+    {
+      "id": 650,
+      "similarity": 79.4
+    },
+    {
+      "id": 326,
+      "similarity": 77.7
+    },
+    {
+      "id": 49,
+      "similarity": 76.6
+    },
+    {
+      "id": 355,
+      "similarity": 74.4
+    },
+    {
+      "id": 194,
+      "similarity": 73.9
+    }
+  ],
+  "338": [
+    {
+      "id": 86,
+      "similarity": 87.4
+    },
+    {
+      "id": 35,
+      "similarity": 86.9
+    },
+    {
+      "id": 79,
+      "similarity": 86.0
+    },
+    {
+      "id": 528,
+      "similarity": 82.2
+    },
+    {
+      "id": 257,
+      "similarity": 79.1
+    }
+  ],
+  "326": [
+    {
+      "id": 194,
+      "similarity": 86.5
+    },
+    {
+      "id": 6,
+      "similarity": 83.3
+    },
+    {
+      "id": 395,
+      "similarity": 82.8
+    },
+    {
+      "id": 187,
+      "similarity": 80.9
+    },
+    {
+      "id": 339,
+      "similarity": 79.8
+    }
+  ],
+  "455": [
+    {
+      "id": 288,
+      "similarity": 88.5
+    },
+    {
+      "id": 472,
+      "similarity": 83.6
+    },
+    {
+      "id": 241,
+      "similarity": 79.2
+    },
+    {
+      "id": 301,
+      "similarity": 76.4
+    },
+    {
+      "id": 104,
+      "similarity": 75.3
+    }
+  ],
+  "219": [
+    {
+      "id": 567,
+      "similarity": 87.5
+    },
+    {
+      "id": 81,
+      "similarity": 84.0
+    },
+    {
+      "id": 395,
+      "similarity": 82.5
+    },
+    {
+      "id": 85,
+      "similarity": 81.8
+    },
+    {
+      "id": 341,
+      "similarity": 80.5
+    }
+  ],
+  "296": [
+    {
+      "id": 505,
+      "similarity": 86.6
+    },
+    {
+      "id": 457,
+      "similarity": 83.7
+    },
+    {
+      "id": 128,
+      "similarity": 75.2
+    },
+    {
+      "id": 282,
+      "similarity": 74.1
+    },
+    {
+      "id": 476,
+      "similarity": 72.7
+    }
+  ],
+  "335": [
+    {
+      "id": 517,
+      "similarity": 74.7
+    },
+    {
+      "id": 766,
+      "similarity": 70.4
+    },
+    {
+      "id": 26,
+      "similarity": 61.7
+    },
+    {
+      "id": 210,
+      "similarity": 60.5
+    },
+    {
+      "id": 24,
+      "similarity": 59.7
+    }
+  ],
+  "580": [
+    {
+      "id": 380,
+      "similarity": 88.3
+    },
+    {
+      "id": 200,
+      "similarity": 82.4
+    },
+    {
+      "id": 163,
+      "similarity": 79.0
+    },
+    {
+      "id": 543,
+      "similarity": 78.5
+    },
+    {
+      "id": 159,
+      "similarity": 77.2
+    }
+  ],
+  "6": [
+    {
+      "id": 326,
+      "similarity": 83.3
+    },
+    {
+      "id": 194,
+      "similarity": 75.5
+    },
+    {
+      "id": 187,
+      "similarity": 75.2
+    },
+    {
+      "id": 395,
+      "similarity": 74.2
+    },
+    {
+      "id": 147,
+      "similarity": 74.0
+    }
+  ],
+  "122": [
+    {
+      "id": 504,
+      "similarity": 76.6
+    },
+    {
+      "id": 516,
+      "similarity": 75.8
+    },
+    {
+      "id": 474,
+      "similarity": 74.4
+    },
+    {
+      "id": 476,
+      "similarity": 73.4
+    },
+    {
+      "id": 144,
+      "similarity": 70.3
+    }
+  ],
+  "3": [
+    {
+      "id": 415,
+      "similarity": 80.5
+    },
+    {
+      "id": 573,
+      "similarity": 78.3
+    },
+    {
+      "id": 380,
+      "similarity": 73.1
+    },
+    {
+      "id": 159,
+      "similarity": 73.0
+    },
+    {
+      "id": 163,
+      "similarity": 70.8
+    }
+  ],
+  "311": [
+    {
+      "id": 45,
+      "similarity": 48.1
+    },
+    {
+      "id": 313,
+      "similarity": 46.9
+    },
+    {
+      "id": 337,
+      "similarity": 45.7
+    },
+    {
+      "id": 495,
+      "similarity": 42.1
+    },
+    {
+      "id": 533,
+      "similarity": 35.9
+    }
+  ],
+  "36": [
+    {
+      "id": 105,
+      "similarity": 81.5
+    },
+    {
+      "id": 210,
+      "similarity": 71.9
+    },
+    {
+      "id": 399,
+      "similarity": 68.0
+    },
+    {
+      "id": 255,
+      "similarity": 67.2
+    },
+    {
+      "id": 467,
+      "similarity": 65.7
+    }
+  ],
+  "361": [
+    {
+      "id": 81,
+      "similarity": 75.7
+    },
+    {
+      "id": 395,
+      "similarity": 75.0
+    },
+    {
+      "id": 326,
+      "similarity": 72.8
+    },
+    {
+      "id": 18,
+      "similarity": 71.9
+    },
+    {
+      "id": 236,
+      "similarity": 70.1
+    }
+  ],
+  "270": [
+    {
+      "id": 291,
+      "similarity": 94.8
+    },
+    {
+      "id": 461,
+      "similarity": 87.8
+    },
+    {
+      "id": 472,
+      "similarity": 84.8
+    },
+    {
+      "id": 301,
+      "similarity": 83.4
+    },
+    {
+      "id": 572,
+      "similarity": 83.1
+    }
+  ],
+  "399": [
+    {
+      "id": 36,
+      "similarity": 68.0
+    },
+    {
+      "id": 255,
+      "similarity": 66.3
+    },
+    {
+      "id": 418,
+      "similarity": 64.1
+    },
+    {
+      "id": 210,
+      "similarity": 63.3
+    },
+    {
+      "id": 238,
+      "similarity": 63.2
+    }
+  ],
+  "593": [
+    {
+      "id": 377,
+      "similarity": 80.5
+    },
+    {
+      "id": 498,
+      "similarity": 73.5
+    },
+    {
+      "id": 159,
+      "similarity": 65.7
+    },
+    {
+      "id": 650,
+      "similarity": 64.7
+    },
+    {
+      "id": 415,
+      "similarity": 63.4
+    }
+  ],
+  "520": [
+    {
+      "id": 580,
+      "similarity": 74.7
+    },
+    {
+      "id": 498,
+      "similarity": 73.7
+    },
+    {
+      "id": 380,
+      "similarity": 73.2
+    },
+    {
+      "id": 163,
+      "similarity": 72.4
+    },
+    {
+      "id": 200,
+      "similarity": 66.6
+    }
+  ],
+  "543": [
+    {
+      "id": 162,
+      "similarity": 85.1
+    },
+    {
+      "id": 200,
+      "similarity": 83.7
+    },
+    {
+      "id": 167,
+      "similarity": 79.4
+    },
+    {
+      "id": 380,
+      "similarity": 79.1
+    },
+    {
+      "id": 580,
+      "similarity": 78.5
+    }
+  ],
+  "120": [
+    {
+      "id": 524,
+      "similarity": 93.3
+    },
+    {
+      "id": 144,
+      "similarity": 85.2
+    },
+    {
+      "id": 85,
+      "similarity": 83.1
+    },
+    {
+      "id": 191,
+      "similarity": 81.4
+    },
+    {
+      "id": 244,
+      "similarity": 81.4
+    }
+  ],
+  "32": [
+    {
+      "id": 422,
+      "similarity": 83.0
+    },
+    {
+      "id": 231,
+      "similarity": 82.2
+    },
+    {
+      "id": 236,
+      "similarity": 78.3
+    },
+    {
+      "id": 436,
+      "similarity": 77.9
+    },
+    {
+      "id": 145,
+      "similarity": 77.8
+    }
+  ],
+  "528": [
+    {
+      "id": 461,
+      "similarity": 84.9
+    },
+    {
+      "id": 572,
+      "similarity": 83.1
+    },
+    {
+      "id": 79,
+      "similarity": 82.9
+    },
+    {
+      "id": 338,
+      "similarity": 82.2
+    },
+    {
+      "id": 86,
+      "similarity": 80.3
+    }
+  ],
+  "52": [
+    {
+      "id": 484,
+      "similarity": 93.3
+    },
+    {
+      "id": 677,
+      "similarity": 90.5
+    },
+    {
+      "id": 564,
+      "similarity": 89.9
+    },
+    {
+      "id": 591,
+      "similarity": 88.4
+    },
+    {
+      "id": 85,
+      "similarity": 86.3
+    }
+  ],
+  "340": [
+    {
+      "id": 79,
+      "similarity": 78.8
+    },
+    {
+      "id": 86,
+      "similarity": 76.6
+    },
+    {
+      "id": 171,
+      "similarity": 75.9
+    },
+    {
+      "id": 35,
+      "similarity": 73.9
+    },
+    {
+      "id": 338,
+      "similarity": 73.3
+    }
+  ],
+  "159": [
+    {
+      "id": 573,
+      "similarity": 79.4
+    },
+    {
+      "id": 163,
+      "similarity": 78.0
+    },
+    {
+      "id": 580,
+      "similarity": 77.2
+    },
+    {
+      "id": 380,
+      "similarity": 75.2
+    },
+    {
+      "id": 415,
+      "similarity": 73.2
+    }
+  ],
+  "505": [
+    {
+      "id": 457,
+      "similarity": 90.7
+    },
+    {
+      "id": 296,
+      "similarity": 86.6
+    },
+    {
+      "id": 244,
+      "similarity": 80.2
+    },
+    {
+      "id": 476,
+      "similarity": 78.1
+    },
+    {
+      "id": 594,
+      "similarity": 75.7
+    }
+  ],
+  "194": [
+    {
+      "id": 326,
+      "similarity": 86.5
+    },
+    {
+      "id": 162,
+      "similarity": 86.3
+    },
+    {
+      "id": 395,
+      "similarity": 86.1
+    },
+    {
+      "id": 339,
+      "similarity": 83.5
+    },
+    {
+      "id": 18,
+      "similarity": 81.0
+    }
+  ],
+  "104": [
+    {
+      "id": 301,
+      "similarity": 88.2
+    },
+    {
+      "id": 472,
+      "similarity": 80.9
+    },
+    {
+      "id": 295,
+      "similarity": 78.6
+    },
+    {
+      "id": 270,
+      "similarity": 77.5
+    },
+    {
+      "id": 288,
+      "similarity": 76.4
+    }
+  ],
+  "355": [
+    {
+      "id": 88,
+      "similarity": 76.8
+    },
+    {
+      "id": 194,
+      "similarity": 76.7
+    },
+    {
+      "id": 162,
+      "similarity": 76.1
+    },
+    {
+      "id": 543,
+      "similarity": 75.5
+    },
+    {
+      "id": 200,
+      "similarity": 75.4
+    }
+  ],
+  "238": [
+    {
+      "id": 418,
+      "similarity": 71.9
+    },
+    {
+      "id": 24,
+      "similarity": 68.6
+    },
+    {
+      "id": 210,
+      "similarity": 67.1
+    },
+    {
+      "id": 399,
+      "similarity": 63.2
+    },
+    {
+      "id": 172,
+      "similarity": 60.4
+    }
+  ],
+  "171": [
+    {
+      "id": 340,
+      "similarity": 75.9
+    },
+    {
+      "id": 369,
+      "similarity": 73.6
+    },
+    {
+      "id": 766,
+      "similarity": 72.4
+    },
+    {
+      "id": 79,
+      "similarity": 71.7
+    },
+    {
+      "id": 122,
+      "similarity": 69.5
+    }
+  ],
+  "591": [
+    {
+      "id": 564,
+      "similarity": 93.1
+    },
+    {
+      "id": 653,
+      "similarity": 89.4
+    },
+    {
+      "id": 52,
+      "similarity": 88.4
+    },
+    {
+      "id": 677,
+      "similarity": 88.2
+    },
+    {
+      "id": 376,
+      "similarity": 84.1
+    }
+  ],
+  "504": [
+    {
+      "id": 388,
+      "similarity": 78.8
+    },
+    {
+      "id": 122,
+      "similarity": 76.6
+    },
+    {
+      "id": 70,
+      "similarity": 75.6
+    },
+    {
+      "id": 476,
+      "similarity": 74.8
+    },
+    {
+      "id": 355,
+      "similarity": 73.1
+    }
+  ],
+  "257": [
+    {
+      "id": 338,
+      "similarity": 79.1
+    },
+    {
+      "id": 542,
+      "similarity": 74.8
+    },
+    {
+      "id": 355,
+      "similarity": 73.4
+    },
+    {
+      "id": 120,
+      "similarity": 72.4
+    },
+    {
+      "id": 79,
+      "similarity": 72.3
+    }
+  ],
+  "377": [
+    {
+      "id": 593,
+      "similarity": 80.5
+    },
+    {
+      "id": 79,
+      "similarity": 73.6
+    },
+    {
+      "id": 461,
+      "similarity": 73.4
+    },
+    {
+      "id": 338,
+      "similarity": 73.4
+    },
+    {
+      "id": 528,
+      "similarity": 72.6
+    }
+  ],
+  "380": [
+    {
+      "id": 580,
+      "similarity": 88.3
+    },
+    {
+      "id": 200,
+      "similarity": 88.0
+    },
+    {
+      "id": 543,
+      "similarity": 79.1
+    },
+    {
+      "id": 339,
+      "similarity": 75.7
+    },
+    {
+      "id": 163,
+      "similarity": 75.5
+    }
+  ],
+  "288": [
+    {
+      "id": 472,
+      "similarity": 89.3
+    },
+    {
+      "id": 455,
+      "similarity": 88.5
+    },
+    {
+      "id": 241,
+      "similarity": 85.7
+    },
+    {
+      "id": 270,
+      "similarity": 82.1
+    },
+    {
+      "id": 291,
+      "similarity": 81.2
+    }
+  ],
+  "282": [
+    {
+      "id": 307,
+      "similarity": 82.3
+    },
+    {
+      "id": 284,
+      "similarity": 81.6
+    },
+    {
+      "id": 128,
+      "similarity": 81.5
+    },
+    {
+      "id": 486,
+      "similarity": 78.5
+    },
+    {
+      "id": 245,
+      "similarity": 78.3
+    }
+  ],
+  "145": [
+    {
+      "id": 409,
+      "similarity": 85.6
+    },
+    {
+      "id": 81,
+      "similarity": 80.7
+    },
+    {
+      "id": 594,
+      "similarity": 80.1
+    },
+    {
+      "id": 305,
+      "similarity": 79.8
+    },
+    {
+      "id": 236,
+      "similarity": 78.3
+    }
+  ],
+  "564": [
+    {
+      "id": 677,
+      "similarity": 94.4
+    },
+    {
+      "id": 591,
+      "similarity": 93.1
+    },
+    {
+      "id": 653,
+      "similarity": 91.4
+    },
+    {
+      "id": 52,
+      "similarity": 89.9
+    },
+    {
+      "id": 567,
+      "similarity": 85.8
+    }
+  ],
+  "244": [
+    {
+      "id": 484,
+      "similarity": 83.8
+    },
+    {
+      "id": 85,
+      "similarity": 83.7
+    },
+    {
+      "id": 524,
+      "similarity": 82.7
+    },
+    {
+      "id": 189,
+      "similarity": 82.0
+    },
+    {
+      "id": 120,
+      "similarity": 81.4
+    }
+  ],
+  "81": [
+    {
+      "id": 219,
+      "similarity": 84.0
+    },
+    {
+      "id": 395,
+      "similarity": 82.6
+    },
+    {
+      "id": 341,
+      "similarity": 81.8
+    },
+    {
+      "id": 305,
+      "similarity": 80.8
+    },
+    {
+      "id": 145,
+      "similarity": 80.7
+    }
+  ],
+  "582": [
+    {
+      "id": 167,
+      "similarity": 87.9
+    },
+    {
+      "id": 44,
+      "similarity": 78.5
+    },
+    {
+      "id": 436,
+      "similarity": 77.4
+    },
+    {
+      "id": 543,
+      "similarity": 76.2
+    },
+    {
+      "id": 162,
+      "similarity": 74.4
+    }
+  ],
+  "474": [
+    {
+      "id": 267,
+      "similarity": 81.3
+    },
+    {
+      "id": 122,
+      "similarity": 74.4
+    },
+    {
+      "id": 467,
+      "similarity": 67.8
+    },
+    {
+      "id": 766,
+      "similarity": 65.7
+    },
+    {
+      "id": 504,
+      "similarity": 65.3
+    }
+  ],
+  "263": [
+    {
+      "id": 542,
+      "similarity": 77.5
+    },
+    {
+      "id": 630,
+      "similarity": 75.2
+    },
+    {
+      "id": 257,
+      "similarity": 71.8
+    },
+    {
+      "id": 476,
+      "similarity": 69.3
+    },
+    {
+      "id": 295,
+      "similarity": 67.7
+    }
+  ],
+  "467": [
+    {
+      "id": 267,
+      "similarity": 79.6
+    },
+    {
+      "id": 105,
+      "similarity": 78.7
+    },
+    {
+      "id": 474,
+      "similarity": 67.8
+    },
+    {
+      "id": 36,
+      "similarity": 65.7
+    },
+    {
+      "id": 363,
+      "similarity": 60.7
+    }
+  ],
+  "86": [
+    {
+      "id": 79,
+      "similarity": 87.9
+    },
+    {
+      "id": 338,
+      "similarity": 87.4
+    },
+    {
+      "id": 35,
+      "similarity": 87.3
+    },
+    {
+      "id": 524,
+      "similarity": 81.1
+    },
+    {
+      "id": 120,
+      "similarity": 80.6
+    }
+  ],
+  "498": [
+    {
+      "id": 520,
+      "similarity": 73.7
+    },
+    {
+      "id": 593,
+      "similarity": 73.5
+    },
+    {
+      "id": 650,
+      "similarity": 73.4
+    },
+    {
+      "id": 377,
+      "similarity": 72.6
+    },
+    {
+      "id": 580,
+      "similarity": 69.0
+    }
+  ],
+  "720": [
+    {
+      "id": 162,
+      "similarity": 84.6
+    },
+    {
+      "id": 44,
+      "similarity": 83.5
+    },
+    {
+      "id": 194,
+      "similarity": 79.7
+    },
+    {
+      "id": 436,
+      "similarity": 78.8
+    },
+    {
+      "id": 543,
+      "similarity": 77.8
+    }
+  ],
+  "187": [
+    {
+      "id": 326,
+      "similarity": 80.9
+    },
+    {
+      "id": 339,
+      "similarity": 79.9
+    },
+    {
+      "id": 194,
+      "similarity": 76.2
+    },
+    {
+      "id": 395,
+      "similarity": 75.3
+    },
+    {
+      "id": 6,
+      "similarity": 75.2
+    }
+  ],
+  "307": [
+    {
+      "id": 284,
+      "similarity": 83.5
+    },
+    {
+      "id": 282,
+      "similarity": 82.3
+    },
+    {
+      "id": 128,
+      "similarity": 80.1
+    },
+    {
+      "id": 245,
+      "similarity": 78.4
+    },
+    {
+      "id": 486,
+      "similarity": 74.9
+    }
+  ],
+  "472": [
+    {
+      "id": 288,
+      "similarity": 89.3
+    },
+    {
+      "id": 270,
+      "similarity": 84.8
+    },
+    {
+      "id": 301,
+      "similarity": 84.7
+    },
+    {
+      "id": 241,
+      "similarity": 84.2
+    },
+    {
+      "id": 455,
+      "similarity": 83.6
+    }
+  ],
+  "275": [
+    {
+      "id": 263,
+      "similarity": 65.9
+    },
+    {
+      "id": 295,
+      "similarity": 64.5
+    },
+    {
+      "id": 122,
+      "similarity": 62.2
+    },
+    {
+      "id": 504,
+      "similarity": 62.1
+    },
+    {
+      "id": 88,
+      "similarity": 62.0
+    }
+  ],
+  "245": [
+    {
+      "id": 477,
+      "similarity": 90.0
+    },
+    {
+      "id": 767,
+      "similarity": 86.7
+    },
+    {
+      "id": 189,
+      "similarity": 83.5
+    },
+    {
+      "id": 191,
+      "similarity": 83.4
+    },
+    {
+      "id": 572,
+      "similarity": 81.6
+    }
+  ],
+  "484": [
+    {
+      "id": 52,
+      "similarity": 93.3
+    },
+    {
+      "id": 305,
+      "similarity": 86.6
+    },
+    {
+      "id": 85,
+      "similarity": 86.2
+    },
+    {
+      "id": 677,
+      "similarity": 86.0
+    },
+    {
+      "id": 189,
+      "similarity": 85.8
+    }
+  ],
+  "418": [
+    {
+      "id": 24,
+      "similarity": 76.1
+    },
+    {
+      "id": 238,
+      "similarity": 71.9
+    },
+    {
+      "id": 210,
+      "similarity": 71.0
+    },
+    {
+      "id": 399,
+      "similarity": 64.1
+    },
+    {
+      "id": 26,
+      "similarity": 62.4
+    }
+  ],
+  "486": [
+    {
+      "id": 128,
+      "similarity": 86.9
+    },
+    {
+      "id": 284,
+      "similarity": 83.5
+    },
+    {
+      "id": 477,
+      "similarity": 83.5
+    },
+    {
+      "id": 52,
+      "similarity": 82.1
+    },
+    {
+      "id": 189,
+      "similarity": 82.0
+    }
+  ],
+  "24": [
+    {
+      "id": 210,
+      "similarity": 86.5
+    },
+    {
+      "id": 418,
+      "similarity": 76.1
+    },
+    {
+      "id": 26,
+      "similarity": 75.5
+    },
+    {
+      "id": 369,
+      "similarity": 69.8
+    },
+    {
+      "id": 559,
+      "similarity": 68.6
+    }
+  ],
+  "284": [
+    {
+      "id": 128,
+      "similarity": 86.4
+    },
+    {
+      "id": 307,
+      "similarity": 83.5
+    },
+    {
+      "id": 486,
+      "similarity": 83.5
+    },
+    {
+      "id": 282,
+      "similarity": 81.6
+    },
+    {
+      "id": 477,
+      "similarity": 75.6
+    }
+  ],
+  "189": [
+    {
+      "id": 191,
+      "similarity": 90.6
+    },
+    {
+      "id": 477,
+      "similarity": 89.2
+    },
+    {
+      "id": 767,
+      "similarity": 87.9
+    },
+    {
+      "id": 241,
+      "similarity": 86.8
+    },
+    {
+      "id": 484,
+      "similarity": 85.8
+    }
+  ],
+  "572": [
+    {
+      "id": 767,
+      "similarity": 89.9
+    },
+    {
+      "id": 291,
+      "similarity": 86.4
+    },
+    {
+      "id": 191,
+      "similarity": 84.8
+    },
+    {
+      "id": 461,
+      "similarity": 84.2
+    },
+    {
+      "id": 270,
+      "similarity": 83.1
+    }
+  ],
+  "45": [
+    {
+      "id": 495,
+      "similarity": 75.7
+    },
+    {
+      "id": 533,
+      "similarity": 62.5
+    },
+    {
+      "id": 313,
+      "similarity": 59.5
+    },
+    {
+      "id": 36,
+      "similarity": 54.6
+    },
+    {
+      "id": 105,
+      "similarity": 53.3
+    }
+  ],
+  "301": [
+    {
+      "id": 104,
+      "similarity": 88.2
+    },
+    {
+      "id": 472,
+      "similarity": 84.7
+    },
+    {
+      "id": 270,
+      "similarity": 83.4
+    },
+    {
+      "id": 295,
+      "similarity": 80.2
+    },
+    {
+      "id": 291,
+      "similarity": 79.5
+    }
+  ],
+  "49": [
+    {
+      "id": 326,
+      "similarity": 78.2
+    },
+    {
+      "id": 194,
+      "similarity": 76.9
+    },
+    {
+      "id": 437,
+      "similarity": 76.6
+    },
+    {
+      "id": 395,
+      "similarity": 75.8
+    },
+    {
+      "id": 219,
+      "similarity": 74.3
+    }
+  ],
+  "8": [
+    {
+      "id": 44,
+      "similarity": 76.3
+    },
+    {
+      "id": 455,
+      "similarity": 74.8
+    },
+    {
+      "id": 582,
+      "similarity": 73.9
+    },
+    {
+      "id": 32,
+      "similarity": 72.8
+    },
+    {
+      "id": 241,
+      "similarity": 71.2
+    }
+  ],
+  "305": [
+    {
+      "id": 85,
+      "similarity": 87.3
+    },
+    {
+      "id": 484,
+      "similarity": 86.6
+    },
+    {
+      "id": 594,
+      "similarity": 85.1
+    },
+    {
+      "id": 567,
+      "similarity": 85.1
+    },
+    {
+      "id": 52,
+      "similarity": 84.5
+    }
+  ],
+  "79": [
+    {
+      "id": 86,
+      "similarity": 87.9
+    },
+    {
+      "id": 338,
+      "similarity": 86.0
+    },
+    {
+      "id": 528,
+      "similarity": 82.9
+    },
+    {
+      "id": 35,
+      "similarity": 81.7
+    },
+    {
+      "id": 340,
+      "similarity": 78.8
+    }
+  ],
+  "105": [
+    {
+      "id": 36,
+      "similarity": 81.5
+    },
+    {
+      "id": 467,
+      "similarity": 78.7
+    },
+    {
+      "id": 267,
+      "similarity": 68.2
+    },
+    {
+      "id": 474,
+      "similarity": 63.0
+    },
+    {
+      "id": 255,
+      "similarity": 62.0
+    }
+  ],
+  "457": [
+    {
+      "id": 505,
+      "similarity": 90.7
+    },
+    {
+      "id": 296,
+      "similarity": 83.7
+    },
+    {
+      "id": 476,
+      "similarity": 81.1
+    },
+    {
+      "id": 244,
+      "similarity": 77.8
+    },
+    {
+      "id": 282,
+      "similarity": 73.6
+    }
+  ],
+  "172": [
+    {
+      "id": 388,
+      "similarity": 76.3
+    },
+    {
+      "id": 70,
+      "similarity": 71.4
+    },
+    {
+      "id": 88,
+      "similarity": 68.2
+    },
+    {
+      "id": 355,
+      "similarity": 66.4
+    },
+    {
+      "id": 504,
+      "similarity": 66.1
+    }
+  ],
+  "516": [
+    {
+      "id": 594,
+      "similarity": 80.6
+    },
+    {
+      "id": 120,
+      "similarity": 77.5
+    },
+    {
+      "id": 305,
+      "similarity": 76.3
+    },
+    {
+      "id": 122,
+      "similarity": 75.8
+    },
+    {
+      "id": 144,
+      "similarity": 74.9
+    }
+  ],
+  "228": [
+    {
+      "id": 582,
+      "similarity": 50.0
+    },
+    {
+      "id": 159,
+      "similarity": 48.8
+    },
+    {
+      "id": 167,
+      "similarity": 48.4
+    },
+    {
+      "id": 578,
+      "similarity": 47.2
+    },
+    {
+      "id": 163,
+      "similarity": 45.8
+    }
+  ],
+  "506": [
+    {
+      "id": 88,
+      "similarity": 76.8
+    },
+    {
+      "id": 369,
+      "similarity": 75.8
+    },
+    {
+      "id": 559,
+      "similarity": 74.0
+    },
+    {
+      "id": 388,
+      "similarity": 71.9
+    },
+    {
+      "id": 257,
+      "similarity": 71.6
+    }
+  ],
+  "578": [
+    {
+      "id": 163,
+      "similarity": 66.8
+    },
+    {
+      "id": 159,
+      "similarity": 63.3
+    },
+    {
+      "id": 580,
+      "similarity": 62.2
+    },
+    {
+      "id": 520,
+      "similarity": 58.4
+    },
+    {
+      "id": 275,
+      "similarity": 57.5
+    }
+  ],
+  "542": [
+    {
+      "id": 630,
+      "similarity": 85.7
+    },
+    {
+      "id": 263,
+      "similarity": 77.5
+    },
+    {
+      "id": 524,
+      "similarity": 76.1
+    },
+    {
+      "id": 257,
+      "similarity": 74.8
+    },
+    {
+      "id": 120,
+      "similarity": 74.5
+    }
+  ],
+  "363": [
+    {
+      "id": 296,
+      "similarity": 66.7
+    },
+    {
+      "id": 267,
+      "similarity": 65.7
+    },
+    {
+      "id": 122,
+      "similarity": 65.7
+    },
+    {
+      "id": 516,
+      "similarity": 65.2
+    },
+    {
+      "id": 476,
+      "similarity": 64.5
+    }
+  ],
+  "128": [
+    {
+      "id": 486,
+      "similarity": 86.9
+    },
+    {
+      "id": 284,
+      "similarity": 86.4
+    },
+    {
+      "id": 282,
+      "similarity": 81.5
+    },
+    {
+      "id": 307,
+      "similarity": 80.1
+    },
+    {
+      "id": 477,
+      "similarity": 77.0
+    }
+  ],
+  "26": [
+    {
+      "id": 409,
+      "similarity": 79.1
+    },
+    {
+      "id": 559,
+      "similarity": 75.6
+    },
+    {
+      "id": 24,
+      "similarity": 75.5
+    },
+    {
+      "id": 231,
+      "similarity": 75.0
+    },
+    {
+      "id": 236,
+      "similarity": 72.7
+    }
+  ],
+  "653": [
+    {
+      "id": 564,
+      "similarity": 91.4
+    },
+    {
+      "id": 591,
+      "similarity": 89.4
+    },
+    {
+      "id": 677,
+      "similarity": 87.9
+    },
+    {
+      "id": 376,
+      "similarity": 82.5
+    },
+    {
+      "id": 52,
+      "similarity": 82.2
+    }
+  ],
+  "147": [
+    {
+      "id": 219,
+      "similarity": 76.2
+    },
+    {
+      "id": 6,
+      "similarity": 74.0
+    },
+    {
+      "id": 341,
+      "similarity": 72.5
+    },
+    {
+      "id": 231,
+      "similarity": 72.4
+    },
+    {
+      "id": 395,
+      "similarity": 70.8
+    }
+  ],
+  "131": [
+    {
+      "id": 172,
+      "similarity": 56.1
+    },
+    {
+      "id": 578,
+      "similarity": 55.9
+    },
+    {
+      "id": 533,
+      "similarity": 54.3
+    },
+    {
+      "id": 163,
+      "similarity": 51.3
+    },
+    {
+      "id": 580,
+      "similarity": 50.0
+    }
+  ],
+  "167": [
+    {
+      "id": 582,
+      "similarity": 87.9
+    },
+    {
+      "id": 543,
+      "similarity": 79.4
+    },
+    {
+      "id": 436,
+      "similarity": 78.8
+    },
+    {
+      "id": 339,
+      "similarity": 76.5
+    },
+    {
+      "id": 162,
+      "similarity": 76.4
+    }
+  ],
+  "767": [
+    {
+      "id": 191,
+      "similarity": 92.4
+    },
+    {
+      "id": 572,
+      "similarity": 89.9
+    },
+    {
+      "id": 189,
+      "similarity": 87.9
+    },
+    {
+      "id": 245,
+      "similarity": 86.7
+    },
+    {
+      "id": 477,
+      "similarity": 86.3
+    }
+  ],
+  "766": [
+    {
+      "id": 171,
+      "similarity": 72.4
+    },
+    {
+      "id": 335,
+      "similarity": 70.4
+    },
+    {
+      "id": 516,
+      "similarity": 66.2
+    },
+    {
+      "id": 474,
+      "similarity": 65.7
+    },
+    {
+      "id": 122,
+      "similarity": 65.6
+    }
+  ],
+  "337": [
+    {
+      "id": 517,
+      "similarity": 60.5
+    },
+    {
+      "id": 335,
+      "similarity": 56.2
+    },
+    {
+      "id": 313,
+      "similarity": 52.1
+    },
+    {
+      "id": 45,
+      "similarity": 51.4
+    },
+    {
+      "id": 36,
+      "similarity": 46.3
+    }
+  ],
+  "35": [
+    {
+      "id": 86,
+      "similarity": 87.3
+    },
+    {
+      "id": 338,
+      "similarity": 86.9
+    },
+    {
+      "id": 79,
+      "similarity": 81.7
+    },
+    {
+      "id": 528,
+      "similarity": 76.9
+    },
+    {
+      "id": 461,
+      "similarity": 74.6
+    }
+  ],
+  "517": [
+    {
+      "id": 335,
+      "similarity": 74.7
+    },
+    {
+      "id": 766,
+      "similarity": 63.7
+    },
+    {
+      "id": 337,
+      "similarity": 60.5
+    },
+    {
+      "id": 267,
+      "similarity": 52.6
+    },
+    {
+      "id": 105,
+      "similarity": 52.0
+    }
+  ],
+  "477": [
+    {
+      "id": 245,
+      "similarity": 90.0
+    },
+    {
+      "id": 189,
+      "similarity": 89.2
+    },
+    {
+      "id": 191,
+      "similarity": 86.6
+    },
+    {
+      "id": 767,
+      "similarity": 86.3
+    },
+    {
+      "id": 241,
+      "similarity": 85.3
+    }
+  ],
+  "313": [
+    {
+      "id": 495,
+      "similarity": 60.2
+    },
+    {
+      "id": 45,
+      "similarity": 59.5
+    },
+    {
+      "id": 36,
+      "similarity": 54.9
+    },
+    {
+      "id": 399,
+      "similarity": 53.6
+    },
+    {
+      "id": 210,
+      "similarity": 53.4
+    }
+  ],
+  "376": [
+    {
+      "id": 591,
+      "similarity": 84.1
+    },
+    {
+      "id": 564,
+      "similarity": 83.6
+    },
+    {
+      "id": 653,
+      "similarity": 82.5
+    },
+    {
+      "id": 677,
+      "similarity": 81.5
+    },
+    {
+      "id": 52,
+      "similarity": 80.7
+    }
+  ],
+  "341": [
+    {
+      "id": 81,
+      "similarity": 81.8
+    },
+    {
+      "id": 219,
+      "similarity": 80.5
+    },
+    {
+      "id": 653,
+      "similarity": 77.8
+    },
+    {
+      "id": 567,
+      "similarity": 76.8
+    },
+    {
+      "id": 677,
+      "similarity": 76.7
+    }
+  ],
+  "677": [
+    {
+      "id": 564,
+      "similarity": 94.4
+    },
+    {
+      "id": 52,
+      "similarity": 90.5
+    },
+    {
+      "id": 591,
+      "similarity": 88.2
+    },
+    {
+      "id": 653,
+      "similarity": 87.9
+    },
+    {
+      "id": 567,
+      "similarity": 87.7
+    }
+  ],
+  "99": [
+    {
+      "id": 392,
+      "similarity": 87.7
+    },
+    {
+      "id": 385,
+      "similarity": 75.2
+    },
+    {
+      "id": 565,
+      "similarity": 70.6
+    },
+    {
+      "id": 327,
+      "similarity": 69.6
+    },
+    {
+      "id": 71,
+      "similarity": 68.9
+    }
+  ],
+  "328": [
+    {
+      "id": 182,
+      "similarity": 43.4
+    },
+    {
+      "id": 317,
+      "similarity": 41.6
+    },
+    {
+      "id": 327,
+      "similarity": 40.9
+    },
+    {
+      "id": 762,
+      "similarity": 37.6
+    },
+    {
+      "id": 99,
+      "similarity": 37.0
+    }
+  ],
+  "157": [
+    {
+      "id": 309,
+      "similarity": 93.5
+    },
+    {
+      "id": 94,
+      "similarity": 91.9
+    },
+    {
+      "id": 222,
+      "similarity": 91.0
+    },
+    {
+      "id": 323,
+      "similarity": 90.8
+    },
+    {
+      "id": 223,
+      "similarity": 89.2
+    }
+  ],
+  "394": [
+    {
+      "id": 342,
+      "similarity": 94.0
+    },
+    {
+      "id": 57,
+      "similarity": 86.4
+    },
+    {
+      "id": 16,
+      "similarity": 86.0
+    },
+    {
+      "id": 531,
+      "similarity": 84.6
+    },
+    {
+      "id": 329,
+      "similarity": 84.0
+    }
+  ],
+  "78": [
+    {
+      "id": 372,
+      "similarity": 86.1
+    },
+    {
+      "id": 117,
+      "similarity": 84.4
+    },
+    {
+      "id": 136,
+      "similarity": 83.8
+    },
+    {
+      "id": 23,
+      "similarity": 82.6
+    },
+    {
+      "id": 9,
+      "similarity": 79.2
+    }
+  ],
+  "182": [
+    {
+      "id": 392,
+      "similarity": 66.8
+    },
+    {
+      "id": 327,
+      "similarity": 65.3
+    },
+    {
+      "id": 99,
+      "similarity": 65.1
+    },
+    {
+      "id": 585,
+      "similarity": 65.1
+    },
+    {
+      "id": 762,
+      "similarity": 62.4
+    }
+  ],
+  "323": [
+    {
+      "id": 64,
+      "similarity": 93.6
+    },
+    {
+      "id": 309,
+      "similarity": 93.4
+    },
+    {
+      "id": 264,
+      "similarity": 93.4
+    },
+    {
+      "id": 94,
+      "similarity": 93.1
+    },
+    {
+      "id": 157,
+      "similarity": 90.8
+    }
+  ],
+  "54": [
+    {
+      "id": 433,
+      "similarity": 94.0
+    },
+    {
+      "id": 23,
+      "similarity": 85.3
+    },
+    {
+      "id": 432,
+      "similarity": 83.4
+    },
+    {
+      "id": 168,
+      "similarity": 80.2
+    },
+    {
+      "id": 560,
+      "similarity": 79.0
+    }
+  ],
+  "98": [
+    {
+      "id": 48,
+      "similarity": 88.0
+    },
+    {
+      "id": 63,
+      "similarity": 87.7
+    },
+    {
+      "id": 531,
+      "similarity": 87.7
+    },
+    {
+      "id": 623,
+      "similarity": 86.4
+    },
+    {
+      "id": 224,
+      "similarity": 86.1
+    }
+  ],
+  "222": [
+    {
+      "id": 249,
+      "similarity": 95.7
+    },
+    {
+      "id": 174,
+      "similarity": 92.3
+    },
+    {
+      "id": 511,
+      "similarity": 91.7
+    },
+    {
+      "id": 157,
+      "similarity": 91.0
+    },
+    {
+      "id": 223,
+      "similarity": 90.8
+    }
+  ],
+  "57": [
+    {
+      "id": 16,
+      "similarity": 91.7
+    },
+    {
+      "id": 386,
+      "similarity": 86.7
+    },
+    {
+      "id": 394,
+      "similarity": 86.4
+    },
+    {
+      "id": 531,
+      "similarity": 85.8
+    },
+    {
+      "id": 329,
+      "similarity": 85.5
+    }
+  ],
+  "366": [
+    {
+      "id": 336,
+      "similarity": 86.2
+    },
+    {
+      "id": 503,
+      "similarity": 82.5
+    },
+    {
+      "id": 629,
+      "similarity": 79.7
+    },
+    {
+      "id": 585,
+      "similarity": 75.4
+    },
+    {
+      "id": 565,
+      "similarity": 73.3
+    }
+  ],
+  "247": [
+    {
+      "id": 492,
+      "similarity": 80.9
+    },
+    {
+      "id": 329,
+      "similarity": 80.7
+    },
+    {
+      "id": 168,
+      "similarity": 78.7
+    },
+    {
+      "id": 560,
+      "similarity": 78.4
+    },
+    {
+      "id": 596,
+      "similarity": 77.1
+    }
+  ],
+  "64": [
+    {
+      "id": 94,
+      "similarity": 96.1
+    },
+    {
+      "id": 323,
+      "similarity": 93.6
+    },
+    {
+      "id": 264,
+      "similarity": 92.4
+    },
+    {
+      "id": 309,
+      "similarity": 89.7
+    },
+    {
+      "id": 203,
+      "similarity": 89.2
+    }
+  ],
+  "553": [
+    {
+      "id": 281,
+      "similarity": 93.4
+    },
+    {
+      "id": 480,
+      "similarity": 89.2
+    },
+    {
+      "id": 452,
+      "similarity": 88.3
+    },
+    {
+      "id": 274,
+      "similarity": 87.3
+    },
+    {
+      "id": 115,
+      "similarity": 87.2
+    }
+  ],
+  "514": [
+    {
+      "id": 364,
+      "similarity": 86.6
+    },
+    {
+      "id": 385,
+      "similarity": 82.1
+    },
+    {
+      "id": 596,
+      "similarity": 78.4
+    },
+    {
+      "id": 565,
+      "similarity": 77.1
+    },
+    {
+      "id": 503,
+      "similarity": 76.1
+    }
+  ],
+  "168": [
+    {
+      "id": 560,
+      "similarity": 87.1
+    },
+    {
+      "id": 113,
+      "similarity": 85.5
+    },
+    {
+      "id": 240,
+      "similarity": 83.5
+    },
+    {
+      "id": 54,
+      "similarity": 80.2
+    },
+    {
+      "id": 329,
+      "similarity": 80.0
+    }
+  ],
+  "89": [
+    {
+      "id": 625,
+      "similarity": 84.8
+    },
+    {
+      "id": 356,
+      "similarity": 80.6
+    },
+    {
+      "id": 346,
+      "similarity": 79.4
+    },
+    {
+      "id": 16,
+      "similarity": 78.2
+    },
+    {
+      "id": 240,
+      "similarity": 77.8
+    }
+  ],
+  "623": [
+    {
+      "id": 48,
+      "similarity": 92.3
+    },
+    {
+      "id": 63,
+      "similarity": 89.7
+    },
+    {
+      "id": 654,
+      "similarity": 89.2
+    },
+    {
+      "id": 224,
+      "similarity": 87.5
+    },
+    {
+      "id": 274,
+      "similarity": 87.2
+    }
+  ],
+  "16": [
+    {
+      "id": 329,
+      "similarity": 92.2
+    },
+    {
+      "id": 57,
+      "similarity": 91.7
+    },
+    {
+      "id": 560,
+      "similarity": 90.8
+    },
+    {
+      "id": 386,
+      "similarity": 89.8
+    },
+    {
+      "id": 394,
+      "similarity": 86.0
+    }
+  ],
+  "101": [
+    {
+      "id": 403,
+      "similarity": 86.5
+    },
+    {
+      "id": 499,
+      "similarity": 85.4
+    },
+    {
+      "id": 265,
+      "similarity": 85.0
+    },
+    {
+      "id": 299,
+      "similarity": 84.4
+    },
+    {
+      "id": 126,
+      "similarity": 83.7
+    }
+  ],
+  "433": [
+    {
+      "id": 54,
+      "similarity": 94.0
+    },
+    {
+      "id": 432,
+      "similarity": 86.4
+    },
+    {
+      "id": 23,
+      "similarity": 83.0
+    },
+    {
+      "id": 83,
+      "similarity": 79.7
+    },
+    {
+      "id": 618,
+      "similarity": 78.8
+    }
+  ],
+  "20": [
+    {
+      "id": 274,
+      "similarity": 91.5
+    },
+    {
+      "id": 299,
+      "similarity": 89.6
+    },
+    {
+      "id": 765,
+      "similarity": 87.5
+    },
+    {
+      "id": 553,
+      "similarity": 85.8
+    },
+    {
+      "id": 608,
+      "similarity": 85.7
+    }
+  ],
+  "278": [
+    {
+      "id": 511,
+      "similarity": 93.4
+    },
+    {
+      "id": 285,
+      "similarity": 92.0
+    },
+    {
+      "id": 518,
+      "similarity": 91.6
+    },
+    {
+      "id": 619,
+      "similarity": 91.3
+    },
+    {
+      "id": 42,
+      "similarity": 90.3
+    }
+  ],
+  "423": [
+    {
+      "id": 635,
+      "similarity": 93.2
+    },
+    {
+      "id": 53,
+      "similarity": 93.2
+    },
+    {
+      "id": 63,
+      "similarity": 86.7
+    },
+    {
+      "id": 203,
+      "similarity": 86.5
+    },
+    {
+      "id": 98,
+      "similarity": 85.7
+    }
+  ],
+  "585": [
+    {
+      "id": 565,
+      "similarity": 84.1
+    },
+    {
+      "id": 385,
+      "similarity": 77.9
+    },
+    {
+      "id": 199,
+      "similarity": 76.6
+    },
+    {
+      "id": 398,
+      "similarity": 76.3
+    },
+    {
+      "id": 366,
+      "similarity": 75.4
+    }
+  ],
+  "342": [
+    {
+      "id": 394,
+      "similarity": 94.0
+    },
+    {
+      "id": 531,
+      "similarity": 86.0
+    },
+    {
+      "id": 224,
+      "similarity": 84.8
+    },
+    {
+      "id": 63,
+      "similarity": 84.0
+    },
+    {
+      "id": 57,
+      "similarity": 83.3
+    }
+  ],
+  "115": [
+    {
+      "id": 651,
+      "similarity": 91.0
+    },
+    {
+      "id": 480,
+      "similarity": 89.8
+    },
+    {
+      "id": 452,
+      "similarity": 89.1
+    },
+    {
+      "id": 449,
+      "similarity": 87.8
+    },
+    {
+      "id": 553,
+      "similarity": 87.2
+    }
+  ],
+  "417": [
+    {
+      "id": 608,
+      "similarity": 87.2
+    },
+    {
+      "id": 612,
+      "similarity": 86.4
+    },
+    {
+      "id": 600,
+      "similarity": 86.2
+    },
+    {
+      "id": 274,
+      "similarity": 85.5
+    },
+    {
+      "id": 403,
+      "similarity": 85.5
+    }
+  ],
+  "136": [
+    {
+      "id": 9,
+      "similarity": 85.1
+    },
+    {
+      "id": 74,
+      "similarity": 84.7
+    },
+    {
+      "id": 78,
+      "similarity": 83.8
+    },
+    {
+      "id": 372,
+      "similarity": 80.9
+    },
+    {
+      "id": 117,
+      "similarity": 79.5
+    }
+  ],
+  "329": [
+    {
+      "id": 16,
+      "similarity": 92.2
+    },
+    {
+      "id": 560,
+      "similarity": 89.6
+    },
+    {
+      "id": 386,
+      "similarity": 86.8
+    },
+    {
+      "id": 57,
+      "similarity": 85.5
+    },
+    {
+      "id": 394,
+      "similarity": 84.0
+    }
+  ],
+  "525": [
+    {
+      "id": 770,
+      "similarity": 90.2
+    },
+    {
+      "id": 121,
+      "similarity": 84.1
+    },
+    {
+      "id": 19,
+      "similarity": 81.5
+    },
+    {
+      "id": 324,
+      "similarity": 79.9
+    },
+    {
+      "id": 372,
+      "similarity": 79.7
+    }
+  ],
+  "199": [
+    {
+      "id": 74,
+      "similarity": 81.9
+    },
+    {
+      "id": 398,
+      "similarity": 81.2
+    },
+    {
+      "id": 177,
+      "similarity": 81.0
+    },
+    {
+      "id": 565,
+      "similarity": 79.5
+    },
+    {
+      "id": 768,
+      "similarity": 76.8
+    }
+  ],
+  "274": [
+    {
+      "id": 299,
+      "similarity": 92.5
+    },
+    {
+      "id": 20,
+      "similarity": 91.5
+    },
+    {
+      "id": 608,
+      "similarity": 91.5
+    },
+    {
+      "id": 63,
+      "similarity": 88.8
+    },
+    {
+      "id": 553,
+      "similarity": 87.3
+    }
+  ],
+  "217": [
+    {
+      "id": 499,
+      "similarity": 91.1
+    },
+    {
+      "id": 608,
+      "similarity": 91.0
+    },
+    {
+      "id": 299,
+      "similarity": 87.7
+    },
+    {
+      "id": 115,
+      "similarity": 86.5
+    },
+    {
+      "id": 452,
+      "similarity": 86.1
+    }
+  ],
+  "530": [
+    {
+      "id": 192,
+      "similarity": 81.1
+    },
+    {
+      "id": 569,
+      "similarity": 80.3
+    },
+    {
+      "id": 19,
+      "similarity": 80.0
+    },
+    {
+      "id": 611,
+      "similarity": 79.2
+    },
+    {
+      "id": 126,
+      "similarity": 73.2
+    }
+  ],
+  "23": [
+    {
+      "id": 54,
+      "similarity": 85.3
+    },
+    {
+      "id": 433,
+      "similarity": 83.0
+    },
+    {
+      "id": 78,
+      "similarity": 82.6
+    },
+    {
+      "id": 596,
+      "similarity": 80.2
+    },
+    {
+      "id": 618,
+      "similarity": 79.9
+    }
+  ],
+  "432": [
+    {
+      "id": 433,
+      "similarity": 86.4
+    },
+    {
+      "id": 54,
+      "similarity": 83.4
+    },
+    {
+      "id": 336,
+      "similarity": 76.6
+    },
+    {
+      "id": 346,
+      "similarity": 76.5
+    },
+    {
+      "id": 83,
+      "similarity": 75.8
+    }
+  ],
+  "336": [
+    {
+      "id": 366,
+      "similarity": 86.2
+    },
+    {
+      "id": 629,
+      "similarity": 85.5
+    },
+    {
+      "id": 83,
+      "similarity": 79.5
+    },
+    {
+      "id": 503,
+      "similarity": 79.1
+    },
+    {
+      "id": 113,
+      "similarity": 78.7
+    }
+  ],
+  "642": [
+    {
+      "id": 622,
+      "similarity": 96.0
+    },
+    {
+      "id": 489,
+      "similarity": 95.4
+    },
+    {
+      "id": 501,
+      "similarity": 93.6
+    },
+    {
+      "id": 285,
+      "similarity": 93.1
+    },
+    {
+      "id": 359,
+      "similarity": 92.6
+    }
+  ],
+  "398": [
+    {
+      "id": 768,
+      "similarity": 88.7
+    },
+    {
+      "id": 629,
+      "similarity": 85.0
+    },
+    {
+      "id": 199,
+      "similarity": 81.2
+    },
+    {
+      "id": 9,
+      "similarity": 81.0
+    },
+    {
+      "id": 596,
+      "similarity": 78.6
+    }
+  ],
+  "403": [
+    {
+      "id": 608,
+      "similarity": 87.5
+    },
+    {
+      "id": 299,
+      "similarity": 86.9
+    },
+    {
+      "id": 101,
+      "similarity": 86.5
+    },
+    {
+      "id": 265,
+      "similarity": 86.1
+    },
+    {
+      "id": 434,
+      "similarity": 85.6
+    }
+  ],
+  "327": [
+    {
+      "id": 71,
+      "similarity": 82.6
+    },
+    {
+      "id": 491,
+      "similarity": 74.8
+    },
+    {
+      "id": 762,
+      "similarity": 73.3
+    },
+    {
+      "id": 392,
+      "similarity": 71.3
+    },
+    {
+      "id": 177,
+      "similarity": 70.6
+    }
+  ],
+  "492": [
+    {
+      "id": 247,
+      "similarity": 80.9
+    },
+    {
+      "id": 354,
+      "similarity": 80.6
+    },
+    {
+      "id": 117,
+      "similarity": 80.1
+    },
+    {
+      "id": 394,
+      "similarity": 79.9
+    },
+    {
+      "id": 19,
+      "similarity": 79.9
+    }
+  ],
+  "527": [
+    {
+      "id": 417,
+      "similarity": 81.3
+    },
+    {
+      "id": 262,
+      "similarity": 80.3
+    },
+    {
+      "id": 612,
+      "similarity": 79.9
+    },
+    {
+      "id": 600,
+      "similarity": 79.5
+    },
+    {
+      "id": 342,
+      "similarity": 79.1
+    }
+  ],
+  "402": [
+    {
+      "id": 503,
+      "similarity": 78.6
+    },
+    {
+      "id": 364,
+      "similarity": 74.9
+    },
+    {
+      "id": 336,
+      "similarity": 73.7
+    },
+    {
+      "id": 366,
+      "similarity": 71.4
+    },
+    {
+      "id": 432,
+      "similarity": 71.4
+    }
+  ],
+  "249": [
+    {
+      "id": 222,
+      "similarity": 95.7
+    },
+    {
+      "id": 511,
+      "similarity": 92.4
+    },
+    {
+      "id": 174,
+      "similarity": 92.4
+    },
+    {
+      "id": 206,
+      "similarity": 90.6
+    },
+    {
+      "id": 410,
+      "similarity": 90.1
+    }
+  ],
+  "71": [
+    {
+      "id": 327,
+      "similarity": 82.6
+    },
+    {
+      "id": 491,
+      "similarity": 79.4
+    },
+    {
+      "id": 74,
+      "similarity": 76.9
+    },
+    {
+      "id": 177,
+      "similarity": 75.9
+    },
+    {
+      "id": 136,
+      "similarity": 75.8
+    }
+  ],
+  "300": [
+    {
+      "id": 481,
+      "similarity": 90.3
+    },
+    {
+      "id": 557,
+      "similarity": 88.3
+    },
+    {
+      "id": 60,
+      "similarity": 86.1
+    },
+    {
+      "id": 462,
+      "similarity": 85.6
+    },
+    {
+      "id": 203,
+      "similarity": 83.6
+    }
+  ],
+  "13": [
+    {
+      "id": 239,
+      "similarity": 87.2
+    },
+    {
+      "id": 113,
+      "similarity": 79.6
+    },
+    {
+      "id": 240,
+      "similarity": 79.0
+    },
+    {
+      "id": 336,
+      "similarity": 78.0
+    },
+    {
+      "id": 629,
+      "similarity": 74.1
+    }
+  ],
+  "9": [
+    {
+      "id": 136,
+      "similarity": 85.1
+    },
+    {
+      "id": 596,
+      "similarity": 84.8
+    },
+    {
+      "id": 117,
+      "similarity": 81.3
+    },
+    {
+      "id": 398,
+      "similarity": 81.0
+    },
+    {
+      "id": 565,
+      "similarity": 80.7
+    }
+  ],
+  "106": [
+    {
+      "id": 259,
+      "similarity": 90.5
+    },
+    {
+      "id": 633,
+      "similarity": 90.1
+    },
+    {
+      "id": 136,
+      "similarity": 75.4
+    },
+    {
+      "id": 78,
+      "similarity": 74.2
+    },
+    {
+      "id": 611,
+      "similarity": 71.3
+    }
+  ],
+  "206": [
+    {
+      "id": 223,
+      "similarity": 95.1
+    },
+    {
+      "id": 111,
+      "similarity": 92.3
+    },
+    {
+      "id": 431,
+      "similarity": 92.0
+    },
+    {
+      "id": 511,
+      "similarity": 90.8
+    },
+    {
+      "id": 249,
+      "similarity": 90.6
+    }
+  ],
+  "560": [
+    {
+      "id": 16,
+      "similarity": 90.8
+    },
+    {
+      "id": 329,
+      "similarity": 89.6
+    },
+    {
+      "id": 386,
+      "similarity": 88.7
+    },
+    {
+      "id": 168,
+      "similarity": 87.1
+    },
+    {
+      "id": 57,
+      "similarity": 84.1
+    }
+  ],
+  "94": [
+    {
+      "id": 64,
+      "similarity": 96.1
+    },
+    {
+      "id": 323,
+      "similarity": 93.1
+    },
+    {
+      "id": 157,
+      "similarity": 91.9
+    },
+    {
+      "id": 309,
+      "similarity": 90.8
+    },
+    {
+      "id": 264,
+      "similarity": 90.2
+    }
+  ],
+  "622": [
+    {
+      "id": 501,
+      "similarity": 96.6
+    },
+    {
+      "id": 642,
+      "similarity": 96.0
+    },
+    {
+      "id": 285,
+      "similarity": 96.0
+    },
+    {
+      "id": 359,
+      "similarity": 95.4
+    },
+    {
+      "id": 489,
+      "similarity": 91.6
+    }
+  ],
+  "625": [
+    {
+      "id": 89,
+      "similarity": 84.8
+    },
+    {
+      "id": 57,
+      "similarity": 83.8
+    },
+    {
+      "id": 16,
+      "similarity": 82.2
+    },
+    {
+      "id": 386,
+      "similarity": 80.5
+    },
+    {
+      "id": 240,
+      "similarity": 80.4
+    }
+  ],
+  "48": [
+    {
+      "id": 623,
+      "similarity": 92.3
+    },
+    {
+      "id": 420,
+      "similarity": 88.1
+    },
+    {
+      "id": 98,
+      "similarity": 88.0
+    },
+    {
+      "id": 224,
+      "similarity": 87.1
+    },
+    {
+      "id": 63,
+      "similarity": 87.0
+    }
+  ],
+  "354": [
+    {
+      "id": 434,
+      "similarity": 88.1
+    },
+    {
+      "id": 492,
+      "similarity": 80.6
+    },
+    {
+      "id": 126,
+      "similarity": 79.8
+    },
+    {
+      "id": 298,
+      "similarity": 79.0
+    },
+    {
+      "id": 394,
+      "similarity": 78.4
+    }
+  ],
+  "434": [
+    {
+      "id": 354,
+      "similarity": 88.1
+    },
+    {
+      "id": 126,
+      "similarity": 87.2
+    },
+    {
+      "id": 403,
+      "similarity": 85.6
+    },
+    {
+      "id": 20,
+      "similarity": 84.1
+    },
+    {
+      "id": 417,
+      "similarity": 82.6
+    }
+  ],
+  "372": [
+    {
+      "id": 78,
+      "similarity": 86.1
+    },
+    {
+      "id": 770,
+      "similarity": 84.0
+    },
+    {
+      "id": 768,
+      "similarity": 83.6
+    },
+    {
+      "id": 117,
+      "similarity": 82.1
+    },
+    {
+      "id": 136,
+      "similarity": 80.9
+    }
+  ],
+  "635": [
+    {
+      "id": 423,
+      "similarity": 93.2
+    },
+    {
+      "id": 63,
+      "similarity": 88.6
+    },
+    {
+      "id": 53,
+      "similarity": 87.3
+    },
+    {
+      "id": 64,
+      "similarity": 86.8
+    },
+    {
+      "id": 203,
+      "similarity": 86.6
+    }
+  ],
+  "491": [
+    {
+      "id": 71,
+      "similarity": 79.4
+    },
+    {
+      "id": 327,
+      "similarity": 74.8
+    },
+    {
+      "id": 177,
+      "similarity": 72.9
+    },
+    {
+      "id": 259,
+      "similarity": 72.2
+    },
+    {
+      "id": 181,
+      "similarity": 71.1
+    }
+  ],
+  "285": [
+    {
+      "id": 622,
+      "similarity": 96.0
+    },
+    {
+      "id": 501,
+      "similarity": 94.9
+    },
+    {
+      "id": 359,
+      "similarity": 94.4
+    },
+    {
+      "id": 642,
+      "similarity": 93.1
+    },
+    {
+      "id": 278,
+      "similarity": 92.0
+    }
+  ],
+  "518": [
+    {
+      "id": 42,
+      "similarity": 93.2
+    },
+    {
+      "id": 111,
+      "similarity": 92.9
+    },
+    {
+      "id": 278,
+      "similarity": 91.6
+    },
+    {
+      "id": 7,
+      "similarity": 90.1
+    },
+    {
+      "id": 206,
+      "similarity": 89.5
+    }
+  ],
+  "63": [
+    {
+      "id": 623,
+      "similarity": 89.7
+    },
+    {
+      "id": 274,
+      "similarity": 88.8
+    },
+    {
+      "id": 635,
+      "similarity": 88.6
+    },
+    {
+      "id": 98,
+      "similarity": 87.7
+    },
+    {
+      "id": 48,
+      "similarity": 87.0
+    }
+  ],
+  "503": [
+    {
+      "id": 366,
+      "similarity": 82.5
+    },
+    {
+      "id": 336,
+      "similarity": 79.1
+    },
+    {
+      "id": 402,
+      "similarity": 78.6
+    },
+    {
+      "id": 514,
+      "similarity": 76.1
+    },
+    {
+      "id": 364,
+      "similarity": 74.5
+    }
+  ],
+  "203": [
+    {
+      "id": 64,
+      "similarity": 89.2
+    },
+    {
+      "id": 323,
+      "similarity": 88.1
+    },
+    {
+      "id": 264,
+      "similarity": 88.1
+    },
+    {
+      "id": 94,
+      "similarity": 87.7
+    },
+    {
+      "id": 635,
+      "similarity": 86.6
+    }
+  ],
+  "224": [
+    {
+      "id": 577,
+      "similarity": 87.7
+    },
+    {
+      "id": 623,
+      "similarity": 87.5
+    },
+    {
+      "id": 48,
+      "similarity": 87.1
+    },
+    {
+      "id": 531,
+      "similarity": 86.5
+    },
+    {
+      "id": 98,
+      "similarity": 86.1
+    }
+  ],
+  "19": [
+    {
+      "id": 126,
+      "similarity": 81.9
+    },
+    {
+      "id": 525,
+      "similarity": 81.5
+    },
+    {
+      "id": 530,
+      "similarity": 80.0
+    },
+    {
+      "id": 492,
+      "similarity": 79.9
+    },
+    {
+      "id": 117,
+      "similarity": 79.5
+    }
+  ],
+  "177": [
+    {
+      "id": 74,
+      "similarity": 86.8
+    },
+    {
+      "id": 181,
+      "similarity": 81.4
+    },
+    {
+      "id": 199,
+      "similarity": 81.0
+    },
+    {
+      "id": 136,
+      "similarity": 75.9
+    },
+    {
+      "id": 71,
+      "similarity": 75.9
+    }
+  ],
+  "452": [
+    {
+      "id": 233,
+      "similarity": 92.5
+    },
+    {
+      "id": 281,
+      "similarity": 89.5
+    },
+    {
+      "id": 115,
+      "similarity": 89.1
+    },
+    {
+      "id": 553,
+      "similarity": 88.3
+    },
+    {
+      "id": 480,
+      "similarity": 88.2
+    }
+  ],
+  "240": [
+    {
+      "id": 113,
+      "similarity": 84.5
+    },
+    {
+      "id": 168,
+      "similarity": 83.5
+    },
+    {
+      "id": 625,
+      "similarity": 80.4
+    },
+    {
+      "id": 560,
+      "similarity": 80.0
+    },
+    {
+      "id": 28,
+      "similarity": 79.1
+    }
+  ],
+  "74": [
+    {
+      "id": 177,
+      "similarity": 86.8
+    },
+    {
+      "id": 136,
+      "similarity": 84.7
+    },
+    {
+      "id": 199,
+      "similarity": 81.9
+    },
+    {
+      "id": 9,
+      "similarity": 78.6
+    },
+    {
+      "id": 565,
+      "similarity": 78.0
+    }
+  ],
+  "619": [
+    {
+      "id": 188,
+      "similarity": 95.3
+    },
+    {
+      "id": 278,
+      "similarity": 91.3
+    },
+    {
+      "id": 652,
+      "similarity": 90.3
+    },
+    {
+      "id": 42,
+      "similarity": 89.9
+    },
+    {
+      "id": 597,
+      "similarity": 89.8
+    }
+  ],
+  "60": [
+    {
+      "id": 410,
+      "similarity": 94.3
+    },
+    {
+      "id": 174,
+      "similarity": 90.9
+    },
+    {
+      "id": 481,
+      "similarity": 90.2
+    },
+    {
+      "id": 652,
+      "similarity": 88.9
+    },
+    {
+      "id": 249,
+      "similarity": 87.6
+    }
+  ],
+  "600": [
+    {
+      "id": 654,
+      "similarity": 94.6
+    },
+    {
+      "id": 368,
+      "similarity": 89.9
+    },
+    {
+      "id": 623,
+      "similarity": 86.8
+    },
+    {
+      "id": 417,
+      "similarity": 86.2
+    },
+    {
+      "id": 471,
+      "similarity": 85.6
+    }
+  ],
+  "431": [
+    {
+      "id": 223,
+      "similarity": 92.2
+    },
+    {
+      "id": 206,
+      "similarity": 92.0
+    },
+    {
+      "id": 205,
+      "similarity": 89.4
+    },
+    {
+      "id": 249,
+      "similarity": 88.2
+    },
+    {
+      "id": 111,
+      "similarity": 87.6
+    }
+  ],
+  "83": [
+    {
+      "id": 629,
+      "similarity": 85.1
+    },
+    {
+      "id": 433,
+      "similarity": 79.7
+    },
+    {
+      "id": 336,
+      "similarity": 79.5
+    },
+    {
+      "id": 240,
+      "similarity": 78.8
+    },
+    {
+      "id": 168,
+      "similarity": 78.5
+    }
+  ],
+  "449": [
+    {
+      "id": 115,
+      "similarity": 87.8
+    },
+    {
+      "id": 462,
+      "similarity": 87.1
+    },
+    {
+      "id": 217,
+      "similarity": 85.2
+    },
+    {
+      "id": 652,
+      "similarity": 84.8
+    },
+    {
+      "id": 299,
+      "similarity": 83.8
+    }
+  ],
+  "499": [
+    {
+      "id": 217,
+      "similarity": 91.1
+    },
+    {
+      "id": 608,
+      "similarity": 85.6
+    },
+    {
+      "id": 101,
+      "similarity": 85.4
+    },
+    {
+      "id": 417,
+      "similarity": 83.0
+    },
+    {
+      "id": 403,
+      "similarity": 82.9
+    }
+  ],
+  "364": [
+    {
+      "id": 514,
+      "similarity": 86.6
+    },
+    {
+      "id": 23,
+      "similarity": 75.0
+    },
+    {
+      "id": 402,
+      "similarity": 74.9
+    },
+    {
+      "id": 503,
+      "similarity": 74.5
+    },
+    {
+      "id": 432,
+      "similarity": 73.6
+    }
+  ],
+  "608": [
+    {
+      "id": 299,
+      "similarity": 93.9
+    },
+    {
+      "id": 274,
+      "similarity": 91.5
+    },
+    {
+      "id": 217,
+      "similarity": 91.0
+    },
+    {
+      "id": 403,
+      "similarity": 87.5
+    },
+    {
+      "id": 417,
+      "similarity": 87.2
+    }
+  ],
+  "126": [
+    {
+      "id": 550,
+      "similarity": 88.1
+    },
+    {
+      "id": 434,
+      "similarity": 87.2
+    },
+    {
+      "id": 403,
+      "similarity": 85.1
+    },
+    {
+      "id": 101,
+      "similarity": 83.7
+    },
+    {
+      "id": 19,
+      "similarity": 81.9
+    }
+  ],
+  "135": [
+    {
+      "id": 596,
+      "similarity": 82.6
+    },
+    {
+      "id": 113,
+      "similarity": 80.2
+    },
+    {
+      "id": 336,
+      "similarity": 76.2
+    },
+    {
+      "id": 247,
+      "similarity": 75.7
+    },
+    {
+      "id": 348,
+      "similarity": 75.6
+    }
+  ],
+  "494": [
+    {
+      "id": 392,
+      "similarity": 70.1
+    },
+    {
+      "id": 99,
+      "similarity": 67.9
+    },
+    {
+      "id": 514,
+      "similarity": 67.0
+    },
+    {
+      "id": 385,
+      "similarity": 66.8
+    },
+    {
+      "id": 503,
+      "similarity": 66.5
+    }
+  ],
+  "652": [
+    {
+      "id": 188,
+      "similarity": 91.4
+    },
+    {
+      "id": 410,
+      "similarity": 90.7
+    },
+    {
+      "id": 619,
+      "similarity": 90.3
+    },
+    {
+      "id": 174,
+      "similarity": 90.2
+    },
+    {
+      "id": 60,
+      "similarity": 88.9
+    }
+  ],
+  "348": [
+    {
+      "id": 385,
+      "similarity": 77.3
+    },
+    {
+      "id": 565,
+      "similarity": 76.2
+    },
+    {
+      "id": 135,
+      "similarity": 75.6
+    },
+    {
+      "id": 596,
+      "similarity": 73.2
+    },
+    {
+      "id": 9,
+      "similarity": 72.5
+    }
+  ],
+  "511": [
+    {
+      "id": 278,
+      "similarity": 93.4
+    },
+    {
+      "id": 249,
+      "similarity": 92.4
+    },
+    {
+      "id": 222,
+      "similarity": 91.7
+    },
+    {
+      "id": 206,
+      "similarity": 90.8
+    },
+    {
+      "id": 285,
+      "similarity": 90.3
+    }
+  ],
+  "571": [
+    {
+      "id": 345,
+      "similarity": 69.5
+    },
+    {
+      "id": 595,
+      "similarity": 68.2
+    },
+    {
+      "id": 239,
+      "similarity": 66.1
+    },
+    {
+      "id": 13,
+      "similarity": 61.7
+    },
+    {
+      "id": 366,
+      "similarity": 57.8
+    }
+  ],
+  "239": [
+    {
+      "id": 13,
+      "similarity": 87.2
+    },
+    {
+      "id": 336,
+      "similarity": 77.9
+    },
+    {
+      "id": 595,
+      "similarity": 76.7
+    },
+    {
+      "id": 240,
+      "similarity": 75.3
+    },
+    {
+      "id": 83,
+      "similarity": 74.3
+    }
+  ],
+  "386": [
+    {
+      "id": 16,
+      "similarity": 89.8
+    },
+    {
+      "id": 560,
+      "similarity": 88.7
+    },
+    {
+      "id": 329,
+      "similarity": 86.8
+    },
+    {
+      "id": 57,
+      "similarity": 86.7
+    },
+    {
+      "id": 394,
+      "similarity": 83.1
+    }
+  ],
+  "489": [
+    {
+      "id": 642,
+      "similarity": 95.4
+    },
+    {
+      "id": 622,
+      "similarity": 91.6
+    },
+    {
+      "id": 501,
+      "similarity": 89.3
+    },
+    {
+      "id": 285,
+      "similarity": 89.1
+    },
+    {
+      "id": 359,
+      "similarity": 88.5
+    }
+  ],
+  "392": [
+    {
+      "id": 99,
+      "similarity": 87.7
+    },
+    {
+      "id": 385,
+      "similarity": 84.8
+    },
+    {
+      "id": 565,
+      "similarity": 79.6
+    },
+    {
+      "id": 514,
+      "similarity": 75.5
+    },
+    {
+      "id": 71,
+      "similarity": 72.3
+    }
+  ],
+  "17": [
+    {
+      "id": 345,
+      "similarity": 68.1
+    },
+    {
+      "id": 494,
+      "similarity": 54.0
+    },
+    {
+      "id": 571,
+      "similarity": 52.2
+    },
+    {
+      "id": 182,
+      "similarity": 47.1
+    },
+    {
+      "id": 366,
+      "similarity": 46.4
+    }
+  ],
+  "42": [
+    {
+      "id": 518,
+      "similarity": 93.2
+    },
+    {
+      "id": 651,
+      "similarity": 90.9
+    },
+    {
+      "id": 188,
+      "similarity": 90.6
+    },
+    {
+      "id": 359,
+      "similarity": 90.6
+    },
+    {
+      "id": 278,
+      "similarity": 90.3
+    }
+  ],
+  "324": [
+    {
+      "id": 121,
+      "similarity": 91.6
+    },
+    {
+      "id": 450,
+      "similarity": 81.2
+    },
+    {
+      "id": 770,
+      "similarity": 81.0
+    },
+    {
+      "id": 525,
+      "similarity": 79.9
+    },
+    {
+      "id": 265,
+      "similarity": 79.7
+    }
+  ],
+  "345": [
+    {
+      "id": 571,
+      "similarity": 69.5
+    },
+    {
+      "id": 17,
+      "similarity": 68.1
+    },
+    {
+      "id": 366,
+      "similarity": 62.1
+    },
+    {
+      "id": 494,
+      "similarity": 61.2
+    },
+    {
+      "id": 13,
+      "similarity": 59.1
+    }
+  ],
+  "356": [
+    {
+      "id": 535,
+      "similarity": 86.2
+    },
+    {
+      "id": 89,
+      "similarity": 80.6
+    },
+    {
+      "id": 625,
+      "similarity": 78.1
+    },
+    {
+      "id": 346,
+      "similarity": 74.0
+    },
+    {
+      "id": 386,
+      "similarity": 73.8
+    }
+  ],
+  "535": [
+    {
+      "id": 356,
+      "similarity": 86.2
+    },
+    {
+      "id": 386,
+      "similarity": 78.4
+    },
+    {
+      "id": 149,
+      "similarity": 77.3
+    },
+    {
+      "id": 625,
+      "similarity": 75.5
+    },
+    {
+      "id": 89,
+      "similarity": 74.2
+    }
+  ],
+  "188": [
+    {
+      "id": 619,
+      "similarity": 95.3
+    },
+    {
+      "id": 652,
+      "similarity": 91.4
+    },
+    {
+      "id": 42,
+      "similarity": 90.6
+    },
+    {
+      "id": 278,
+      "similarity": 89.0
+    },
+    {
+      "id": 511,
+      "similarity": 88.3
+    }
+  ],
+  "618": [
+    {
+      "id": 450,
+      "similarity": 87.4
+    },
+    {
+      "id": 548,
+      "similarity": 80.9
+    },
+    {
+      "id": 23,
+      "similarity": 79.9
+    },
+    {
+      "id": 433,
+      "similarity": 78.8
+    },
+    {
+      "id": 324,
+      "similarity": 78.8
+    }
+  ],
+  "192": [
+    {
+      "id": 569,
+      "similarity": 81.5
+    },
+    {
+      "id": 530,
+      "similarity": 81.1
+    },
+    {
+      "id": 262,
+      "similarity": 79.0
+    },
+    {
+      "id": 19,
+      "similarity": 78.9
+    },
+    {
+      "id": 417,
+      "similarity": 75.5
+    }
+  ],
+  "378": [
+    {
+      "id": 205,
+      "similarity": 94.4
+    },
+    {
+      "id": 206,
+      "similarity": 87.8
+    },
+    {
+      "id": 223,
+      "similarity": 87.7
+    },
+    {
+      "id": 7,
+      "similarity": 87.6
+    },
+    {
+      "id": 431,
+      "similarity": 87.0
+    }
+  ],
+  "480": [
+    {
+      "id": 281,
+      "similarity": 92.3
+    },
+    {
+      "id": 651,
+      "similarity": 90.6
+    },
+    {
+      "id": 115,
+      "similarity": 89.8
+    },
+    {
+      "id": 553,
+      "similarity": 89.2
+    },
+    {
+      "id": 452,
+      "similarity": 88.2
+    }
+  ],
+  "53": [
+    {
+      "id": 423,
+      "similarity": 93.2
+    },
+    {
+      "id": 635,
+      "similarity": 87.3
+    },
+    {
+      "id": 48,
+      "similarity": 86.3
+    },
+    {
+      "id": 98,
+      "similarity": 85.7
+    },
+    {
+      "id": 63,
+      "similarity": 84.3
+    }
+  ],
+  "233": [
+    {
+      "id": 452,
+      "similarity": 92.5
+    },
+    {
+      "id": 115,
+      "similarity": 86.5
+    },
+    {
+      "id": 480,
+      "similarity": 85.5
+    },
+    {
+      "id": 281,
+      "similarity": 84.9
+    },
+    {
+      "id": 217,
+      "similarity": 83.6
+    }
+  ],
+  "298": [
+    {
+      "id": 243,
+      "similarity": 83.5
+    },
+    {
+      "id": 492,
+      "similarity": 79.8
+    },
+    {
+      "id": 342,
+      "similarity": 79.3
+    },
+    {
+      "id": 354,
+      "similarity": 79.0
+    },
+    {
+      "id": 349,
+      "similarity": 77.8
+    }
+  ],
+  "223": [
+    {
+      "id": 206,
+      "similarity": 95.1
+    },
+    {
+      "id": 431,
+      "similarity": 92.2
+    },
+    {
+      "id": 222,
+      "similarity": 90.8
+    },
+    {
+      "id": 249,
+      "similarity": 89.7
+    },
+    {
+      "id": 157,
+      "similarity": 89.2
+    }
+  ],
+  "633": [
+    {
+      "id": 106,
+      "similarity": 90.1
+    },
+    {
+      "id": 259,
+      "similarity": 84.6
+    },
+    {
+      "id": 611,
+      "similarity": 78.2
+    },
+    {
+      "id": 136,
+      "similarity": 75.4
+    },
+    {
+      "id": 78,
+      "similarity": 73.9
+    }
+  ],
+  "205": [
+    {
+      "id": 378,
+      "similarity": 94.4
+    },
+    {
+      "id": 431,
+      "similarity": 89.4
+    },
+    {
+      "id": 77,
+      "similarity": 88.0
+    },
+    {
+      "id": 206,
+      "similarity": 87.5
+    },
+    {
+      "id": 223,
+      "similarity": 87.0
+    }
+  ],
+  "309": [
+    {
+      "id": 157,
+      "similarity": 93.5
+    },
+    {
+      "id": 323,
+      "similarity": 93.4
+    },
+    {
+      "id": 94,
+      "similarity": 90.8
+    },
+    {
+      "id": 64,
+      "similarity": 89.7
+    },
+    {
+      "id": 222,
+      "similarity": 88.7
+    }
+  ],
+  "117": [
+    {
+      "id": 78,
+      "similarity": 84.4
+    },
+    {
+      "id": 372,
+      "similarity": 82.1
+    },
+    {
+      "id": 9,
+      "similarity": 81.3
+    },
+    {
+      "id": 492,
+      "similarity": 80.1
+    },
+    {
+      "id": 136,
+      "similarity": 79.5
+    }
+  ],
+  "346": [
+    {
+      "id": 89,
+      "similarity": 79.4
+    },
+    {
+      "id": 432,
+      "similarity": 76.5
+    },
+    {
+      "id": 560,
+      "similarity": 74.3
+    },
+    {
+      "id": 356,
+      "similarity": 74.0
+    },
+    {
+      "id": 329,
+      "similarity": 73.7
+    }
+  ],
+  "368": [
+    {
+      "id": 600,
+      "similarity": 89.9
+    },
+    {
+      "id": 654,
+      "similarity": 89.5
+    },
+    {
+      "id": 77,
+      "similarity": 89.2
+    },
+    {
+      "id": 471,
+      "similarity": 86.4
+    },
+    {
+      "id": 553,
+      "similarity": 83.7
+    }
+  ],
+  "111": [
+    {
+      "id": 518,
+      "similarity": 92.9
+    },
+    {
+      "id": 206,
+      "similarity": 92.3
+    },
+    {
+      "id": 7,
+      "similarity": 91.2
+    },
+    {
+      "id": 359,
+      "similarity": 89.7
+    },
+    {
+      "id": 42,
+      "similarity": 89.6
+    }
+  ],
+  "531": [
+    {
+      "id": 98,
+      "similarity": 87.7
+    },
+    {
+      "id": 224,
+      "similarity": 86.5
+    },
+    {
+      "id": 342,
+      "similarity": 86.0
+    },
+    {
+      "id": 57,
+      "similarity": 85.8
+    },
+    {
+      "id": 394,
+      "similarity": 84.6
+    }
+  ],
+  "385": [
+    {
+      "id": 565,
+      "similarity": 90.7
+    },
+    {
+      "id": 392,
+      "similarity": 84.8
+    },
+    {
+      "id": 514,
+      "similarity": 82.1
+    },
+    {
+      "id": 596,
+      "similarity": 79.4
+    },
+    {
+      "id": 585,
+      "similarity": 77.9
+    }
+  ],
+  "482": [
+    {
+      "id": 597,
+      "similarity": 88.1
+    },
+    {
+      "id": 42,
+      "similarity": 86.4
+    },
+    {
+      "id": 480,
+      "similarity": 86.3
+    },
+    {
+      "id": 651,
+      "similarity": 85.9
+    },
+    {
+      "id": 619,
+      "similarity": 84.6
+    }
+  ],
+  "462": [
+    {
+      "id": 299,
+      "similarity": 88.0
+    },
+    {
+      "id": 557,
+      "similarity": 87.7
+    },
+    {
+      "id": 449,
+      "similarity": 87.1
+    },
+    {
+      "id": 765,
+      "similarity": 86.8
+    },
+    {
+      "id": 652,
+      "similarity": 86.6
+    }
+  ],
+  "654": [
+    {
+      "id": 600,
+      "similarity": 94.6
+    },
+    {
+      "id": 368,
+      "similarity": 89.5
+    },
+    {
+      "id": 623,
+      "similarity": 89.2
+    },
+    {
+      "id": 63,
+      "similarity": 85.7
+    },
+    {
+      "id": 274,
+      "similarity": 85.0
+    }
+  ],
+  "230": [
+    {
+      "id": 595,
+      "similarity": 73.4
+    },
+    {
+      "id": 402,
+      "similarity": 66.7
+    },
+    {
+      "id": 346,
+      "similarity": 65.9
+    },
+    {
+      "id": 13,
+      "similarity": 60.8
+    },
+    {
+      "id": 239,
+      "similarity": 60.7
+    }
+  ],
+  "557": [
+    {
+      "id": 300,
+      "similarity": 88.3
+    },
+    {
+      "id": 462,
+      "similarity": 87.7
+    },
+    {
+      "id": 481,
+      "similarity": 83.9
+    },
+    {
+      "id": 299,
+      "similarity": 82.8
+    },
+    {
+      "id": 765,
+      "similarity": 82.7
+    }
+  ],
+  "597": [
+    {
+      "id": 42,
+      "similarity": 90.1
+    },
+    {
+      "id": 619,
+      "similarity": 89.8
+    },
+    {
+      "id": 278,
+      "similarity": 89.3
+    },
+    {
+      "id": 622,
+      "similarity": 88.4
+    },
+    {
+      "id": 642,
+      "similarity": 88.1
+    }
+  ],
+  "216": [
+    {
+      "id": 203,
+      "similarity": 86.3
+    },
+    {
+      "id": 64,
+      "similarity": 85.9
+    },
+    {
+      "id": 264,
+      "similarity": 85.6
+    },
+    {
+      "id": 98,
+      "similarity": 85.4
+    },
+    {
+      "id": 323,
+      "similarity": 83.4
+    }
+  ],
+  "651": [
+    {
+      "id": 115,
+      "similarity": 91.0
+    },
+    {
+      "id": 42,
+      "similarity": 90.9
+    },
+    {
+      "id": 480,
+      "similarity": 90.6
+    },
+    {
+      "id": 188,
+      "similarity": 87.8
+    },
+    {
+      "id": 518,
+      "similarity": 87.4
+    }
+  ],
+  "359": [
+    {
+      "id": 501,
+      "similarity": 98.6
+    },
+    {
+      "id": 622,
+      "similarity": 95.4
+    },
+    {
+      "id": 285,
+      "similarity": 94.4
+    },
+    {
+      "id": 642,
+      "similarity": 92.6
+    },
+    {
+      "id": 42,
+      "similarity": 90.6
+    }
+  ],
+  "577": [
+    {
+      "id": 224,
+      "similarity": 87.7
+    },
+    {
+      "id": 654,
+      "similarity": 84.4
+    },
+    {
+      "id": 623,
+      "similarity": 82.0
+    },
+    {
+      "id": 600,
+      "similarity": 81.2
+    },
+    {
+      "id": 531,
+      "similarity": 80.4
+    }
+  ],
+  "481": [
+    {
+      "id": 300,
+      "similarity": 90.3
+    },
+    {
+      "id": 60,
+      "similarity": 90.2
+    },
+    {
+      "id": 222,
+      "similarity": 88.8
+    },
+    {
+      "id": 174,
+      "similarity": 88.7
+    },
+    {
+      "id": 157,
+      "similarity": 88.2
+    }
+  ],
+  "317": [
+    {
+      "id": 762,
+      "similarity": 73.0
+    },
+    {
+      "id": 491,
+      "similarity": 67.4
+    },
+    {
+      "id": 181,
+      "similarity": 66.7
+    },
+    {
+      "id": 327,
+      "similarity": 65.0
+    },
+    {
+      "id": 177,
+      "similarity": 59.1
+    }
+  ],
+  "631": [
+    {
+      "id": 53,
+      "similarity": 80.2
+    },
+    {
+      "id": 300,
+      "similarity": 78.3
+    },
+    {
+      "id": 423,
+      "similarity": 77.5
+    },
+    {
+      "id": 557,
+      "similarity": 77.2
+    },
+    {
+      "id": 203,
+      "similarity": 76.1
+    }
+  ],
+  "121": [
+    {
+      "id": 324,
+      "similarity": 91.6
+    },
+    {
+      "id": 525,
+      "similarity": 84.1
+    },
+    {
+      "id": 770,
+      "similarity": 83.7
+    },
+    {
+      "id": 265,
+      "similarity": 78.9
+    },
+    {
+      "id": 450,
+      "similarity": 77.0
+    }
+  ],
+  "259": [
+    {
+      "id": 106,
+      "similarity": 90.5
+    },
+    {
+      "id": 633,
+      "similarity": 84.6
+    },
+    {
+      "id": 136,
+      "similarity": 76.2
+    },
+    {
+      "id": 71,
+      "similarity": 75.2
+    },
+    {
+      "id": 491,
+      "similarity": 72.2
+    }
+  ],
+  "588": [
+    {
+      "id": 174,
+      "similarity": 88.0
+    },
+    {
+      "id": 619,
+      "similarity": 87.8
+    },
+    {
+      "id": 652,
+      "similarity": 86.3
+    },
+    {
+      "id": 642,
+      "similarity": 86.1
+    },
+    {
+      "id": 489,
+      "similarity": 85.9
+    }
+  ],
+  "28": [
+    {
+      "id": 370,
+      "similarity": 91.3
+    },
+    {
+      "id": 349,
+      "similarity": 88.3
+    },
+    {
+      "id": 587,
+      "similarity": 84.1
+    },
+    {
+      "id": 240,
+      "similarity": 79.1
+    },
+    {
+      "id": 16,
+      "similarity": 77.9
+    }
+  ],
+  "501": [
+    {
+      "id": 359,
+      "similarity": 98.6
+    },
+    {
+      "id": 622,
+      "similarity": 96.6
+    },
+    {
+      "id": 285,
+      "similarity": 94.9
+    },
+    {
+      "id": 642,
+      "similarity": 93.6
+    },
+    {
+      "id": 42,
+      "similarity": 90.1
+    }
+  ],
+  "113": [
+    {
+      "id": 168,
+      "similarity": 85.5
+    },
+    {
+      "id": 240,
+      "similarity": 84.5
+    },
+    {
+      "id": 629,
+      "similarity": 83.4
+    },
+    {
+      "id": 135,
+      "similarity": 80.2
+    },
+    {
+      "id": 13,
+      "similarity": 79.6
+    }
+  ],
+  "770": [
+    {
+      "id": 525,
+      "similarity": 90.2
+    },
+    {
+      "id": 372,
+      "similarity": 84.0
+    },
+    {
+      "id": 121,
+      "similarity": 83.7
+    },
+    {
+      "id": 324,
+      "similarity": 81.0
+    },
+    {
+      "id": 768,
+      "similarity": 78.7
+    }
+  ],
+  "420": [
+    {
+      "id": 48,
+      "similarity": 88.1
+    },
+    {
+      "id": 623,
+      "similarity": 84.1
+    },
+    {
+      "id": 300,
+      "similarity": 83.6
+    },
+    {
+      "id": 557,
+      "similarity": 81.0
+    },
+    {
+      "id": 53,
+      "similarity": 80.8
+    }
+  ],
+  "370": [
+    {
+      "id": 28,
+      "similarity": 91.3
+    },
+    {
+      "id": 349,
+      "similarity": 88.4
+    },
+    {
+      "id": 16,
+      "similarity": 83.3
+    },
+    {
+      "id": 329,
+      "similarity": 82.3
+    },
+    {
+      "id": 57,
+      "similarity": 81.9
+    }
+  ],
+  "149": [
+    {
+      "id": 535,
+      "similarity": 77.3
+    },
+    {
+      "id": 290,
+      "similarity": 76.9
+    },
+    {
+      "id": 631,
+      "similarity": 74.0
+    },
+    {
+      "id": 356,
+      "similarity": 70.6
+    },
+    {
+      "id": 53,
+      "similarity": 64.6
+    }
+  ],
+  "611": [
+    {
+      "id": 530,
+      "similarity": 79.2
+    },
+    {
+      "id": 633,
+      "similarity": 78.2
+    },
+    {
+      "id": 569,
+      "similarity": 78.2
+    },
+    {
+      "id": 192,
+      "similarity": 73.3
+    },
+    {
+      "id": 106,
+      "similarity": 71.3
+    }
+  ],
+  "548": [
+    {
+      "id": 618,
+      "similarity": 80.9
+    },
+    {
+      "id": 450,
+      "similarity": 78.3
+    },
+    {
+      "id": 324,
+      "similarity": 76.5
+    },
+    {
+      "id": 433,
+      "similarity": 73.0
+    },
+    {
+      "id": 121,
+      "similarity": 72.5
+    }
+  ],
+  "62": [
+    {
+      "id": 587,
+      "similarity": 82.8
+    },
+    {
+      "id": 768,
+      "similarity": 78.9
+    },
+    {
+      "id": 398,
+      "similarity": 77.8
+    },
+    {
+      "id": 9,
+      "similarity": 77.1
+    },
+    {
+      "id": 117,
+      "similarity": 76.4
+    }
+  ],
+  "629": [
+    {
+      "id": 336,
+      "similarity": 85.5
+    },
+    {
+      "id": 83,
+      "similarity": 85.1
+    },
+    {
+      "id": 398,
+      "similarity": 85.0
+    },
+    {
+      "id": 113,
+      "similarity": 83.4
+    },
+    {
+      "id": 168,
+      "similarity": 80.0
+    }
+  ],
+  "264": [
+    {
+      "id": 323,
+      "similarity": 93.4
+    },
+    {
+      "id": 64,
+      "similarity": 92.4
+    },
+    {
+      "id": 94,
+      "similarity": 90.2
+    },
+    {
+      "id": 203,
+      "similarity": 88.1
+    },
+    {
+      "id": 223,
+      "similarity": 87.3
+    }
+  ],
+  "768": [
+    {
+      "id": 398,
+      "similarity": 88.7
+    },
+    {
+      "id": 372,
+      "similarity": 83.6
+    },
+    {
+      "id": 78,
+      "similarity": 79.1
+    },
+    {
+      "id": 629,
+      "similarity": 79.0
+    },
+    {
+      "id": 62,
+      "similarity": 78.9
+    }
+  ],
+  "181": [
+    {
+      "id": 177,
+      "similarity": 81.4
+    },
+    {
+      "id": 762,
+      "similarity": 80.6
+    },
+    {
+      "id": 74,
+      "similarity": 72.3
+    },
+    {
+      "id": 491,
+      "similarity": 71.1
+    },
+    {
+      "id": 199,
+      "similarity": 66.9
+    }
+  ],
+  "12": [
+    {
+      "id": 247,
+      "similarity": 76.2
+    },
+    {
+      "id": 492,
+      "similarity": 74.2
+    },
+    {
+      "id": 596,
+      "similarity": 71.8
+    },
+    {
+      "id": 117,
+      "similarity": 68.7
+    },
+    {
+      "id": 354,
+      "similarity": 68.1
+    }
+  ],
+  "95": [
+    {
+      "id": 216,
+      "similarity": 82.6
+    },
+    {
+      "id": 57,
+      "similarity": 78.3
+    },
+    {
+      "id": 98,
+      "similarity": 78.2
+    },
+    {
+      "id": 531,
+      "similarity": 77.2
+    },
+    {
+      "id": 423,
+      "similarity": 75.5
+    }
+  ],
+  "299": [
+    {
+      "id": 608,
+      "similarity": 93.9
+    },
+    {
+      "id": 274,
+      "similarity": 92.5
+    },
+    {
+      "id": 20,
+      "similarity": 89.6
+    },
+    {
+      "id": 462,
+      "similarity": 88.0
+    },
+    {
+      "id": 217,
+      "similarity": 87.7
+    }
+  ],
+  "265": [
+    {
+      "id": 403,
+      "similarity": 86.1
+    },
+    {
+      "id": 101,
+      "similarity": 85.0
+    },
+    {
+      "id": 557,
+      "similarity": 81.9
+    },
+    {
+      "id": 608,
+      "similarity": 80.7
+    },
+    {
+      "id": 420,
+      "similarity": 80.4
+    }
+  ],
+  "612": [
+    {
+      "id": 417,
+      "similarity": 86.4
+    },
+    {
+      "id": 452,
+      "similarity": 84.6
+    },
+    {
+      "id": 217,
+      "similarity": 83.1
+    },
+    {
+      "id": 600,
+      "similarity": 82.6
+    },
+    {
+      "id": 368,
+      "similarity": 81.9
+    }
+  ],
+  "281": [
+    {
+      "id": 553,
+      "similarity": 93.4
+    },
+    {
+      "id": 480,
+      "similarity": 92.3
+    },
+    {
+      "id": 452,
+      "similarity": 89.5
+    },
+    {
+      "id": 471,
+      "similarity": 86.8
+    },
+    {
+      "id": 115,
+      "similarity": 86.2
+    }
+  ],
+  "596": [
+    {
+      "id": 9,
+      "similarity": 84.8
+    },
+    {
+      "id": 135,
+      "similarity": 82.6
+    },
+    {
+      "id": 23,
+      "similarity": 80.2
+    },
+    {
+      "id": 385,
+      "similarity": 79.4
+    },
+    {
+      "id": 565,
+      "similarity": 78.7
+    }
+  ],
+  "565": [
+    {
+      "id": 385,
+      "similarity": 90.7
+    },
+    {
+      "id": 585,
+      "similarity": 84.1
+    },
+    {
+      "id": 9,
+      "similarity": 80.7
+    },
+    {
+      "id": 392,
+      "similarity": 79.6
+    },
+    {
+      "id": 199,
+      "similarity": 79.5
+    }
+  ],
+  "569": [
+    {
+      "id": 192,
+      "similarity": 81.5
+    },
+    {
+      "id": 530,
+      "similarity": 80.3
+    },
+    {
+      "id": 611,
+      "similarity": 78.2
+    },
+    {
+      "id": 499,
+      "similarity": 72.7
+    },
+    {
+      "id": 612,
+      "similarity": 72.5
+    }
+  ],
+  "563": [
+    {
+      "id": 471,
+      "similarity": 83.0
+    },
+    {
+      "id": 233,
+      "similarity": 81.1
+    },
+    {
+      "id": 281,
+      "similarity": 80.2
+    },
+    {
+      "id": 434,
+      "similarity": 79.7
+    },
+    {
+      "id": 452,
+      "similarity": 79.4
+    }
+  ],
+  "174": [
+    {
+      "id": 249,
+      "similarity": 92.4
+    },
+    {
+      "id": 222,
+      "similarity": 92.3
+    },
+    {
+      "id": 410,
+      "similarity": 91.5
+    },
+    {
+      "id": 60,
+      "similarity": 90.9
+    },
+    {
+      "id": 652,
+      "similarity": 90.2
+    }
+  ],
+  "410": [
+    {
+      "id": 60,
+      "similarity": 94.3
+    },
+    {
+      "id": 174,
+      "similarity": 91.5
+    },
+    {
+      "id": 652,
+      "similarity": 90.7
+    },
+    {
+      "id": 249,
+      "similarity": 90.1
+    },
+    {
+      "id": 222,
+      "similarity": 87.8
+    }
+  ],
+  "587": [
+    {
+      "id": 349,
+      "similarity": 88.7
+    },
+    {
+      "id": 28,
+      "similarity": 84.1
+    },
+    {
+      "id": 62,
+      "similarity": 82.8
+    },
+    {
+      "id": 370,
+      "similarity": 80.6
+    },
+    {
+      "id": 168,
+      "similarity": 78.5
+    }
+  ],
+  "450": [
+    {
+      "id": 618,
+      "similarity": 87.4
+    },
+    {
+      "id": 324,
+      "similarity": 81.2
+    },
+    {
+      "id": 548,
+      "similarity": 78.3
+    },
+    {
+      "id": 433,
+      "similarity": 78.2
+    },
+    {
+      "id": 54,
+      "similarity": 78.0
+    }
+  ],
+  "765": [
+    {
+      "id": 20,
+      "similarity": 87.5
+    },
+    {
+      "id": 462,
+      "similarity": 86.8
+    },
+    {
+      "id": 299,
+      "similarity": 86.1
+    },
+    {
+      "id": 652,
+      "similarity": 84.7
+    },
+    {
+      "id": 157,
+      "similarity": 83.5
+    }
+  ],
+  "77": [
+    {
+      "id": 368,
+      "similarity": 89.2
+    },
+    {
+      "id": 205,
+      "similarity": 88.0
+    },
+    {
+      "id": 378,
+      "similarity": 86.7
+    },
+    {
+      "id": 654,
+      "similarity": 84.7
+    },
+    {
+      "id": 600,
+      "similarity": 82.3
+    }
+  ],
+  "762": [
+    {
+      "id": 181,
+      "similarity": 80.6
+    },
+    {
+      "id": 177,
+      "similarity": 74.1
+    },
+    {
+      "id": 327,
+      "similarity": 73.3
+    },
+    {
+      "id": 317,
+      "similarity": 73.0
+    },
+    {
+      "id": 491,
+      "similarity": 68.3
+    }
+  ],
+  "290": [
+    {
+      "id": 149,
+      "similarity": 76.9
+    },
+    {
+      "id": 631,
+      "similarity": 63.1
+    },
+    {
+      "id": 535,
+      "similarity": 60.6
+    },
+    {
+      "id": 450,
+      "similarity": 60.6
+    },
+    {
+      "id": 557,
+      "similarity": 57.8
+    }
+  ],
+  "349": [
+    {
+      "id": 587,
+      "similarity": 88.7
+    },
+    {
+      "id": 370,
+      "similarity": 88.4
+    },
+    {
+      "id": 28,
+      "similarity": 88.3
+    },
+    {
+      "id": 329,
+      "similarity": 81.2
+    },
+    {
+      "id": 16,
+      "similarity": 80.6
+    }
+  ],
+  "7": [
+    {
+      "id": 111,
+      "similarity": 91.2
+    },
+    {
+      "id": 518,
+      "similarity": 90.1
+    },
+    {
+      "id": 206,
+      "similarity": 89.8
+    },
+    {
+      "id": 278,
+      "similarity": 88.1
+    },
+    {
+      "id": 378,
+      "similarity": 87.6
+    }
+  ],
+  "262": [
+    {
+      "id": 527,
+      "similarity": 80.3
+    },
+    {
+      "id": 117,
+      "similarity": 79.5
+    },
+    {
+      "id": 192,
+      "similarity": 79.0
+    },
+    {
+      "id": 243,
+      "similarity": 75.2
+    },
+    {
+      "id": 62,
+      "similarity": 74.3
+    }
+  ],
+  "471": [
+    {
+      "id": 281,
+      "similarity": 86.8
+    },
+    {
+      "id": 368,
+      "similarity": 86.4
+    },
+    {
+      "id": 600,
+      "similarity": 85.6
+    },
+    {
+      "id": 553,
+      "similarity": 85.1
+    },
+    {
+      "id": 563,
+      "similarity": 83.0
+    }
+  ],
+  "595": [
+    {
+      "id": 239,
+      "similarity": 76.7
+    },
+    {
+      "id": 230,
+      "similarity": 73.4
+    },
+    {
+      "id": 13,
+      "similarity": 71.3
+    },
+    {
+      "id": 402,
+      "similarity": 69.4
+    },
+    {
+      "id": 571,
+      "similarity": 68.2
+    }
+  ],
+  "550": [
+    {
+      "id": 126,
+      "similarity": 88.1
+    },
+    {
+      "id": 434,
+      "similarity": 80.3
+    },
+    {
+      "id": 101,
+      "similarity": 80.0
+    },
+    {
+      "id": 403,
+      "similarity": 76.5
+    },
+    {
+      "id": 354,
+      "similarity": 75.2
+    }
+  ],
+  "382": [
+    {
+      "id": 181,
+      "similarity": 63.6
+    },
+    {
+      "id": 177,
+      "similarity": 59.1
+    },
+    {
+      "id": 74,
+      "similarity": 58.1
+    },
+    {
+      "id": 372,
+      "similarity": 57.3
+    },
+    {
+      "id": 770,
+      "similarity": 55.3
+    }
+  ],
+  "243": [
+    {
+      "id": 298,
+      "similarity": 83.5
+    },
+    {
+      "id": 262,
+      "similarity": 75.2
+    },
+    {
+      "id": 354,
+      "similarity": 74.7
+    },
+    {
+      "id": 492,
+      "similarity": 74.1
+    },
+    {
+      "id": 563,
+      "similarity": 74.0
+    }
+  ],
+  "447": [
+    {
+      "id": 252,
+      "similarity": 75.5
+    },
+    {
+      "id": 566,
+      "similarity": 75.2
+    },
+    {
+      "id": 207,
+      "similarity": 72.9
+    },
+    {
+      "id": 268,
+      "similarity": 72.8
+    },
+    {
+      "id": 218,
+      "similarity": 71.5
+    }
+  ],
+  "110": [
+    {
+      "id": 58,
+      "similarity": 75.8
+    },
+    {
+      "id": 617,
+      "similarity": 73.7
+    },
+    {
+      "id": 4,
+      "similarity": 72.0
+    },
+    {
+      "id": 180,
+      "similarity": 71.2
+    },
+    {
+      "id": 11,
+      "similarity": 69.1
+    }
+  ],
+  "306": [
+    {
+      "id": 389,
+      "similarity": 79.6
+    },
+    {
+      "id": 148,
+      "similarity": 76.2
+    },
+    {
+      "id": 252,
+      "similarity": 75.1
+    },
+    {
+      "id": 82,
+      "similarity": 74.2
+    },
+    {
+      "id": 4,
+      "similarity": 73.2
+    }
+  ],
+  "401": [
+    {
+      "id": 351,
+      "similarity": 66.0
+    },
+    {
+      "id": 110,
+      "similarity": 60.8
+    },
+    {
+      "id": 58,
+      "similarity": 55.0
+    },
+    {
+      "id": 755,
+      "similarity": 48.2
+    },
+    {
+      "id": 180,
+      "similarity": 48.1
+    }
+  ],
+  "351": [
+    {
+      "id": 401,
+      "similarity": 66.0
+    },
+    {
+      "id": 110,
+      "similarity": 61.9
+    },
+    {
+      "id": 38,
+      "similarity": 59.9
+    },
+    {
+      "id": 251,
+      "similarity": 57.0
+    },
+    {
+      "id": 207,
+      "similarity": 49.9
+    }
+  ],
+  "207": [
+    {
+      "id": 252,
+      "similarity": 84.6
+    },
+    {
+      "id": 4,
+      "similarity": 82.8
+    },
+    {
+      "id": 447,
+      "similarity": 72.9
+    },
+    {
+      "id": 617,
+      "similarity": 72.0
+    },
+    {
+      "id": 755,
+      "similarity": 71.3
+    }
+  ],
+  "541": [
+    {
+      "id": 321,
+      "similarity": 91.0
+    },
+    {
+      "id": 129,
+      "similarity": 69.5
+    },
+    {
+      "id": 755,
+      "similarity": 57.4
+    },
+    {
+      "id": 2,
+      "similarity": 49.1
+    },
+    {
+      "id": 180,
+      "similarity": 49.0
+    }
+  ],
+  "58": [
+    {
+      "id": 2,
+      "similarity": 80.2
+    },
+    {
+      "id": 180,
+      "similarity": 77.4
+    },
+    {
+      "id": 110,
+      "similarity": 75.8
+    },
+    {
+      "id": 617,
+      "similarity": 71.7
+    },
+    {
+      "id": 316,
+      "similarity": 70.9
+    }
+  ],
+  "268": [
+    {
+      "id": 470,
+      "similarity": 79.8
+    },
+    {
+      "id": 566,
+      "similarity": 79.0
+    },
+    {
+      "id": 272,
+      "similarity": 78.8
+    },
+    {
+      "id": 447,
+      "similarity": 72.8
+    },
+    {
+      "id": 232,
+      "similarity": 72.1
+    }
+  ],
+  "566": [
+    {
+      "id": 272,
+      "similarity": 84.8
+    },
+    {
+      "id": 268,
+      "similarity": 79.0
+    },
+    {
+      "id": 470,
+      "similarity": 77.7
+    },
+    {
+      "id": 447,
+      "similarity": 75.2
+    },
+    {
+      "id": 148,
+      "similarity": 72.6
+    }
+  ],
+  "252": [
+    {
+      "id": 4,
+      "similarity": 88.4
+    },
+    {
+      "id": 207,
+      "similarity": 84.6
+    },
+    {
+      "id": 617,
+      "similarity": 78.9
+    },
+    {
+      "id": 148,
+      "similarity": 76.3
+    },
+    {
+      "id": 82,
+      "similarity": 76.1
+    }
+  ],
+  "232": [
+    {
+      "id": 375,
+      "similarity": 79.6
+    },
+    {
+      "id": 268,
+      "similarity": 72.1
+    },
+    {
+      "id": 470,
+      "similarity": 70.9
+    },
+    {
+      "id": 27,
+      "similarity": 66.1
+    },
+    {
+      "id": 272,
+      "similarity": 65.7
+    }
+  ],
+  "617": [
+    {
+      "id": 180,
+      "similarity": 86.6
+    },
+    {
+      "id": 4,
+      "similarity": 85.7
+    },
+    {
+      "id": 82,
+      "similarity": 84.0
+    },
+    {
+      "id": 11,
+      "similarity": 81.9
+    },
+    {
+      "id": 148,
+      "similarity": 81.0
+    }
+  ],
+  "180": [
+    {
+      "id": 617,
+      "similarity": 86.6
+    },
+    {
+      "id": 2,
+      "similarity": 85.1
+    },
+    {
+      "id": 148,
+      "similarity": 79.5
+    },
+    {
+      "id": 82,
+      "similarity": 78.4
+    },
+    {
+      "id": 4,
+      "similarity": 77.6
+    }
+  ],
+  "82": [
+    {
+      "id": 148,
+      "similarity": 87.8
+    },
+    {
+      "id": 316,
+      "similarity": 87.5
+    },
+    {
+      "id": 617,
+      "similarity": 84.0
+    },
+    {
+      "id": 180,
+      "similarity": 78.4
+    },
+    {
+      "id": 4,
+      "similarity": 76.7
+    }
+  ],
+  "148": [
+    {
+      "id": 82,
+      "similarity": 87.8
+    },
+    {
+      "id": 316,
+      "similarity": 82.0
+    },
+    {
+      "id": 617,
+      "similarity": 81.0
+    },
+    {
+      "id": 180,
+      "similarity": 79.5
+    },
+    {
+      "id": 4,
+      "similarity": 76.9
+    }
+  ],
+  "375": [
+    {
+      "id": 232,
+      "similarity": 79.6
+    },
+    {
+      "id": 389,
+      "similarity": 73.3
+    },
+    {
+      "id": 470,
+      "similarity": 70.4
+    },
+    {
+      "id": 27,
+      "similarity": 70.0
+    },
+    {
+      "id": 220,
+      "similarity": 69.2
+    }
+  ],
+  "129": [
+    {
+      "id": 321,
+      "similarity": 72.2
+    },
+    {
+      "id": 541,
+      "similarity": 69.5
+    },
+    {
+      "id": 2,
+      "similarity": 67.9
+    },
+    {
+      "id": 180,
+      "similarity": 66.7
+    },
+    {
+      "id": 58,
+      "similarity": 60.7
+    }
+  ],
+  "321": [
+    {
+      "id": 541,
+      "similarity": 91.0
+    },
+    {
+      "id": 129,
+      "similarity": 72.2
+    },
+    {
+      "id": 755,
+      "similarity": 59.4
+    },
+    {
+      "id": 180,
+      "similarity": 50.8
+    },
+    {
+      "id": 2,
+      "similarity": 50.3
+    }
+  ],
+  "4": [
+    {
+      "id": 252,
+      "similarity": 88.4
+    },
+    {
+      "id": 617,
+      "similarity": 85.7
+    },
+    {
+      "id": 207,
+      "similarity": 82.8
+    },
+    {
+      "id": 180,
+      "similarity": 77.6
+    },
+    {
+      "id": 148,
+      "similarity": 76.9
+    }
+  ],
+  "220": [
+    {
+      "id": 389,
+      "similarity": 78.8
+    },
+    {
+      "id": 27,
+      "similarity": 74.9
+    },
+    {
+      "id": 470,
+      "similarity": 73.7
+    },
+    {
+      "id": 306,
+      "similarity": 72.3
+    },
+    {
+      "id": 268,
+      "similarity": 70.6
+    }
+  ],
+  "218": [
+    {
+      "id": 447,
+      "similarity": 71.5
+    },
+    {
+      "id": 207,
+      "similarity": 69.0
+    },
+    {
+      "id": 252,
+      "similarity": 68.2
+    },
+    {
+      "id": 268,
+      "similarity": 67.7
+    },
+    {
+      "id": 566,
+      "similarity": 63.8
+    }
+  ],
+  "27": [
+    {
+      "id": 220,
+      "similarity": 74.9
+    },
+    {
+      "id": 375,
+      "similarity": 70.0
+    },
+    {
+      "id": 389,
+      "similarity": 68.4
+    },
+    {
+      "id": 268,
+      "similarity": 66.1
+    },
+    {
+      "id": 232,
+      "similarity": 66.1
+    }
+  ],
+  "389": [
+    {
+      "id": 306,
+      "similarity": 79.6
+    },
+    {
+      "id": 220,
+      "similarity": 78.8
+    },
+    {
+      "id": 375,
+      "similarity": 73.3
+    },
+    {
+      "id": 268,
+      "similarity": 70.1
+    },
+    {
+      "id": 453,
+      "similarity": 70.1
+    }
+  ],
+  "453": [
+    {
+      "id": 589,
+      "similarity": 76.7
+    },
+    {
+      "id": 389,
+      "similarity": 70.1
+    },
+    {
+      "id": 220,
+      "similarity": 65.6
+    },
+    {
+      "id": 375,
+      "similarity": 64.7
+    },
+    {
+      "id": 272,
+      "similarity": 64.7
+    }
+  ],
+  "755": [
+    {
+      "id": 207,
+      "similarity": 71.3
+    },
+    {
+      "id": 4,
+      "similarity": 68.2
+    },
+    {
+      "id": 252,
+      "similarity": 66.3
+    },
+    {
+      "id": 617,
+      "similarity": 59.7
+    },
+    {
+      "id": 129,
+      "similarity": 59.7
+    }
+  ],
+  "316": [
+    {
+      "id": 82,
+      "similarity": 87.5
+    },
+    {
+      "id": 148,
+      "similarity": 82.0
+    },
+    {
+      "id": 617,
+      "similarity": 79.0
+    },
+    {
+      "id": 180,
+      "similarity": 77.3
+    },
+    {
+      "id": 2,
+      "similarity": 74.0
+    }
+  ],
+  "470": [
+    {
+      "id": 272,
+      "similarity": 84.6
+    },
+    {
+      "id": 268,
+      "similarity": 79.8
+    },
+    {
+      "id": 566,
+      "similarity": 77.7
+    },
+    {
+      "id": 220,
+      "similarity": 73.7
+    },
+    {
+      "id": 232,
+      "similarity": 70.9
+    }
+  ],
+  "11": [
+    {
+      "id": 617,
+      "similarity": 81.9
+    },
+    {
+      "id": 180,
+      "similarity": 75.7
+    },
+    {
+      "id": 4,
+      "similarity": 75.1
+    },
+    {
+      "id": 82,
+      "similarity": 73.9
+    },
+    {
+      "id": 316,
+      "similarity": 70.7
+    }
+  ],
+  "251": [
+    {
+      "id": 447,
+      "similarity": 64.7
+    },
+    {
+      "id": 110,
+      "similarity": 62.7
+    },
+    {
+      "id": 218,
+      "similarity": 60.4
+    },
+    {
+      "id": 207,
+      "similarity": 57.9
+    },
+    {
+      "id": 351,
+      "similarity": 57.0
+    }
+  ],
+  "512": [
+    {
+      "id": 453,
+      "similarity": 52.0
+    },
+    {
+      "id": 589,
+      "similarity": 51.6
+    },
+    {
+      "id": 2,
+      "similarity": 46.4
+    },
+    {
+      "id": 306,
+      "similarity": 45.9
+    },
+    {
+      "id": 389,
+      "similarity": 45.3
+    }
+  ],
+  "589": [
+    {
+      "id": 453,
+      "similarity": 76.7
+    },
+    {
+      "id": 272,
+      "similarity": 74.4
+    },
+    {
+      "id": 389,
+      "similarity": 69.0
+    },
+    {
+      "id": 566,
+      "similarity": 67.0
+    },
+    {
+      "id": 306,
+      "similarity": 66.3
+    }
+  ],
+  "289": [
+    {
+      "id": 375,
+      "similarity": 68.8
+    },
+    {
+      "id": 232,
+      "similarity": 65.1
+    },
+    {
+      "id": 470,
+      "similarity": 57.6
+    },
+    {
+      "id": 27,
+      "similarity": 53.9
+    },
+    {
+      "id": 453,
+      "similarity": 52.9
+    }
+  ],
+  "272": [
+    {
+      "id": 566,
+      "similarity": 84.8
+    },
+    {
+      "id": 470,
+      "similarity": 84.6
+    },
+    {
+      "id": 268,
+      "similarity": 78.8
+    },
+    {
+      "id": 589,
+      "similarity": 74.4
+    },
+    {
+      "id": 220,
+      "similarity": 68.7
+    }
+  ],
+  "38": [
+    {
+      "id": 351,
+      "similarity": 59.9
+    },
+    {
+      "id": 251,
+      "similarity": 53.8
+    },
+    {
+      "id": 401,
+      "similarity": 43.5
+    },
+    {
+      "id": 110,
+      "similarity": 42.0
+    },
+    {
+      "id": 218,
+      "similarity": 37.8
+    }
+  ],
+  "2": [
+    {
+      "id": 180,
+      "similarity": 85.1
+    },
+    {
+      "id": 58,
+      "similarity": 80.2
+    },
+    {
+      "id": 617,
+      "similarity": 74.4
+    },
+    {
+      "id": 148,
+      "similarity": 74.1
+    },
+    {
+      "id": 316,
+      "similarity": 74.0
+    }
+  ]
+}
