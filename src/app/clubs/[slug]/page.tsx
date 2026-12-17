@@ -99,7 +99,6 @@ async function ClubDetailContent({
   }
   const avgAge = ageMinutes > 0 ? weightedAgeSum / ageMinutes : 0;
 
-  // Club leaders
   const topScorer = [...squad].sort((a, b) => b.goals - a.goals)[0];
   const topCreator = [...squad].sort((a, b) => b.xa - a.xa)[0];
   const ironMan = [...squad].sort((a, b) => b.minutes - a.minutes)[0];
@@ -145,7 +144,7 @@ async function ClubDetailContent({
   ];
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
       <div className="mb-5">
         <Link
           href="/clubs"
@@ -157,7 +156,7 @@ async function ClubDetailContent({
 
       {/* Club Hero */}
       <section
-        className={`rounded-3xl border border-white/[0.08] bg-gradient-to-br ${accent.gradient} p-6 sm:p-8`}
+        className={`rounded-3xl border border-white/[0.08] bg-gradient-to-br ${accent.gradient} p-5 sm:p-8`}
       >
         <div className="flex flex-wrap items-center gap-2">
           <span
@@ -187,12 +186,12 @@ async function ClubDetailContent({
           ].map((kpi) => (
             <div
               key={kpi.label}
-              className="rounded-2xl border border-white/[0.08] bg-slate-950/60 p-3.5 text-center backdrop-blur"
+              className="rounded-2xl border border-white/[0.08] bg-slate-950/60 p-3 text-center backdrop-blur sm:p-3.5"
             >
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 sm:text-[11px]">
                 {kpi.label}
               </div>
-              <div className="mt-1 text-2xl font-extrabold text-white">
+              <div className="mt-1 text-xl font-extrabold text-white sm:text-2xl">
                 {kpi.val}
               </div>
             </div>
@@ -243,7 +242,7 @@ async function ClubDetailContent({
           return (
             <section
               key={pos}
-              className="rounded-3xl border border-white/[0.08] bg-slate-900/50 p-5"
+              className="rounded-3xl border border-white/[0.08] bg-slate-900/50 p-4 sm:p-5"
             >
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-base font-bold text-white">
@@ -260,7 +259,7 @@ async function ClubDetailContent({
                   return (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.06] bg-slate-950/70 p-3.5 transition hover:border-emerald-500/35"
+                      className="flex flex-col gap-3 rounded-2xl border border-white/[0.06] bg-slate-950/70 p-3.5 transition hover:border-emerald-500/35 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <Link
                         href={`/players/${p.id}`}
@@ -282,7 +281,7 @@ async function ClubDetailContent({
                         </div>
                       </Link>
 
-                      <div className="flex shrink-0 items-center gap-3 text-xs">
+                      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-white/[0.05] pt-2.5 text-xs sm:border-t-0 sm:pt-0">
                         {pos === "GK" && role ? (
                           <span className="text-slate-300">
                             CS <strong>{role.clean_sheets}</strong> · Saves{" "}

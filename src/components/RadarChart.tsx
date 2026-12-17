@@ -30,6 +30,10 @@ export default function RadarChart({
   const labelRadius = radius + 24;
   const rings = [25, 50, 75, 100];
 
+  // Built-in responsive padding inside viewBox so labels never clip on mobile
+  const padX = 74;
+  const padY = 30;
+
   const pointAt = (index: number, r: number) => {
     const angle = (Math.PI * 2 * index) / count - Math.PI / 2;
     return {
@@ -56,12 +60,10 @@ export default function RadarChart({
   const polyB = hasB ? buildPolygon(axes.map((a) => a.valueB ?? 0)) : null;
 
   return (
-    <div className="flex flex-col items-center px-10 py-4">
+    <div className="flex w-full flex-col items-center py-2">
       <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        className="max-w-full overflow-visible"
+        viewBox={`${-padX} ${-padY} ${size + padX * 2} ${size + padY * 2}`}
+        className="h-auto w-full max-w-[380px]"
       >
         {/* Concentric grid rings */}
         {rings.map((ring) => (
@@ -165,7 +167,7 @@ export default function RadarChart({
       </svg>
 
       {/* Legend */}
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-300">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-300">
         <span className="flex items-center gap-1.5">
           <span
             className="inline-block h-2.5 w-2.5 rounded-full"
