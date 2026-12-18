@@ -1,76 +1,35 @@
-import { Suspense } from "react";
+"use client";
+
+import { Suspense, useMemo } from "react";
 import Link from "next/link";
-import rawPlayers from "@/data/players_pl_2425.json";
-import rawRoleMetrics from "@/data/role_metrics_pl_2425.json";
+import { useParams } from "next/navigation";
+import { useSeason } from "@/components/SeasonContext";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { getClubAccent } from "@/components/clubTheme";
+import { clubSlug, type Player } from "@/lib/seasonData";
 
-type Position = "GK" | "DEF" | "MID" | "FWD";
+type Position = Player["position"];
 
-interface PlayerRecord {
-  id: number;
-  name?: string;
-  web_name?: string;
-  team: string;
-  position: Position;
-  age: number | null;
-  minutes: number;
-  goals: number;
-  assists: number;
-  xg: number;
-  xa: number;
-  xgi: number;
-  per90: {
-    goals_p90: number;
-    assists_p90: number;
-    xg_p90: number;
-    xa_p90: number;
-    xgi_p90: number;
-  };
-}
-
-interface RoleMetrics {
-  saves: number;
-  goals_conceded: number;
-  xgc: number;
-  goals_prevented: number;
-  clean_sheets: number;
-  per90: {
-    saves_p90: number;
-    xgc_p90: number;
-    clean_sheets_p90: number;
-  };
-}
-
-const PLAYERS: PlayerRecord[] = Array.isArray(rawPlayers)
-  ? (rawPlayers as PlayerRecord[])
-  : ((rawPlayers as { players?: PlayerRecord[] }).players ?? []);
-
-const ROLE_MAP = rawRoleMetrics as Record<string, RoleMetrics>;
-
-function getName(p: PlayerRecord): string {
+function getName(p: Player): string {
   return p.name || p.web_name || `Player #${p.id}`;
 }
 
-function toClubSlug(team: string): string {
-  return team
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
+function ClubDetailContent() {
+  const params = useParams<{ slug: string }>();
+  const { seasonMeta, data } = useSeason();
+  const roleMap = data.roleMetrics;
 
-async function ClubDetailContent({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const squad = PLAYERS.filter((p) => toClubSlug(p.team) === slug);
+  const squad = useMemo(
+    () => data.players.filter((p) => clubSlug(p.team) === params.slug),
+    [data.players, params.slug]
+  );
 
   if (squad.length === 0) {
     return (
       <main className="mx-auto max-w-5xl px-4 py-16 text-center text-slate-300">
-        <h1 className="text-2xl font-bold text-white">Club Not Found</h1>
+        <h1 className="text-2xl font-bold text-white">
+          Club Not Found in PL {seasonMeta.label}
+        </h1>
         <Link
           href="/clubs"
           className="mt-6 inline-block rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
@@ -102,11 +61,25 @@ async function ClubDetailContent({
   const topScorer = [...squad].sort((a, b) => b.goals - a.goals)[0];
   const topCreator = [...squad].sort((a, b) => b.xa - a.xa)[0];
   const ironMan = [...squad].sort((a, b) => b.minutes - a.minutes)[0];
-  const defPool = squad.filter((p) => p.position === "DEF" || p.position === "GK");
+
+  const eligibleOutfield = squad.filter(
+    (p) => p.minutes >= 600 && p.position !== "GK"
+  );
+  const topDefCon = seasonMeta.hasDefensiveStats
+    ? [...eligibleOutfield].sort(
+        (a, b) =>
+          (roleMap[String(b.id)]?.per90.defcon_p90 ?? 0) -
+          (roleMap[String(a.id)]?.per90.defcon_p90 ?? 0)
+      )[0]
+    : null;
+
+  const defPool = squad.filter(
+    (p) => p.position === "DEF" || p.position === "GK"
+  );
   const topCleanSheets = [...defPool].sort(
     (a, b) =>
-      (ROLE_MAP[String(b.id)]?.clean_sheets ?? 0) -
-      (ROLE_MAP[String(a.id)]?.clean_sheets ?? 0)
+      (roleMap[String(b.id)]?.clean_sheets ?? 0) -
+      (roleMap[String(a.id)]?.clean_sheets ?? 0)
   )[0];
 
   const leaders = [
@@ -125,15 +98,23 @@ async function ClubDetailContent({
       player: ironMan,
       stat: `${ironMan.minutes.toLocaleString()} mins`,
     },
-    ...(topCleanSheets
+    ...(topDefCon
       ? [
           {
-            title: "Most Clean Sheets",
-            player: topCleanSheets,
-            stat: `${ROLE_MAP[String(topCleanSheets.id)]?.clean_sheets ?? 0} CS`,
+            title: "Top DefCon / 90",
+            player: topDefCon,
+            stat: `${(roleMap[String(topDefCon.id)]?.per90.defcon_p90 ?? 0).toFixed(2)} / 90`,
           },
         ]
-      : []),
+      : topCleanSheets
+        ? [
+            {
+              title: "Most Clean Sheets",
+              player: topCleanSheets,
+              stat: `${roleMap[String(topCleanSheets.id)]?.clean_sheets ?? 0} CS`,
+            },
+          ]
+        : []),
   ];
 
   const groups: { pos: Position; label: string }[] = [
@@ -162,7 +143,7 @@ async function ClubDetailContent({
           <span
             className={`rounded-md border px-2.5 py-0.5 text-xs font-bold ${accent.badge}`}
           >
-            Premier League 2024/25
+            Premier League {seasonMeta.label}
           </span>
           <span className="text-xs text-slate-300">
             {squad.length} active players
@@ -255,7 +236,7 @@ async function ClubDetailContent({
 
               <div className="grid gap-3 md:grid-cols-2">
                 {players.map((p) => {
-                  const role = ROLE_MAP[String(p.id)];
+                  const role = roleMap[String(p.id)];
                   return (
                     <div
                       key={p.id}
@@ -286,6 +267,19 @@ async function ClubDetailContent({
                           <span className="text-slate-300">
                             CS <strong>{role.clean_sheets}</strong> · Saves{" "}
                             <strong>{role.saves}</strong>
+                          </span>
+                        ) : pos === "DEF" &&
+                          role &&
+                          seasonMeta.hasDefensiveStats ? (
+                          <span className="text-slate-300">
+                            DefCon{" "}
+                            <strong className="text-emerald-300">
+                              {(role.per90.defcon_p90 ?? 0).toFixed(2)}
+                            </strong>{" "}
+                            · CBI{" "}
+                            <strong>
+                              {(role.per90.cbi_p90 ?? 0).toFixed(1)}
+                            </strong>
                           </span>
                         ) : pos === "DEF" && role ? (
                           <span className="text-slate-300">
@@ -323,11 +317,7 @@ async function ClubDetailContent({
   );
 }
 
-export default function ClubDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default function ClubDetailPage() {
   return (
     <Suspense
       fallback={
@@ -336,7 +326,7 @@ export default function ClubDetailPage({
         </div>
       }
     >
-      <ClubDetailContent params={params} />
+      <ClubDetailContent />
     </Suspense>
   );
 }

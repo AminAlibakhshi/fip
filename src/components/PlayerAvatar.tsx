@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import rawPhotos from "@/data/player_photos_pl_2425.json";
+import { useSeason } from "@/components/SeasonContext";
 import { getClubAccent } from "./clubTheme";
-
-const PHOTO_MAP = rawPhotos as Record<string, string>;
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -12,9 +10,12 @@ function getInitials(name: string): string {
   return `${parts[0][0] ?? ""}${parts[parts.length - 1][0] ?? ""}`.toUpperCase();
 }
 
-function getPhotoCandidates(id: number): string[] {
-  const rawUrl = PHOTO_MAP[String(id)];
-  if (!rawUrl) return [];
+function getPhotoCandidates(
+  photoMap: Record<string, unknown>,
+  id: number
+): string[] {
+  const rawUrl = photoMap[String(id)];
+  if (typeof rawUrl !== "string" || !rawUrl) return [];
 
   const match = rawUrl.match(/p(\d+)\.png$/);
   if (!match) return [rawUrl];
@@ -38,13 +39,14 @@ export default function PlayerAvatar({
   team: string;
   size?: "sm" | "md" | "lg";
 }) {
-  const candidates = getPhotoCandidates(id);
+  const { season, data } = useSeason();
+  const candidates = getPhotoCandidates(data.photos, id);
   const [attempt, setAttempt] = useState(0);
   const accent = getClubAccent(team);
 
   useEffect(() => {
     setAttempt(0);
-  }, [id]);
+  }, [id, season]);
 
   const currentSrc = attempt < candidates.length ? candidates[attempt] : null;
 

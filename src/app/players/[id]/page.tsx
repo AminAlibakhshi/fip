@@ -1,86 +1,15 @@
-import { Suspense } from "react";
+"use client";
+
+import { Suspense, useMemo } from "react";
 import Link from "next/link";
-import rawPlayers from "@/data/players_pl_2425.json";
-import rawSimilar from "@/data/similar_players_pl_2425.json";
-import rawRoleMetrics from "@/data/role_metrics_pl_2425.json";
+import { useParams } from "next/navigation";
+import { useSeason } from "@/components/SeasonContext";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import RadarChart, { type RadarAxis } from "@/components/RadarChart";
 import { getClubAccent } from "@/components/clubTheme";
+import type { Player } from "@/lib/seasonData";
 
-type Position = "GK" | "DEF" | "MID" | "FWD";
-
-interface PlayerRecord {
-  id: number;
-  name?: string;
-  web_name?: string;
-  team: string;
-  position: Position;
-  age: number | null;
-  minutes: number;
-  starts?: number;
-  goals: number;
-  assists: number;
-  xg: number;
-  xa: number;
-  xgi: number;
-  clean_sheets?: number;
-  per90: {
-    goals_p90: number;
-    assists_p90: number;
-    xg_p90: number;
-    xa_p90: number;
-    xgi_p90: number;
-  };
-  extra_metrics?: {
-    influence?: number;
-    creativity?: number;
-    threat?: number;
-    ict_index?: number;
-  };
-  percentiles?: Record<string, number | null> | null;
-}
-
-interface RoleMetrics {
-  saves: number;
-  goals_conceded: number;
-  xgc: number;
-  goals_prevented: number;
-  penalties_saved: number;
-  clean_sheets: number;
-  bps: number;
-  yellow_cards: number;
-  red_cards: number;
-  per90: {
-    saves_p90: number;
-    goals_conceded_p90: number;
-    xgc_p90: number;
-    goals_prevented_p90: number;
-    clean_sheets_p90: number;
-    bps_p90: number;
-  };
-  percentiles: {
-    saves_p90: number;
-    goals_conceded_p90: number;
-    xgc_p90: number;
-    goals_prevented_p90: number;
-    clean_sheets_p90: number;
-    bps_p90: number;
-  } | null;
-}
-
-interface SimilarEntry {
-  id: number;
-  similarity: number;
-}
-
-const PLAYERS: PlayerRecord[] = Array.isArray(rawPlayers)
-  ? (rawPlayers as PlayerRecord[])
-  : ((rawPlayers as { players?: PlayerRecord[] }).players ?? []);
-
-const SIMILAR_MAP = rawSimilar as Record<string, SimilarEntry[]>;
-const ROLE_MAP = rawRoleMetrics as Record<string, RoleMetrics>;
-
-function getName(p: PlayerRecord): string {
+function getName(p: Player): string {
   return p.name || p.web_name || `Player #${p.id}`;
 }
 
@@ -110,20 +39,25 @@ function tierStyle(pct: number): { bar: string; badge: string; label: string } {
   };
 }
 
-async function PlayerProfileContent({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  const player = PLAYERS.find((p) => p.id === Number(id));
+function PlayerProfileContent() {
+  const params = useParams<{ id: string }>();
+  const { seasonMeta, data } = useSeason();
+  const players = data.players;
+  const similarMap = data.similar;
+  const roleMap = data.roleMetrics;
+  const hasDef = seasonMeta.hasDefensiveStats;
+
+  const player = useMemo(
+    () => players.find((p) => p.id === Number(params.id)),
+    [players, params.id]
+  );
 
   if (!player) {
     return (
       <main className="mx-auto max-w-5xl px-4 py-16 text-center text-slate-300">
         <h1 className="text-2xl font-bold text-white">Player Not Found</h1>
         <p className="mt-2 text-sm text-slate-400">
-          No Premier League 2024/25 player matches ID #{id}.
+          No Premier League {seasonMeta.label} player matches ID #{params.id}.
         </p>
         <Link
           href="/"
@@ -138,7 +72,7 @@ async function PlayerProfileContent({
   const accent = getClubAccent(player.team);
   const eligible = player.minutes >= 600;
   const attPct = player.percentiles ?? {};
-  const role = ROLE_MAP[String(player.id)];
+  const role = roleMap[String(player.id)];
   const rolePct = role?.percentiles ?? null;
   const finishingDiff = player.goals - player.xg;
 
@@ -156,23 +90,41 @@ async function PlayerProfileContent({
           },
           { label: "Pens Saved", val: role.penalties_saved },
         ]
-      : player.position === "DEF" && role
+      : player.position === "DEF" && role && hasDef
         ? [
+            { label: "DefCon", val: role.defensive_contribution ?? 0 },
+            { label: "Tackles", val: role.tackles ?? 0 },
+            { label: "Recoveries", val: role.recoveries ?? 0 },
+            { label: "CBI", val: role.cbi ?? 0 },
             { label: "Clean Sheets", val: role.clean_sheets },
-            { label: "Goals Conceded", val: role.goals_conceded },
-            { label: "xG Conceded", val: role.xgc.toFixed(1) },
-            { label: "Goals", val: player.goals },
-            { label: "Assists", val: player.assists },
             { label: "xGI", val: player.xgi.toFixed(2) },
           ]
-        : [
-            { label: "Goals", val: player.goals },
-            { label: "Assists", val: player.assists },
-            { label: "xG", val: player.xg.toFixed(2) },
-            { label: "xA", val: player.xa.toFixed(2) },
-            { label: "xGI", val: player.xgi.toFixed(2) },
-            { label: "Clean Sheets", val: player.clean_sheets ?? 0 },
-          ];
+        : player.position === "DEF" && role
+          ? [
+              { label: "Clean Sheets", val: role.clean_sheets },
+              { label: "Goals Conceded", val: role.goals_conceded },
+              { label: "xG Conceded", val: role.xgc.toFixed(1) },
+              { label: "Goals", val: player.goals },
+              { label: "Assists", val: player.assists },
+              { label: "xGI", val: player.xgi.toFixed(2) },
+            ]
+          : player.position === "MID" && role && hasDef
+            ? [
+                { label: "Goals", val: player.goals },
+                { label: "Assists", val: player.assists },
+                { label: "xGI", val: player.xgi.toFixed(2) },
+                { label: "Tackles", val: role.tackles ?? 0 },
+                { label: "Recoveries", val: role.recoveries ?? 0 },
+                { label: "DefCon", val: role.defensive_contribution ?? 0 },
+              ]
+            : [
+                { label: "Goals", val: player.goals },
+                { label: "Assists", val: player.assists },
+                { label: "xG", val: player.xg.toFixed(2) },
+                { label: "xA", val: player.xa.toFixed(2) },
+                { label: "xGI", val: player.xgi.toFixed(2) },
+                { label: "Clean Sheets", val: player.clean_sheets ?? 0 },
+              ];
 
   // Position-aware Percentile Rows
   const percentileRows: { label: string; value: string; pct: number | null }[] =
@@ -209,12 +161,27 @@ async function PlayerProfileContent({
             pct: rolePct?.bps_p90 ?? null,
           },
         ]
-      : player.position === "DEF" && role
+      : player.position === "DEF" && role && hasDef
         ? [
             {
-              label: "Clean Sheets / 90",
-              value: role.per90.clean_sheets_p90.toFixed(2),
-              pct: rolePct?.clean_sheets_p90 ?? null,
+              label: "Defensive Contrib / 90",
+              value: (role.per90.defcon_p90 ?? 0).toFixed(2),
+              pct: rolePct?.defcon_p90 ?? null,
+            },
+            {
+              label: "Tackles / 90",
+              value: (role.per90.tackles_p90 ?? 0).toFixed(2),
+              pct: rolePct?.tackles_p90 ?? null,
+            },
+            {
+              label: "Recoveries / 90",
+              value: (role.per90.recoveries_p90 ?? 0).toFixed(2),
+              pct: rolePct?.recoveries_p90 ?? null,
+            },
+            {
+              label: "Clearances / Blocks / Int (CBI / 90)",
+              value: (role.per90.cbi_p90 ?? 0).toFixed(2),
+              pct: rolePct?.cbi_p90 ?? null,
             },
             {
               label: "xGC / 90 (↓ better)",
@@ -222,72 +189,139 @@ async function PlayerProfileContent({
               pct: rolePct?.xgc_p90 ?? null,
             },
             {
-              label: "Goals Conceded / 90 (↓ better)",
-              value: role.per90.goals_conceded_p90.toFixed(2),
-              pct: rolePct?.goals_conceded_p90 ?? null,
-            },
-            {
-              label: "BPS / 90",
-              value: role.per90.bps_p90.toFixed(1),
-              pct: rolePct?.bps_p90 ?? null,
-            },
-            {
-              label: "xA / 90",
-              value: player.per90.xa_p90.toFixed(2),
-              pct: attPct.xa_p90 ?? null,
-            },
-            {
               label: "xGI / 90",
               value: player.per90.xgi_p90.toFixed(2),
               pct: attPct.xgi_p90 ?? null,
             },
           ]
-        : [
-            {
-              label: "Goals / 90",
-              value: player.per90.goals_p90.toFixed(2),
-              pct: attPct.goals_p90 ?? null,
-            },
-            {
-              label: "Assists / 90",
-              value: player.per90.assists_p90.toFixed(2),
-              pct: attPct.assists_p90 ?? null,
-            },
-            {
-              label: "xG / 90",
-              value: player.per90.xg_p90.toFixed(2),
-              pct: attPct.xg_p90 ?? null,
-            },
-            {
-              label: "xA / 90",
-              value: player.per90.xa_p90.toFixed(2),
-              pct: attPct.xa_p90 ?? null,
-            },
-            {
-              label: "xGI / 90",
-              value: player.per90.xgi_p90.toFixed(2),
-              pct: attPct.xgi_p90 ?? null,
-            },
-          ];
+        : player.position === "DEF" && role
+          ? [
+              {
+                label: "Clean Sheets / 90",
+                value: role.per90.clean_sheets_p90.toFixed(2),
+                pct: rolePct?.clean_sheets_p90 ?? null,
+              },
+              {
+                label: "xGC / 90 (↓ better)",
+                value: role.per90.xgc_p90.toFixed(2),
+                pct: rolePct?.xgc_p90 ?? null,
+              },
+              {
+                label: "Goals Conceded / 90 (↓ better)",
+                value: role.per90.goals_conceded_p90.toFixed(2),
+                pct: rolePct?.goals_conceded_p90 ?? null,
+              },
+              {
+                label: "BPS / 90",
+                value: role.per90.bps_p90.toFixed(1),
+                pct: rolePct?.bps_p90 ?? null,
+              },
+              {
+                label: "xA / 90",
+                value: player.per90.xa_p90.toFixed(2),
+                pct: attPct.xa_p90 ?? null,
+              },
+              {
+                label: "xGI / 90",
+                value: player.per90.xgi_p90.toFixed(2),
+                pct: attPct.xgi_p90 ?? null,
+              },
+            ]
+          : player.position === "MID" && role && hasDef
+            ? [
+                {
+                  label: "xG / 90",
+                  value: player.per90.xg_p90.toFixed(2),
+                  pct: attPct.xg_p90 ?? null,
+                },
+                {
+                  label: "xA / 90",
+                  value: player.per90.xa_p90.toFixed(2),
+                  pct: attPct.xa_p90 ?? null,
+                },
+                {
+                  label: "xGI / 90",
+                  value: player.per90.xgi_p90.toFixed(2),
+                  pct: attPct.xgi_p90 ?? null,
+                },
+                {
+                  label: "Tackles / 90",
+                  value: (role.per90.tackles_p90 ?? 0).toFixed(2),
+                  pct: rolePct?.tackles_p90 ?? null,
+                },
+                {
+                  label: "Recoveries / 90",
+                  value: (role.per90.recoveries_p90 ?? 0).toFixed(2),
+                  pct: rolePct?.recoveries_p90 ?? null,
+                },
+                {
+                  label: "Defensive Contrib / 90",
+                  value: (role.per90.defcon_p90 ?? 0).toFixed(2),
+                  pct: rolePct?.defcon_p90 ?? null,
+                },
+              ]
+            : [
+                {
+                  label: "Goals / 90",
+                  value: player.per90.goals_p90.toFixed(2),
+                  pct: attPct.goals_p90 ?? null,
+                },
+                {
+                  label: "Assists / 90",
+                  value: player.per90.assists_p90.toFixed(2),
+                  pct: attPct.assists_p90 ?? null,
+                },
+                {
+                  label: "xG / 90",
+                  value: player.per90.xg_p90.toFixed(2),
+                  pct: attPct.xg_p90 ?? null,
+                },
+                {
+                  label: "xA / 90",
+                  value: player.per90.xa_p90.toFixed(2),
+                  pct: attPct.xa_p90 ?? null,
+                },
+                {
+                  label: "xGI / 90",
+                  value: player.per90.xgi_p90.toFixed(2),
+                  pct: attPct.xgi_p90 ?? null,
+                },
+              ];
 
   // Position-aware 5-axis Radar Chart
   let radarAxes: RadarAxis[] = [];
   if (eligible) {
     if (player.position === "GK" && rolePct) {
       radarAxes = [
-        { label: "Prevented/90", valueA: rolePct.goals_prevented_p90 },
-        { label: "CS/90", valueA: rolePct.clean_sheets_p90 },
-        { label: "Low GC/90", valueA: rolePct.goals_conceded_p90 },
-        { label: "Low xGC/90", valueA: rolePct.xgc_p90 },
-        { label: "Saves/90", valueA: rolePct.saves_p90 },
+        { label: "Prevented/90", valueA: rolePct.goals_prevented_p90 ?? 0 },
+        { label: "CS/90", valueA: rolePct.clean_sheets_p90 ?? 0 },
+        { label: "Low GC/90", valueA: rolePct.goals_conceded_p90 ?? 0 },
+        { label: "Low xGC/90", valueA: rolePct.xgc_p90 ?? 0 },
+        { label: "Saves/90", valueA: rolePct.saves_p90 ?? 0 },
+      ];
+    } else if (player.position === "DEF" && rolePct && hasDef) {
+      radarAxes = [
+        { label: "Tackles/90", valueA: rolePct.tackles_p90 ?? 0 },
+        { label: "Recoveries/90", valueA: rolePct.recoveries_p90 ?? 0 },
+        { label: "CBI/90", valueA: rolePct.cbi_p90 ?? 0 },
+        { label: "Low xGC/90", valueA: rolePct.xgc_p90 ?? 0 },
+        { label: "xGI/90", valueA: attPct.xgi_p90 ?? 0 },
       ];
     } else if (player.position === "DEF" && rolePct) {
       radarAxes = [
-        { label: "CS/90", valueA: rolePct.clean_sheets_p90 },
-        { label: "Low xGC/90", valueA: rolePct.xgc_p90 },
-        { label: "Low GC/90", valueA: rolePct.goals_conceded_p90 },
-        { label: "BPS/90", valueA: rolePct.bps_p90 },
+        { label: "CS/90", valueA: rolePct.clean_sheets_p90 ?? 0 },
+        { label: "Low xGC/90", valueA: rolePct.xgc_p90 ?? 0 },
+        { label: "Low GC/90", valueA: rolePct.goals_conceded_p90 ?? 0 },
+        { label: "BPS/90", valueA: rolePct.bps_p90 ?? 0 },
         { label: "xGI/90", valueA: attPct.xgi_p90 ?? 0 },
+      ];
+    } else if (player.position === "MID" && rolePct && hasDef) {
+      radarAxes = [
+        { label: "xG/90", valueA: attPct.xg_p90 ?? 0 },
+        { label: "xA/90", valueA: attPct.xa_p90 ?? 0 },
+        { label: "Tackles/90", valueA: rolePct.tackles_p90 ?? 0 },
+        { label: "Recoveries/90", valueA: rolePct.recoveries_p90 ?? 0 },
+        { label: "DefCon/90", valueA: rolePct.defcon_p90 ?? 0 },
       ];
     } else {
       radarAxes = [
@@ -300,14 +334,13 @@ async function PlayerProfileContent({
     }
   }
 
-  const similarList = (SIMILAR_MAP[String(player.id)] ?? [])
+  const similarList = (similarMap[String(player.id)] ?? [])
     .map((entry) => {
-      const match = PLAYERS.find((p) => p.id === entry.id);
+      const match = players.find((p) => p.id === entry.id);
       return match ? { player: match, similarity: entry.similarity } : null;
     })
     .filter(
-      (item): item is { player: PlayerRecord; similarity: number } =>
-        item !== null
+      (item): item is { player: Player; similarity: number } => item !== null
     );
 
   return (
@@ -350,6 +383,9 @@ async function PlayerProfileContent({
               <span className="rounded-md border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-xs font-medium text-slate-200">
                 {player.team}
               </span>
+              <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+                PL {seasonMeta.label}
+              </span>
               <span className="text-xs text-slate-400">
                 Age {player.age ?? "N/A"}
               </span>
@@ -389,6 +425,29 @@ async function PlayerProfileContent({
                     </strong>
                   </span>
                 </>
+              ) : player.position === "DEF" && role && hasDef ? (
+                <>
+                  <span>
+                    DefCon / 90:{" "}
+                    <strong className="text-emerald-300">
+                      {(role.per90.defcon_p90 ?? 0).toFixed(2)}
+                    </strong>
+                  </span>
+                  <span className="text-slate-600">|</span>
+                  <span>
+                    Tackles / 90:{" "}
+                    <strong className="text-white">
+                      {(role.per90.tackles_p90 ?? 0).toFixed(2)}
+                    </strong>
+                  </span>
+                  <span className="text-slate-600">|</span>
+                  <span>
+                    CBI / 90:{" "}
+                    <strong className="text-white">
+                      {(role.per90.cbi_p90 ?? 0).toFixed(2)}
+                    </strong>
+                  </span>
+                </>
               ) : player.position === "DEF" && role ? (
                 <>
                   <span>
@@ -425,6 +484,17 @@ async function PlayerProfileContent({
                       {player.per90.xgi_p90.toFixed(2)}
                     </strong>
                   </span>
+                  {hasDef && player.position === "MID" && role && (
+                    <>
+                      <span className="text-slate-600">|</span>
+                      <span>
+                        DefCon / 90:{" "}
+                        <strong className="text-sky-300">
+                          {(role.per90.defcon_p90 ?? 0).toFixed(2)}
+                        </strong>
+                      </span>
+                    </>
+                  )}
                 </>
               )}
             </div>
@@ -459,10 +529,13 @@ async function PlayerProfileContent({
                 ? "Goalkeeper Radar"
                 : player.position === "DEF"
                   ? "Defender Profile Radar"
-                  : `Positional Radar (${player.position})`}
+                  : player.position === "MID" && hasDef
+                    ? "Two-Way Midfielder Radar"
+                    : `Positional Radar (${player.position})`}
             </h2>
             <p className="text-xs text-slate-400">
-              Percentile ranks vs PL 2024/25 {player.position}s (600+ mins)
+              Percentile ranks vs PL {seasonMeta.label} {player.position}s (600+
+              mins)
             </p>
           </div>
 
@@ -492,10 +565,12 @@ async function PlayerProfileContent({
                   ? "Goalkeeping Positional Percentiles"
                   : player.position === "DEF"
                     ? "Defensive & Output Percentiles"
-                    : "Per-90 Positional Percentiles"}
+                    : player.position === "MID" && hasDef
+                      ? "Attacking & Defensive Percentiles"
+                      : "Per-90 Positional Percentiles"}
               </h2>
               <p className="text-xs text-slate-400">
-                Benchmark: PL 2024/25 ({player.position}, 600+ mins)
+                Benchmark: PL {seasonMeta.label} ({player.position}, 600+ mins)
               </p>
             </div>
           </div>
@@ -553,8 +628,8 @@ async function PlayerProfileContent({
               Similar Statistical Profiles
             </h2>
             <p className="text-xs text-slate-400">
-              Same-position PL 2024/25 players (600+ mins) ranked by normalized
-              per-90 similarity
+              Same-position PL {seasonMeta.label} players (600+ mins) ranked by
+              normalized per-90 similarity
             </p>
           </div>
           <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-slate-300">
@@ -569,7 +644,7 @@ async function PlayerProfileContent({
         ) : (
           <div className="grid gap-3.5 md:grid-cols-2">
             {similarList.map(({ player: sim, similarity }, idx) => {
-              const simRole = ROLE_MAP[String(sim.id)];
+              const simRole = roleMap[String(sim.id)];
               return (
                 <div
                   key={sim.id}
@@ -622,6 +697,27 @@ async function PlayerProfileContent({
                           </strong>
                         </span>
                       </div>
+                    ) : sim.position === "DEF" && simRole && hasDef ? (
+                      <div className="flex gap-3">
+                        <span>
+                          DefCon:{" "}
+                          <strong>
+                            {(simRole.per90.defcon_p90 ?? 0).toFixed(2)}
+                          </strong>
+                        </span>
+                        <span>
+                          Tkl/90:{" "}
+                          <strong>
+                            {(simRole.per90.tackles_p90 ?? 0).toFixed(2)}
+                          </strong>
+                        </span>
+                        <span>
+                          CBI/90:{" "}
+                          <strong>
+                            {(simRole.per90.cbi_p90 ?? 0).toFixed(2)}
+                          </strong>
+                        </span>
+                      </div>
                     ) : sim.position === "DEF" && simRole ? (
                       <div className="flex gap-3">
                         <span>
@@ -637,6 +733,24 @@ async function PlayerProfileContent({
                         <span>
                           xGI/90:{" "}
                           <strong>{sim.per90.xgi_p90.toFixed(2)}</strong>
+                        </span>
+                      </div>
+                    ) : sim.position === "MID" && simRole && hasDef ? (
+                      <div className="flex gap-3">
+                        <span>
+                          xGI/90: <strong>{sim.per90.xgi_p90.toFixed(2)}</strong>
+                        </span>
+                        <span>
+                          Tkl/90:{" "}
+                          <strong>
+                            {(simRole.per90.tackles_p90 ?? 0).toFixed(2)}
+                          </strong>
+                        </span>
+                        <span>
+                          Rec/90:{" "}
+                          <strong>
+                            {(simRole.per90.recoveries_p90 ?? 0).toFixed(2)}
+                          </strong>
                         </span>
                       </div>
                     ) : (
@@ -669,11 +783,7 @@ async function PlayerProfileContent({
   );
 }
 
-export default function PlayerProfilePage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function PlayerProfilePage() {
   return (
     <Suspense
       fallback={
@@ -682,7 +792,7 @@ export default function PlayerProfilePage({
         </div>
       }
     >
-      <PlayerProfileContent params={params} />
+      <PlayerProfileContent />
     </Suspense>
   );
 }

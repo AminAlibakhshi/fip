@@ -2,51 +2,24 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import rawPlayers from "@/data/players_pl_2425.json";
+import { useSeason } from "@/components/SeasonContext";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { getClubAccent } from "@/components/clubTheme";
-
-interface PlayerRecord {
-  id: number;
-  name?: string;
-  web_name?: string;
-  team: string;
-  position: "GK" | "DEF" | "MID" | "FWD";
-  age: number | null;
-  minutes: number;
-  goals: number;
-  assists: number;
-  xg: number;
-  xa: number;
-  xgi: number;
-  per90: {
-    xgi_p90: number;
-  };
-}
+import { clubSlug, type Player } from "@/lib/seasonData";
 
 type ClubSort = "goals" | "xg" | "youngest" | "xgi_star";
 
-const PLAYERS: PlayerRecord[] = Array.isArray(rawPlayers)
-  ? (rawPlayers as PlayerRecord[])
-  : ((rawPlayers as { players?: PlayerRecord[] }).players ?? []);
-
-function getName(p: PlayerRecord): string {
+function getName(p: Player): string {
   return p.name || p.web_name || `Player #${p.id}`;
 }
 
-function toClubSlug(team: string): string {
-  return team
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
-
 export default function ClubsPage() {
+  const { seasonMeta, data } = useSeason();
   const [sortBy, setSortBy] = useState<ClubSort>("goals");
 
   const clubs = useMemo(() => {
-    const map = new Map<string, PlayerRecord[]>();
-    for (const p of PLAYERS) {
+    const map = new Map<string, Player[]>();
+    for (const p of data.players) {
       const list = map.get(p.team) ?? [];
       list.push(p);
       map.set(p.team, list);
@@ -58,7 +31,6 @@ export default function ClubsPage() {
       const totalXg = squad.reduce((s, p) => s + p.xg, 0);
       const totalXa = squad.reduce((s, p) => s + p.xa, 0);
 
-      // Minutes-weighted average age (reflects actual XI age, not bench)
       let weightedAgeSum = 0;
       let ageMinutes = 0;
       for (const p of squad) {
@@ -77,7 +49,7 @@ export default function ClubsPage() {
 
       return {
         team,
-        slug: toClubSlug(team),
+        slug: clubSlug(team),
         squadSize: squad.length,
         totalGoals,
         totalAssists,
@@ -102,21 +74,22 @@ export default function ClubsPage() {
           );
       }
     });
-  }, [sortBy]);
+  }, [data.players, sortBy]);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <section className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-            Premier League 2024/25 · 20 Clubs
+            Premier League {seasonMeta.label} · {clubs.length} Clubs
           </p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Club & Squad Intelligence
+            Club &amp; Squad Intelligence
           </h1>
           <p className="mt-2 max-w-xl text-sm text-slate-400">
             Explore squad output, expected goals, minutes-weighted average age,
-            and full positional depth for all 20 Premier League clubs.
+            and full positional depth for all {clubs.length} Premier League
+            clubs.
           </p>
         </div>
 

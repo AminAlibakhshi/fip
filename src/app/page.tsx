@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import rawPlayers from "@/data/players_pl_2425.json";
-import rawRoleMetrics from "@/data/role_metrics_pl_2425.json";
+import { useSeason } from "@/components/SeasonContext";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { getClubAccent } from "@/components/clubTheme";
+import type { Player } from "@/lib/seasonData";
 
 type PlayerPos = "GK" | "DEF" | "MID" | "FWD";
 type PositionFilter = "ALL" | PlayerPos;
@@ -17,56 +17,23 @@ type SortKey =
   | "xa_p90"
   | "goals"
   | "assists"
+  | "defcon_p90"
+  | "tackles_p90"
+  | "recoveries_p90"
+  | "cbi_p90"
   | "clean_sheets_p90"
   | "xgc_p90_asc"
   | "gc_p90_asc"
   | "goals_prevented"
   | "saves_p90";
 
-interface PlayerRecord {
-  id: number;
-  name?: string;
-  web_name?: string;
-  team: string;
-  position: PlayerPos;
-  age: number | null;
-  minutes: number;
-  goals: number;
-  assists: number;
-  xg: number;
-  xa: number;
-  xgi: number;
-  per90: {
-    goals_p90: number;
-    assists_p90: number;
-    xg_p90: number;
-    xa_p90: number;
-    xgi_p90: number;
-  };
-}
+const DEF_ONLY_2526_SORTS: SortKey[] = [
+  "defcon_p90",
+  "tackles_p90",
+  "recoveries_p90",
+  "cbi_p90",
+];
 
-interface RoleMetrics {
-  saves: number;
-  goals_conceded: number;
-  xgc: number;
-  goals_prevented: number;
-  clean_sheets: number;
-  per90: {
-    saves_p90: number;
-    goals_conceded_p90: number;
-    xgc_p90: number;
-    goals_prevented_p90: number;
-    clean_sheets_p90: number;
-    bps_p90: number;
-  };
-}
-
-const PLAYERS: PlayerRecord[] = Array.isArray(rawPlayers)
-  ? (rawPlayers as PlayerRecord[])
-  : ((rawPlayers as { players?: PlayerRecord[] }).players ?? []);
-
-const ROLE_MAP = rawRoleMetrics as Record<string, RoleMetrics>;
-const CLUBS = Array.from(new Set(PLAYERS.map((p) => p.team))).sort();
 const POSITIONS: PositionFilter[] = ["ALL", "GK", "DEF", "MID", "FWD"];
 
 const SORT_RULES: Record<
@@ -108,6 +75,26 @@ const SORT_RULES: Record<
     defaultPos: "ALL",
     note: "Outfield metric (GK locked)",
   },
+  defcon_p90: {
+    allowed: ["DEF", "MID", "FWD"],
+    defaultPos: "ALL",
+    note: "Defensive actions (Outfield only)",
+  },
+  tackles_p90: {
+    allowed: ["DEF", "MID", "FWD"],
+    defaultPos: "ALL",
+    note: "Defensive actions (Outfield only)",
+  },
+  recoveries_p90: {
+    allowed: ["DEF", "MID", "FWD"],
+    defaultPos: "ALL",
+    note: "Defensive actions (Outfield only)",
+  },
+  cbi_p90: {
+    allowed: ["DEF", "MID", "FWD"],
+    defaultPos: "DEF",
+    note: "Defensive actions (Outfield only)",
+  },
   clean_sheets_p90: {
     allowed: ["GK", "DEF"],
     defaultPos: "ALL",
@@ -135,17 +122,43 @@ const SORT_RULES: Record<
   },
 };
 
-function getName(p: PlayerRecord): string {
+function getName(p: Player): string {
   return p.name || p.web_name || `Player #${p.id}`;
 }
 
 export default function HomePage() {
+  const { season, seasonMeta, data } = useSeason();
   const [search, setSearch] = useState("");
   const [club, setClub] = useState("ALL");
   const [position, setPosition] = useState<PositionFilter>("ALL");
   const [min600, setMin600] = useState(true);
   const [sortBy, setSortBy] = useState<SortKey>("minutes");
   const [visibleCount, setVisibleCount] = useState(24);
+
+  const players = data.players;
+  const roleMap = data.roleMetrics;
+
+  const clubs = useMemo(
+    () => Array.from(new Set(players.map((p) => p.team))).sort(),
+    [players]
+  );
+
+  useEffect(() => {
+    if (club !== "ALL" && !clubs.includes(club)) {
+      setClub("ALL");
+    }
+  }, [club, clubs]);
+
+  useEffect(() => {
+    if (!seasonMeta.hasDefensiveStats && DEF_ONLY_2526_SORTS.includes(sortBy)) {
+      setSortBy("minutes");
+      setPosition("ALL");
+    }
+  }, [seasonMeta.hasDefensiveStats, sortBy]);
+
+  useEffect(() => {
+    setVisibleCount(24);
+  }, [season]);
 
   const rule = SORT_RULES[sortBy];
   const allowAllTab = rule.allowed.length > 1;
@@ -173,56 +186,69 @@ export default function HomePage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return PLAYERS.filter((p) => {
-      if (!rule.allowed.includes(p.position)) return false;
-      if (position !== "ALL" && p.position !== position) return false;
-      if (club !== "ALL" && p.team !== club) return false;
-      if (min600 && p.minutes < 600) return false;
-      if (
-        q &&
-        !getName(p).toLowerCase().includes(q) &&
-        !p.team.toLowerCase().includes(q)
-      ) {
-        return false;
-      }
-      return true;
-    }).sort((a, b) => {
-      const ra = ROLE_MAP[String(a.id)];
-      const rb = ROLE_MAP[String(b.id)];
-      switch (sortBy) {
-        case "minutes":
-          return b.minutes - a.minutes;
-        case "bps_p90":
-          return (rb?.per90.bps_p90 ?? 0) - (ra?.per90.bps_p90 ?? 0);
-        case "xgi_p90":
-          return b.per90.xgi_p90 - a.per90.xgi_p90;
-        case "xg_p90":
-          return b.per90.xg_p90 - a.per90.xg_p90;
-        case "xa_p90":
-          return b.per90.xa_p90 - a.per90.xa_p90;
-        case "goals":
-          return b.goals - a.goals;
-        case "assists":
-          return b.assists - a.assists;
-        case "clean_sheets_p90":
-          return (
-            (rb?.per90.clean_sheets_p90 ?? 0) -
-            (ra?.per90.clean_sheets_p90 ?? 0)
-          );
-        case "xgc_p90_asc":
-          return (ra?.per90.xgc_p90 ?? 99) - (rb?.per90.xgc_p90 ?? 99);
-        case "gc_p90_asc":
-          return (
-            (ra?.per90.goals_conceded_p90 ?? 99) -
-            (rb?.per90.goals_conceded_p90 ?? 99)
-          );
-        case "goals_prevented":
-          return (rb?.goals_prevented ?? -99) - (ra?.goals_prevented ?? -99);
-        case "saves_p90":
-          return (rb?.per90.saves_p90 ?? 0) - (ra?.per90.saves_p90 ?? 0);
-      }
-    });
-  }, [search, club, position, min600, sortBy, rule.allowed]);
+    return players
+      .filter((p) => {
+        if (!rule.allowed.includes(p.position)) return false;
+        if (position !== "ALL" && p.position !== position) return false;
+        if (club !== "ALL" && p.team !== club) return false;
+        if (min600 && p.minutes < 600) return false;
+        if (
+          q &&
+          !getName(p).toLowerCase().includes(q) &&
+          !(p.web_name ?? "").toLowerCase().includes(q) &&
+          !p.team.toLowerCase().includes(q)
+        ) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const ra = roleMap[String(a.id)];
+        const rb = roleMap[String(b.id)];
+        switch (sortBy) {
+          case "minutes":
+            return b.minutes - a.minutes;
+          case "bps_p90":
+            return (rb?.per90.bps_p90 ?? 0) - (ra?.per90.bps_p90 ?? 0);
+          case "xgi_p90":
+            return b.per90.xgi_p90 - a.per90.xgi_p90;
+          case "xg_p90":
+            return b.per90.xg_p90 - a.per90.xg_p90;
+          case "xa_p90":
+            return b.per90.xa_p90 - a.per90.xa_p90;
+          case "goals":
+            return b.goals - a.goals;
+          case "assists":
+            return b.assists - a.assists;
+          case "defcon_p90":
+            return (rb?.per90.defcon_p90 ?? 0) - (ra?.per90.defcon_p90 ?? 0);
+          case "tackles_p90":
+            return (rb?.per90.tackles_p90 ?? 0) - (ra?.per90.tackles_p90 ?? 0);
+          case "recoveries_p90":
+            return (
+              (rb?.per90.recoveries_p90 ?? 0) - (ra?.per90.recoveries_p90 ?? 0)
+            );
+          case "cbi_p90":
+            return (rb?.per90.cbi_p90 ?? 0) - (ra?.per90.cbi_p90 ?? 0);
+          case "clean_sheets_p90":
+            return (
+              (rb?.per90.clean_sheets_p90 ?? 0) -
+              (ra?.per90.clean_sheets_p90 ?? 0)
+            );
+          case "xgc_p90_asc":
+            return (ra?.per90.xgc_p90 ?? 99) - (rb?.per90.xgc_p90 ?? 99);
+          case "gc_p90_asc":
+            return (
+              (ra?.per90.goals_conceded_p90 ?? 99) -
+              (rb?.per90.goals_conceded_p90 ?? 99)
+            );
+          case "goals_prevented":
+            return (rb?.goals_prevented ?? -99) - (ra?.goals_prevented ?? -99);
+          case "saves_p90":
+            return (rb?.per90.saves_p90 ?? 0) - (ra?.per90.saves_p90 ?? 0);
+        }
+      });
+  }, [players, roleMap, search, club, position, min600, sortBy, rule.allowed]);
 
   const shown = filtered.slice(0, visibleCount);
 
@@ -231,14 +257,21 @@ export default function HomePage() {
       {/* Hero Header */}
       <section className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-            Premier League 2024/25 · Player Database
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
+              Premier League {seasonMeta.label} · Player Database
+            </p>
+            {seasonMeta.hasDefensiveStats && (
+              <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+                + Tackles · Recoveries · CBI
+              </span>
+            )}
+          </div>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
             Scout Players by Real Output
           </h1>
           <p className="mt-2 max-w-xl text-sm text-slate-400">
-            Filter, rank, and inspect {PLAYERS.length} Premier League players
+            Filter, rank, and inspect {players.length} Premier League players
             with role-aware metrics, positional percentiles, and radar
             comparisons.
           </p>
@@ -285,8 +318,8 @@ export default function HomePage() {
               }}
               className="w-full rounded-xl border border-white/10 bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-200 focus:border-emerald-500 focus:outline-none"
             >
-              <option value="ALL">All Clubs (20)</option>
-              {CLUBS.map((c) => (
+              <option value="ALL">All Clubs ({clubs.length})</option>
+              {clubs.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
@@ -311,6 +344,14 @@ export default function HomePage() {
                 <option value="goals">Sort: Goals</option>
                 <option value="assists">Sort: Assists</option>
               </optgroup>
+              {seasonMeta.hasDefensiveStats && (
+                <optgroup label="Real Defensive Actions (2025/26)">
+                  <option value="defcon_p90">Sort: Defensive Contrib / 90</option>
+                  <option value="tackles_p90">Sort: Tackles / 90</option>
+                  <option value="recoveries_p90">Sort: Recoveries / 90</option>
+                  <option value="cbi_p90">Sort: Clearances / Blocks / Int (CBI / 90)</option>
+                </optgroup>
+              )}
               <optgroup label="Defensive (GK & DEF)">
                 <option value="clean_sheets_p90">Sort: Clean Sheets / 90</option>
                 <option value="xgc_p90_asc">Sort: Lowest xGC / 90 (Best Def)</option>
@@ -396,11 +437,11 @@ export default function HomePage() {
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((player) => {
           const accent = getClubAccent(player.team);
-          const role = ROLE_MAP[String(player.id)];
+          const role = roleMap[String(player.id)];
 
           return (
             <Link
-              key={player.id}
+              key={`${season}-${player.id}`}
               href={`/players/${player.id}`}
               className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/60 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:bg-slate-900/90"
             >
@@ -461,6 +502,34 @@ export default function HomePage() {
                     </div>
                   </div>
                 </div>
+              ) : player.position === "DEF" && role && seasonMeta.hasDefensiveStats ? (
+                <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                      DefCon/90
+                    </div>
+                    <div className="mt-0.5 text-sm font-bold text-emerald-300">
+                      {(role.per90.defcon_p90 ?? 0).toFixed(2)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                      Tkl / Rec
+                    </div>
+                    <div className="mt-0.5 text-sm font-bold text-white">
+                      {(role.per90.tackles_p90 ?? 0).toFixed(1)} /{" "}
+                      {(role.per90.recoveries_p90 ?? 0).toFixed(1)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                      CBI / 90
+                    </div>
+                    <div className="mt-0.5 text-sm font-semibold text-slate-300">
+                      {(role.per90.cbi_p90 ?? 0).toFixed(2)}
+                    </div>
+                  </div>
+                </div>
               ) : player.position === "DEF" && role ? (
                 <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
                   <div>
@@ -508,10 +577,16 @@ export default function HomePage() {
                   </div>
                   <div>
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      xG / xA
+                      {seasonMeta.hasDefensiveStats && player.position === "MID"
+                        ? "Tkl / Rec"
+                        : "xG / xA"}
                     </div>
                     <div className="mt-0.5 text-sm font-semibold text-slate-300">
-                      {player.xg.toFixed(1)} / {player.xa.toFixed(1)}
+                      {seasonMeta.hasDefensiveStats &&
+                      player.position === "MID" &&
+                      role
+                        ? `${(role.per90.tackles_p90 ?? 0).toFixed(1)} / ${(role.per90.recoveries_p90 ?? 0).toFixed(1)}`
+                        : `${player.xg.toFixed(1)} / ${player.xa.toFixed(1)}`}
                     </div>
                   </div>
                 </div>

@@ -133,6 +133,24 @@ const CLUB_MAP: Record<string, ClubAccent> = {
     badge: "border-red-400/30 bg-red-400/15 text-red-300",
     hex: "#ef4444",
   },
+  Burnley: {
+    gradient: "from-fuchsia-800/30 via-slate-900 to-slate-950",
+    ring: "ring-fuchsia-500/40",
+    badge: "border-fuchsia-500/30 bg-fuchsia-500/15 text-fuchsia-300",
+    hex: "#6c1d45",
+  },
+  Leeds: {
+    gradient: "from-amber-400/25 via-slate-900 to-slate-950",
+    ring: "ring-amber-400/40",
+    badge: "border-amber-400/30 bg-amber-400/15 text-amber-300",
+    hex: "#ffcd00",
+  },
+  Sunderland: {
+    gradient: "from-red-600/30 via-slate-900 to-slate-950",
+    ring: "ring-red-500/40",
+    badge: "border-red-500/30 bg-red-500/15 text-red-300",
+    hex: "#eb172b",
+  },
 };
 
 export function getClubAccent(team: string): ClubAccent {
