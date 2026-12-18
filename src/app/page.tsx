@@ -253,12 +253,12 @@ export default function HomePage() {
   const shown = filtered.slice(0, visibleCount);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
       {/* Hero Header */}
-      <section className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <section className="mb-6 flex flex-col justify-between gap-4 sm:mb-8 md:flex-row md:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
               Premier League {seasonMeta.label} · Player Database
             </p>
             {seasonMeta.hasDefensiveStats && (
@@ -267,7 +267,7 @@ export default function HomePage() {
               </span>
             )}
           </div>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
             Scout Players by Real Output
           </h1>
           <p className="mt-2 max-w-xl text-sm text-slate-400">
@@ -277,16 +277,16 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex">
           <Link
             href="/compare"
-            className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:bg-white/[0.08]"
+            className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-center text-xs font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:bg-white/[0.08]"
           >
             Head-to-Head Compare
           </Link>
           <Link
             href="/scout"
-            className="rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
+            className="rounded-xl bg-emerald-500 px-3.5 py-2.5 text-center text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
           >
             AI Scout →
           </Link>
@@ -294,7 +294,7 @@ export default function HomePage() {
       </section>
 
       {/* Filter Bar */}
-      <section className="mb-6 rounded-2xl border border-white/[0.08] bg-slate-900/60 p-4 backdrop-blur">
+      <section className="mb-6 rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5 sm:p-4 backdrop-blur">
         <div className="grid gap-3 md:grid-cols-12">
           <div className="md:col-span-5">
             <input
@@ -395,8 +395,8 @@ export default function HomePage() {
             })}
 
             {rule.note && (
-              <span className="ml-2 inline-flex items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-[11px] text-amber-200">
-                {rule.note}
+              <span className="inline-flex items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-[11px] text-amber-200 sm:ml-1">
+                <span>{rule.note}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -404,15 +404,15 @@ export default function HomePage() {
                     setPosition("ALL");
                     setVisibleCount(24);
                   }}
-                  className="font-bold text-amber-300 underline hover:text-white"
+                  className="shrink-0 font-bold text-amber-300 underline hover:text-white"
                 >
-                  Reset sort
+                  Reset
                 </button>
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-4 text-xs text-slate-400">
+          <div className="flex w-full items-center justify-between gap-4 text-xs text-slate-400 sm:w-auto sm:justify-end">
             <label className="flex cursor-pointer items-center gap-2 select-none text-slate-300">
               <input
                 type="checkbox"
@@ -475,12 +475,12 @@ export default function HomePage() {
 
               {/* Position-Aware Card Stats */}
               {player.position === "GK" && role ? (
-                <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+                <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
                   <div>
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">
                       Prevented
                     </div>
-                    <div className="mt-0.5 text-sm font-bold text-emerald-300">
+                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
                       {role.goals_prevented >= 0 ? "+" : ""}
                       {role.goals_prevented.toFixed(1)}
                     </div>
@@ -489,7 +489,7 @@ export default function HomePage() {
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">
                       CS / GC
                     </div>
-                    <div className="mt-0.5 text-sm font-bold text-white">
+                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
                       {role.clean_sheets} / {role.goals_conceded}
                     </div>
                   </div>
@@ -497,18 +497,20 @@ export default function HomePage() {
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">
                       Saves/90
                     </div>
-                    <div className="mt-0.5 text-sm font-semibold text-slate-300">
+                    <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
                       {role.per90.saves_p90.toFixed(2)}
                     </div>
                   </div>
                 </div>
-              ) : player.position === "DEF" && role && seasonMeta.hasDefensiveStats ? (
-                <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+              ) : player.position === "DEF" &&
+                role &&
+                seasonMeta.hasDefensiveStats ? (
+                <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
                   <div>
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">
                       DefCon/90
                     </div>
-                    <div className="mt-0.5 text-sm font-bold text-emerald-300">
+                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
                       {(role.per90.defcon_p90 ?? 0).toFixed(2)}
                     </div>
                   </div>
@@ -516,7 +518,7 @@ export default function HomePage() {
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">
                       Tkl / Rec
                     </div>
-                    <div className="mt-0.5 text-sm font-bold text-white">
+                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
                       {(role.per90.tackles_p90 ?? 0).toFixed(1)} /{" "}
                       {(role.per90.recoveries_p90 ?? 0).toFixed(1)}
                     </div>
@@ -525,18 +527,18 @@ export default function HomePage() {
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">
                       CBI / 90
                     </div>
-                    <div className="mt-0.5 text-sm font-semibold text-slate-300">
+                    <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
                       {(role.per90.cbi_p90 ?? 0).toFixed(2)}
                     </div>
                   </div>
                 </div>
               ) : player.position === "DEF" && role ? (
-                <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+                <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
                   <div>
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">
                       xGC / 90
                     </div>
-                    <div className="mt-0.5 text-sm font-bold text-emerald-300">
+                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
                       {role.per90.xgc_p90.toFixed(2)}
                     </div>
                   </div>
@@ -544,7 +546,7 @@ export default function HomePage() {
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">
                       CS / 90
                     </div>
-                    <div className="mt-0.5 text-sm font-bold text-white">
+                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
                       {role.per90.clean_sheets_p90.toFixed(2)}
                     </div>
                   </div>
@@ -552,18 +554,18 @@ export default function HomePage() {
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">
                       xGI / 90
                     </div>
-                    <div className="mt-0.5 text-sm font-semibold text-slate-300">
+                    <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
                       {player.per90.xgi_p90.toFixed(2)}
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+                <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
                   <div>
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">
                       xGI / 90
                     </div>
-                    <div className="mt-0.5 text-sm font-bold text-emerald-300">
+                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
                       {player.per90.xgi_p90.toFixed(2)}
                     </div>
                   </div>
@@ -571,7 +573,7 @@ export default function HomePage() {
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">
                       G / A
                     </div>
-                    <div className="mt-0.5 text-sm font-bold text-white">
+                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
                       {player.goals} / {player.assists}
                     </div>
                   </div>
@@ -581,7 +583,7 @@ export default function HomePage() {
                         ? "Tkl / Rec"
                         : "xG / xA"}
                     </div>
-                    <div className="mt-0.5 text-sm font-semibold text-slate-300">
+                    <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
                       {seasonMeta.hasDefensiveStats &&
                       player.position === "MID" &&
                       role

@@ -13,6 +13,22 @@ function getName(p: Player): string {
   return p.name || p.web_name || `Player #${p.id}`;
 }
 
+function formatOrdinal(n: number): string {
+  const v = Math.round(n);
+  const mod100 = v % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${v}th`;
+  switch (v % 10) {
+    case 1:
+      return `${v}st`;
+    case 2:
+      return `${v}nd`;
+    case 3:
+      return `${v}rd`;
+    default:
+      return `${v}th`;
+  }
+}
+
 function tierStyle(pct: number): { bar: string; badge: string; label: string } {
   if (pct >= 80)
     return {
@@ -127,7 +143,12 @@ function PlayerProfileContent() {
               ];
 
   // Position-aware Percentile Rows
-  const percentileRows: { label: string; value: string; pct: number | null }[] =
+  const percentileRows: {
+    label: string;
+    title?: string;
+    value: string;
+    pct: number | null;
+  }[] =
     player.position === "GK" && role
       ? [
           {
@@ -141,12 +162,12 @@ function PlayerProfileContent() {
             pct: rolePct?.clean_sheets_p90 ?? null,
           },
           {
-            label: "Goals Conceded / 90 (↓ better)",
+            label: "Goals Conceded / 90 (↓)",
             value: role.per90.goals_conceded_p90.toFixed(2),
             pct: rolePct?.goals_conceded_p90 ?? null,
           },
           {
-            label: "xGC / 90 (↓ better)",
+            label: "xGC / 90 (↓)",
             value: role.per90.xgc_p90.toFixed(2),
             pct: rolePct?.xgc_p90 ?? null,
           },
@@ -164,7 +185,8 @@ function PlayerProfileContent() {
       : player.position === "DEF" && role && hasDef
         ? [
             {
-              label: "Defensive Contrib / 90",
+              label: "DefCon / 90",
+              title: "Defensive Contributions per 90",
               value: (role.per90.defcon_p90 ?? 0).toFixed(2),
               pct: rolePct?.defcon_p90 ?? null,
             },
@@ -179,12 +201,13 @@ function PlayerProfileContent() {
               pct: rolePct?.recoveries_p90 ?? null,
             },
             {
-              label: "Clearances / Blocks / Int (CBI / 90)",
+              label: "CBI / 90",
+              title: "Clearances, Blocks & Interceptions per 90",
               value: (role.per90.cbi_p90 ?? 0).toFixed(2),
               pct: rolePct?.cbi_p90 ?? null,
             },
             {
-              label: "xGC / 90 (↓ better)",
+              label: "xGC / 90 (↓)",
               value: role.per90.xgc_p90.toFixed(2),
               pct: rolePct?.xgc_p90 ?? null,
             },
@@ -202,12 +225,12 @@ function PlayerProfileContent() {
                 pct: rolePct?.clean_sheets_p90 ?? null,
               },
               {
-                label: "xGC / 90 (↓ better)",
+                label: "xGC / 90 (↓)",
                 value: role.per90.xgc_p90.toFixed(2),
                 pct: rolePct?.xgc_p90 ?? null,
               },
               {
-                label: "Goals Conceded / 90 (↓ better)",
+                label: "Goals Conceded / 90 (↓)",
                 value: role.per90.goals_conceded_p90.toFixed(2),
                 pct: rolePct?.goals_conceded_p90 ?? null,
               },
@@ -255,7 +278,8 @@ function PlayerProfileContent() {
                   pct: rolePct?.recoveries_p90 ?? null,
                 },
                 {
-                  label: "Defensive Contrib / 90",
+                  label: "DefCon / 90",
+                  title: "Defensive Contributions per 90",
                   value: (role.per90.defcon_p90 ?? 0).toFixed(2),
                   pct: rolePct?.defcon_p90 ?? null,
                 },
@@ -344,7 +368,7 @@ function PlayerProfileContent() {
     );
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
       {/* Top Breadcrumb & Action */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link
@@ -363,9 +387,9 @@ function PlayerProfileContent() {
 
       {/* Hero Card with Portrait & Club Gradient */}
       <section
-        className={`relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br ${accent.gradient} p-6 sm:p-8`}
+        className={`relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br ${accent.gradient} p-5 sm:p-8`}
       >
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
           <PlayerAvatar
             id={player.id}
             name={getName(player)}
@@ -373,7 +397,7 @@ function PlayerProfileContent() {
             size="lg"
           />
 
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`rounded-md border px-2.5 py-0.5 text-xs font-bold ${accent.badge}`}
@@ -396,12 +420,12 @@ function PlayerProfileContent() {
               </span>
             </div>
 
-            <h1 className="mt-2.5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
               {getName(player)}
             </h1>
 
             {/* Role-specific quick summary line */}
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-300">
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300">
               {player.position === "GK" && role ? (
                 <>
                   <span>
@@ -502,16 +526,16 @@ function PlayerProfileContent() {
         </div>
 
         {/* Role-Aware KPI Strip */}
-        <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-7 sm:grid-cols-3 sm:gap-3 md:grid-cols-6">
           {kpis.map((kpi) => (
             <div
               key={kpi.label}
-              className="rounded-2xl border border-white/[0.08] bg-slate-950/60 p-3.5 text-center backdrop-blur"
+              className="rounded-2xl border border-white/[0.08] bg-slate-950/60 p-3 text-center backdrop-blur sm:p-3.5"
             >
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 sm:text-[11px]">
                 {kpi.label}
               </div>
-              <div className="mt-1 text-2xl font-extrabold text-white">
+              <div className="mt-1 text-xl font-extrabold tabular-nums text-white sm:text-2xl">
                 {kpi.val}
               </div>
             </div>
@@ -522,7 +546,7 @@ function PlayerProfileContent() {
       {/* Radar + Percentile Bars Grid */}
       <section className="mt-6 grid gap-6 lg:grid-cols-12">
         {/* Radar Panel */}
-        <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-6 lg:col-span-5">
+        <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6 lg:col-span-5">
           <div className="mb-3">
             <h2 className="text-base font-bold text-white">
               {player.position === "GK"
@@ -557,7 +581,7 @@ function PlayerProfileContent() {
         </div>
 
         {/* Percentile Bars Panel */}
-        <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-6 lg:col-span-7">
+        <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6 lg:col-span-7">
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-white">
@@ -587,19 +611,22 @@ function PlayerProfileContent() {
                 const tier = tierStyle(pct);
                 return (
                   <div key={row.label}>
-                    <div className="mb-1.5 flex items-center justify-between text-sm">
-                      <span className="font-medium text-slate-200">
+                    <div className="mb-1.5 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                      <span
+                        title={row.title}
+                        className="truncate font-medium text-slate-200"
+                      >
                         {row.label}
                       </span>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-white">
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="font-bold tabular-nums text-white">
                           {row.value}
                         </span>
                         <span
-                          className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${tier.badge}`}
+                          className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${tier.badge}`}
                         >
                           {row.pct !== null
-                            ? `${Math.round(pct)}th · ${tier.label}`
+                            ? `${formatOrdinal(pct)} · ${tier.label}`
                             : "N/A"}
                         </span>
                       </div>
@@ -621,7 +648,7 @@ function PlayerProfileContent() {
       </section>
 
       {/* Similar Statistical Profiles */}
-      <section className="mt-6 rounded-3xl border border-white/[0.08] bg-slate-900/60 p-6">
+      <section className="mt-6 rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold text-white">
@@ -659,7 +686,7 @@ function PlayerProfileContent() {
                         size="sm"
                       />
                       <div className="min-w-0">
-                        <div className="text-[11px] text-slate-400">
+                        <div className="truncate text-[11px] text-slate-400">
                           #{idx + 1} · {sim.team} · Age {sim.age ?? "N/A"} ·{" "}
                           {sim.minutes}m
                         </div>
@@ -672,14 +699,14 @@ function PlayerProfileContent() {
                       </div>
                     </div>
 
-                    <span className="shrink-0 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-300">
+                    <span className="shrink-0 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-bold tabular-nums text-emerald-300">
                       {similarity.toFixed(1)}%
                     </span>
                   </div>
 
-                  <div className="mt-3.5 flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs text-slate-300">
+                  <div className="mt-3.5 flex flex-col gap-2 border-t border-white/[0.06] pt-3 text-xs text-slate-300 sm:flex-row sm:items-center sm:justify-between">
                     {sim.position === "GK" && simRole ? (
-                      <div className="flex gap-3">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1">
                         <span>
                           Saves/90:{" "}
                           <strong>{simRole.per90.saves_p90.toFixed(2)}</strong>
@@ -698,7 +725,7 @@ function PlayerProfileContent() {
                         </span>
                       </div>
                     ) : sim.position === "DEF" && simRole && hasDef ? (
-                      <div className="flex gap-3">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1">
                         <span>
                           DefCon:{" "}
                           <strong>
@@ -719,7 +746,7 @@ function PlayerProfileContent() {
                         </span>
                       </div>
                     ) : sim.position === "DEF" && simRole ? (
-                      <div className="flex gap-3">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1">
                         <span>
                           CS/90:{" "}
                           <strong>
@@ -736,7 +763,7 @@ function PlayerProfileContent() {
                         </span>
                       </div>
                     ) : sim.position === "MID" && simRole && hasDef ? (
-                      <div className="flex gap-3">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1">
                         <span>
                           xGI/90: <strong>{sim.per90.xgi_p90.toFixed(2)}</strong>
                         </span>
@@ -754,7 +781,7 @@ function PlayerProfileContent() {
                         </span>
                       </div>
                     ) : (
-                      <div className="flex gap-3">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1">
                         <span>
                           xGI/90: <strong>{sim.per90.xgi_p90.toFixed(2)}</strong>
                         </span>
@@ -768,7 +795,7 @@ function PlayerProfileContent() {
                     )}
                     <Link
                       href={`/compare?a=${player.id}&b=${sim.id}`}
-                      className="font-semibold text-emerald-300 hover:text-emerald-200"
+                      className="self-end font-semibold text-emerald-300 hover:text-emerald-200 sm:self-auto"
                     >
                       Compare →
                     </Link>

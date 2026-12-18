@@ -75,7 +75,7 @@ function SeasonSwitcherInner() {
 
   return (
     <div
-      className="inline-flex items-center rounded-lg border border-white/[0.08] bg-white/[0.04] p-0.5 text-[11px]"
+      className="inline-flex shrink-0 items-center rounded-lg border border-white/[0.08] bg-white/[0.04] p-0.5 text-[11px]"
       role="group"
       aria-label="Select Premier League season"
     >
@@ -86,14 +86,15 @@ function SeasonSwitcherInner() {
             key={id}
             type="button"
             onClick={() => handleSwitch(id)}
-            className={`rounded-md px-2 py-1 font-semibold transition cursor-pointer ${
+            className={`whitespace-nowrap rounded-md px-2 py-1 font-semibold transition cursor-pointer ${
               active
                 ? "border border-emerald-500/40 bg-emerald-500/20 text-emerald-300"
                 : "border border-transparent text-slate-400 hover:text-white"
             }`}
             title={`Premier League ${SEASONS[id].label}`}
           >
-            PL {SEASONS[id].shortLabel}
+            <span className="hidden sm:inline">PL </span>
+            {SEASONS[id].shortLabel}
           </button>
         );
       })}
@@ -105,7 +106,7 @@ export default function SeasonSwitcher() {
   return (
     <Suspense
       fallback={
-        <div className="h-7 w-[118px] rounded-lg border border-white/[0.08] bg-white/[0.04]" />
+        <div className="h-7 w-[92px] sm:w-[118px] rounded-lg border border-white/[0.08] bg-white/[0.04]" />
       }
     >
       <SeasonSwitcherInner />

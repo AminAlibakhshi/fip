@@ -101,7 +101,7 @@ function PlayerPicker({
       : "Search player or club...";
 
   return (
-    <div className="relative rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5">
+    <div className="relative rounded-3xl border border-white/[0.08] bg-slate-900/60 p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span
@@ -130,7 +130,7 @@ function PlayerPicker({
       </div>
 
       {selected ? (
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3.5 sm:gap-4">
           <PlayerAvatar
             id={selected.id}
             name={getName(selected)}
@@ -140,15 +140,15 @@ function PlayerPicker({
           <div className="min-w-0 flex-1">
             <Link
               href={`/players/${selected.id}`}
-              className="block truncate text-xl font-extrabold text-white transition hover:text-emerald-300"
+              className="block truncate text-lg font-extrabold text-white transition hover:text-emerald-300 sm:text-xl"
             >
               {getName(selected)}
             </Link>
             <div className="mt-0.5 text-xs text-slate-400">
               {selected.team} · {selected.position} · Age{" "}
-              {selected.age ?? "N/A"} · {selected.minutes.toLocaleString()} mins
+              {selected.age ?? "N/A"} · {selected.minutes.toLocaleString()}m
             </div>
-            <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-slate-300">
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
               {selected.position === "GK" && selectedRole ? (
                 <>
                   <span>
@@ -251,7 +251,7 @@ function PlayerPicker({
           )}
 
           {open && (
-            <div className="absolute left-5 right-5 z-30 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-white/10 bg-slate-950 shadow-2xl">
+            <div className="absolute left-4 right-4 z-30 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-white/10 bg-slate-950 shadow-2xl sm:left-5 sm:right-5">
               {suggestions.length === 0 ? (
                 <div className="p-3.5 text-xs text-slate-400">
                   No compatible players found.
@@ -414,7 +414,7 @@ function CompareContent() {
       : compareMode === "DEF" && roleA && roleB && hasDef
         ? [
             {
-              label: "Defensive Contrib / 90",
+              label: "DefCon / 90",
               a: roleA.per90.defcon_p90 ?? 0,
               b: roleB.per90.defcon_p90 ?? 0,
             },
@@ -509,7 +509,7 @@ function CompareContent() {
                   b: roleB.per90.recoveries_p90 ?? 0,
                 },
                 {
-                  label: "Defensive Contrib / 90",
+                  label: "DefCon / 90",
                   a: roleA.per90.defcon_p90 ?? 0,
                   b: roleB.per90.defcon_p90 ?? 0,
                 },
@@ -722,13 +722,13 @@ function CompareContent() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
             Premier League {seasonMeta.label} · Position-Aware
           </p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             Head-to-Head Compare
           </h1>
           <p className="mt-1 text-sm text-slate-400">
@@ -824,7 +824,7 @@ function CompareContent() {
 
           {/* Radar + Butterfly Bars */}
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-6 lg:col-span-5">
+            <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6 lg:col-span-5">
               <div className="mb-2">
                 <h2 className="text-base font-bold text-white">
                   {compareMode === "GK"
@@ -853,8 +853,8 @@ function CompareContent() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-6 lg:col-span-7">
-              <div className="mb-5 flex items-center justify-between">
+            <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6 lg:col-span-7">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-bold text-white">
                   {compareMode === "GK"
                     ? "Goalkeeping Per-90 Breakdown"
@@ -888,19 +888,19 @@ function CompareContent() {
 
                   return (
                     <div key={m.label}>
-                      <div className="mb-1.5 flex items-center justify-between text-xs">
+                      <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
                         <span
-                          className={`font-bold ${
+                          className={`shrink-0 font-bold tabular-nums ${
                             aLeads ? "text-emerald-300" : "text-slate-400"
                           }`}
                         >
                           {fmt(m.a)}
                         </span>
-                        <span className="font-medium text-slate-300">
+                        <span className="truncate text-center font-medium text-slate-300">
                           {m.label}
                         </span>
                         <span
-                          className={`font-bold ${
+                          className={`shrink-0 font-bold tabular-nums ${
                             bLeads ? "text-sky-300" : "text-slate-400"
                           }`}
                         >
