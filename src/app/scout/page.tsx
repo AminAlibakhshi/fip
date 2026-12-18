@@ -1,441 +1,664 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSeason } from "@/components/SeasonContext";
 import PlayerAvatar from "@/components/PlayerAvatar";
-import { SEASONS, type SeasonId } from "@/lib/seasonData";
+import { getSeasonData, SEASONS, type Player } from "@/lib/seasonData";
+import {
+  ARCHETYPES,
+  findReplacements,
+  getPlayerName,
+  runArchetypeScout,
+  type ArchetypeId,
+} from "@/lib/smartScout";
 
-interface ScoutPlayer {
-  id: number;
-  name: string;
-  team: string;
-  position: string;
-  age: number | null;
-  minutes: number;
-  goals: number;
-  assists: number;
-  xg: number;
-  xa: number;
-  xgi: number;
-  sortValue: number;
-  per90: {
-    goals_p90: number;
-    assists_p90: number;
-    xg_p90: number;
-    xa_p90: number;
-    xgi_p90: number;
-  };
-  role: {
-    clean_sheets: number;
-    saves: number;
-    goals_prevented: number;
-    xgc_p90: number;
-    saves_p90: number;
-    defcon_p90: number;
-    tackles_p90: number;
-    recoveries_p90: number;
-    cbi_p90: number;
-  } | null;
-}
+type ScoutMode = "archetypes" | "replacement";
 
-interface ScoutResponse {
-  query: string;
-  season: SeasonId;
-  engine: string;
-  filter: {
-    season: SeasonId;
-    position: string | null;
-    max_age: number | null;
-    min_age: number | null;
-    min_minutes: number;
-    include_teams: string[];
-    exclude_teams: string[];
-    sort_by: string;
-    sort_label: string;
-    limit: number;
-    unsupported_metrics: string[];
-  };
-  totalMatches: number;
-  players: ScoutPlayer[];
-  analysis: string;
-  error?: string;
-}
+const AGE_OPTIONS: Array<{ label: string; value: number | null }> = [
+  { label: "Any Age", value: null },
+  { label: "U21", value: 21 },
+  { label: "U23", value: 23 },
+  { label: "U25", value: 25 },
+  { label: "U28", value: 28 },
+];
 
-const EXAMPLE_PROMPTS: Record<SeasonId, string[]> = {
-  "2526": [
-    "Best U24 midfielders by DefCon per 90 (min 1000 mins)",
-    "Top defenders by Tackles per 90 excluding Arsenal and Liverpool",
-    "Best U23 attackers by xGI per 90 (min 900 mins)",
-    "Top goalkeepers by Goals Prevented",
-  ],
-  "2425": [
-    "Best U23 midfielders by xA per 90 with at least 900 minutes",
-    "Top strikers under 26 by xG per 90 excluding Liverpool and Arsenal",
-    "Most dangerous defenders by xGI per 90 (min 1200 mins)",
-    "Top goalkeepers by Goals Prevented",
-  ],
-};
-
-const DEFENSIVE_SORTS = new Set([
-  "defcon_p90",
-  "tackles_p90",
-  "recoveries_p90",
-  "cbi_p90",
-]);
+const MIN_OPTIONS = [600, 900, 1200, 1500];
 
 export default function ScoutPage() {
   const { season } = useSeason();
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<ScoutResponse | null>(null);
+  const seasonData = useMemo(() => getSeasonData(season), [season]);
+  const hasDef = SEASONS[season].hasDefensiveStats;
 
-  async function runScout(promptText: string) {
-    const trimmed = promptText.trim();
-    if (!trimmed) return;
+  const [mode, setMode] = useState<ScoutMode>("archetypes");
 
-    setQuery(trimmed);
-    setLoading(true);
-    setError(null);
+  // Mode 1: Tactical Archetype state
+  const [archetypeId, setArchetypeId] = useState<ArchetypeId>("box_to_box");
+  const [maxAge, setMaxAge] = useState<number | null>(null);
+  const [minMinutes, setMinMinutes] = useState<number>(900);
+  const [excludeBigSix, setExcludeBigSix] = useState<boolean>(false);
 
-    try {
-      const res = await fetch("/api/scout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: trimmed, season }),
-      });
+  // Mode 2: Replacement Finder state
+  const [targetQuery, setTargetQuery] = useState("");
+  const [targetOpen, setTargetOpen] = useState(false);
+  const [selectedTargetId, setSelectedTargetId] = useState<number | null>(null);
+  const [youngerOnly, setYoungerOnly] = useState<boolean>(true);
+  const [excludeSameClub, setExcludeSameClub] = useState<boolean>(true);
+  const [repExcludeBigSix, setRepExcludeBigSix] = useState<boolean>(false);
+  const [repMinMinutes, setRepMinMinutes] = useState<number>(900);
 
-      const data = (await res.json()) as ScoutResponse;
-      if (!res.ok || data.error) {
-        setError(data.error || "Something went wrong while running Smart Scout.");
-        setResult(null);
-      } else {
-        setResult(data);
-      }
-    } catch {
-      setError("Network error while contacting /api/scout.");
-      setResult(null);
-    } finally {
-      setLoading(false);
+  const activeArchetype =
+    ARCHETYPES.find((a) => a.id === archetypeId) ?? ARCHETYPES[0];
+
+  const archetypeResults = useMemo(
+    () =>
+      runArchetypeScout({
+        season,
+        archetypeId,
+        maxAge,
+        minMinutes,
+        excludeBigSix,
+        limit: 8,
+      }),
+    [season, archetypeId, maxAge, minMinutes, excludeBigSix]
+  );
+
+  // Keep selected target synced with current season
+  const selectedTarget: Player | null = useMemo(() => {
+    if (selectedTargetId === null) return null;
+    return seasonData.players.find((p) => p.id === selectedTargetId) ?? null;
+  }, [seasonData.players, selectedTargetId]);
+
+  const targetSuggestions = useMemo(() => {
+    const q = targetQuery.trim().toLowerCase();
+    return seasonData.players
+      .filter((p) => {
+        if (p.minutes < 600) return false;
+        if (!q) return true;
+        return (
+          getPlayerName(p).toLowerCase().includes(q) ||
+          (p.web_name ?? "").toLowerCase().includes(q) ||
+          p.team.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => b.minutes - a.minutes)
+      .slice(0, 10);
+  }, [seasonData.players, targetQuery]);
+
+  const replacementResults = useMemo(() => {
+    if (!selectedTarget) return [];
+    return findReplacements({
+      season,
+      target: selectedTarget,
+      youngerOnly,
+      excludeSameClub,
+      excludeBigSix: repExcludeBigSix,
+      minMinutes: repMinMinutes,
+      limit: 6,
+    });
+  }, [
+    season,
+    selectedTarget,
+    youngerOnly,
+    excludeSameClub,
+    repExcludeBigSix,
+    repMinMinutes,
+  ]);
+
+  // Quick preset targets for 1-click Replacement demo
+  const quickTargets = useMemo(() => {
+    const keywords = ["salah", "van dijk", "caicedo", "palmer"];
+    const found: Player[] = [];
+    for (const kw of keywords) {
+      const match = seasonData.players.find(
+        (p) => p.minutes >= 600 && getPlayerName(p).toLowerCase().includes(kw)
+      );
+      if (match) found.push(match);
     }
-  }
+    return found;
+  }, [seasonData.players]);
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    runScout(query);
-  }
-
-  const canQuickCompareTopTwo =
-    result &&
-    result.players.length >= 2 &&
-    (result.players[0].position === "GK") ===
-      (result.players[1].position === "GK");
-
-  const isDefensiveView =
-    result &&
-    DEFENSIVE_SORTS.has(result.filter.sort_by) &&
-    SEASONS[result.season].hasDefensiveStats;
+  const canCompareTopTwo =
+    archetypeResults.length >= 2 &&
+    (archetypeResults[0].player.position === "GK") ===
+      (archetypeResults[1].player.position === "GK");
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 text-slate-100 sm:py-8">
-      <div className="mb-6 sm:mb-8">
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-          FDL Smart Scout · PL {SEASONS[season].label} · Deterministic &amp; Instant
+      {/* Header */}
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+            FDL Smart Scout · PL {SEASONS[season].label}
+          </div>
+          <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            Tactical Recruitment Studio
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-slate-400">
+            Algorithmic player discovery powered by FDL positional percentiles —
+            scout by tactical role archetype or find data-matched replacements
+            for any Premier League player.
+          </p>
         </div>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-          Natural-Language Player Scouting
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-400">
-          Describe the player profile you want in plain English or Persian. FIP
-          converts your brief into deterministic FDL filters on verified Premier
-          League {SEASONS[season].label} data — zero hallucinations, instant
-          shortlists.
-        </p>
-      </div>
 
-      <form onSubmit={handleSubmit} className="mb-6">
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:gap-3">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g. Best U24 midfielders by DefCon per 90 excluding Arsenal..."
-            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-900/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
-          />
+        {/* 2-Mode Switcher */}
+        <div
+          className="grid grid-cols-2 rounded-xl border border-white/[0.08] bg-slate-900/80 p-1 text-xs font-semibold sm:inline-flex"
+          role="tablist"
+        >
           <button
-            type="submit"
-            disabled={loading || !query.trim()}
-            className="cursor-pointer rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+            type="button"
+            role="tab"
+            aria-selected={mode === "archetypes"}
+            onClick={() => setMode("archetypes")}
+            className={`cursor-pointer rounded-lg px-3.5 py-2 transition ${
+              mode === "archetypes"
+                ? "border border-emerald-500/40 bg-emerald-500/20 text-emerald-300"
+                : "border border-transparent text-slate-400 hover:text-white"
+            }`}
           >
-            {loading ? "Scouting..." : "Run Scout"}
+            Tactical Archetypes
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "replacement"}
+            onClick={() => setMode("replacement")}
+            className={`cursor-pointer rounded-lg px-3.5 py-2 transition ${
+              mode === "replacement"
+                ? "border border-sky-500/40 bg-sky-500/20 text-sky-300"
+                : "border border-transparent text-slate-400 hover:text-white"
+            }`}
+          >
+            Replacement Finder
           </button>
         </div>
+      </div>
 
-        <div className="mt-3 flex flex-wrap gap-2">
-          {EXAMPLE_PROMPTS[season].map((example) => (
-            <button
-              key={example}
-              type="button"
-              onClick={() => runScout(example)}
-              disabled={loading}
-              className="cursor-pointer rounded-lg border border-white/[0.08] bg-slate-900/60 px-3 py-1.5 text-left text-xs text-slate-300 transition hover:border-emerald-500/50 hover:text-white"
-            >
-              {example}
-            </button>
-          ))}
-        </div>
-      </form>
-
-      {error && (
-        <div className="mb-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
-          {error}
-        </div>
-      )}
-
-      {result && (
+      {/* MODE 1: TACTICAL ARCHETYPES */}
+      {mode === "archetypes" ? (
         <div className="space-y-6">
-          {/* Transparent FDL Filter Chips */}
-          <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-4">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Deterministic FDL Filters Applied
-              </div>
-              <span className="text-xs text-slate-400">
-                {result.totalMatches} total matches in PL{" "}
-                {SEASONS[result.season].shortLabel}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span className="rounded-md bg-slate-800 px-2.5 py-1 text-slate-200">
-                Season: <strong>PL {SEASONS[result.season].shortLabel}</strong>
-              </span>
-              <span className="rounded-md bg-slate-800 px-2.5 py-1 text-slate-200">
-                Position: <strong>{result.filter.position ?? "ALL"}</strong>
-              </span>
-              <span className="rounded-md bg-slate-800 px-2.5 py-1 text-slate-200">
-                Min Minutes: <strong>{result.filter.min_minutes}</strong>
-              </span>
-              {result.filter.min_age !== null && (
-                <span className="rounded-md bg-slate-800 px-2.5 py-1 text-slate-200">
-                  Min Age: <strong>{result.filter.min_age}</strong>
-                </span>
-              )}
-              {result.filter.max_age !== null && (
-                <span className="rounded-md bg-slate-800 px-2.5 py-1 text-slate-200">
-                  Max Age: <strong>{result.filter.max_age}</strong>
-                </span>
-              )}
-              {result.filter.include_teams.length > 0 && (
-                <span className="rounded-md bg-slate-800 px-2.5 py-1 text-slate-200">
-                  Teams: <strong>{result.filter.include_teams.join(", ")}</strong>
-                </span>
-              )}
-              {result.filter.exclude_teams.length > 0 && (
-                <span className="rounded-md bg-slate-800 px-2.5 py-1 text-slate-200">
-                  Excluded:{" "}
-                  <strong>{result.filter.exclude_teams.join(", ")}</strong>
-                </span>
-              )}
-              <span className="rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-emerald-300">
-                Ranked by: <strong>{result.filter.sort_label}</strong>
-              </span>
-            </div>
-
-            {result.filter.unsupported_metrics.length > 0 && (
-              <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                Data note:{" "}
-                <strong>{result.filter.unsupported_metrics.join(", ")}</strong>{" "}
-                not available in this season&apos;s dataset. Results are ranked
-                using verified FDL metrics instead.
-              </div>
-            )}
-          </div>
-
-          {/* Evidence-Backed Briefing */}
-          <div className="rounded-2xl border border-emerald-500/30 bg-slate-900/80 p-5">
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
-              Scouting Briefing
-            </div>
-            <p className="text-sm leading-relaxed text-slate-200">
-              {result.analysis}
-            </p>
-          </div>
-
-          {/* Shortlist */}
-          {result.players.length > 0 && (
-            <div>
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
-                  Verified Shortlist (Top {result.players.length})
-                </h2>
-                {canQuickCompareTopTwo && (
-                  <Link
-                    href={`/compare?a=${result.players[0].id}&b=${result.players[1].id}&sa=${result.season}&sb=${result.season}`}
-                    className="rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20"
-                  >
-                    Compare #1 vs #2 →
-                  </Link>
-                )}
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                {result.players.map((p, idx) => {
-                  const isGkCard = p.position === "GK" && p.role;
-
-                  return (
-                    <div
-                      key={`${result.season}-${p.id}`}
-                      className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/[0.08] bg-slate-900/70 p-4 transition hover:border-emerald-500/40 sm:p-5"
+          {/* Archetype Grid */}
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {ARCHETYPES.map((arch) => {
+              const active = arch.id === archetypeId;
+              return (
+                <button
+                  key={arch.id}
+                  type="button"
+                  onClick={() => setArchetypeId(arch.id)}
+                  className={`cursor-pointer rounded-2xl border p-3.5 text-left transition ${
+                    active
+                      ? "border-emerald-500/50 bg-emerald-500/15 shadow-[0_0_18px_rgba(16,185,129,0.12)]"
+                      : "border-white/[0.08] bg-slate-900/60 hover:border-white/20"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-sm font-bold ${
+                        active ? "text-emerald-300" : "text-white"
+                      }`}
                     >
-                      <div>
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex min-w-0 flex-1 items-center gap-3">
+                      {arch.title}
+                    </span>
+                    <span className="shrink-0 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                      {arch.shortRole}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400">
+                    {arch.description}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Filter Strip */}
+          <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-slate-400">
+                  Max Age:
+                </span>
+                {AGE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() => setMaxAge(opt.value)}
+                    className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                      maxAge === opt.value
+                        ? "border-emerald-500/45 bg-emerald-500/20 text-emerald-300"
+                        : "border-white/10 bg-white/[0.03] text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-slate-400">
+                  Min Mins:
+                </span>
+                {MIN_OPTIONS.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setMinMinutes(m)}
+                    className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                      minMinutes === m
+                        ? "border-emerald-500/45 bg-emerald-500/20 text-emerald-300"
+                        : "border-white/10 bg-white/[0.03] text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    {m}+
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => setExcludeBigSix((v) => !v)}
+                  className={`cursor-pointer rounded-lg border px-3 py-1 text-xs font-semibold transition ${
+                    excludeBigSix
+                      ? "border-amber-500/50 bg-amber-500/20 text-amber-200"
+                      : "border-white/10 bg-white/[0.03] text-slate-300 hover:text-white"
+                  }`}
+                >
+                  {excludeBigSix ? "✓ Excluding Big 6" : "Exclude Big 6"}
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-xs text-slate-400">
+              <span>
+                <strong className="text-slate-200">FDL Formula:</strong>{" "}
+                {activeArchetype.formulaNote(hasDef)}
+              </span>
+              {canCompareTopTwo && (
+                <Link
+                  href={`/compare?a=${archetypeResults[0].player.id}&b=${archetypeResults[1].player.id}&sa=${season}&sb=${season}`}
+                  className="font-semibold text-sky-300 transition hover:text-sky-200"
+                >
+                  Compare #1 vs #2 →
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {/* Results */}
+          {archetypeResults.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-slate-400">
+              No players match this archetype with your current age/minutes
+              filters. Try relaxing Max Age or Min Minutes.
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {archetypeResults.map((item, idx) => (
+                <div
+                  key={`${season}-${item.player.id}`}
+                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/[0.08] bg-slate-900/70 p-4 transition hover:border-emerald-500/40 sm:p-5"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <PlayerAvatar
+                          id={item.player.id}
+                          name={getPlayerName(item.player)}
+                          team={item.player.team}
+                          size="sm"
+                          seasonOverride={season}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs font-bold text-emerald-400">
+                              #{idx + 1} · {item.player.position}
+                            </span>
+                            {item.badge && (
+                              <span className="rounded-md border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200">
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+                          <Link
+                            href={`/players/${item.player.id}`}
+                            className="mt-0.5 block truncate text-base font-bold text-white hover:text-emerald-300 sm:text-lg"
+                          >
+                            {getPlayerName(item.player)}
+                          </Link>
+                          <div className="truncate text-xs text-slate-400">
+                            {item.player.team} · Age {item.player.age ?? "N/A"}{" "}
+                            · {item.player.minutes.toLocaleString()}m
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 flex-col items-end gap-1.5">
+                        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-center">
+                          <div className="text-[10px] font-semibold uppercase leading-none text-emerald-300/80">
+                            Fit
+                          </div>
+                          <div className="text-base font-black leading-tight text-emerald-300 tabular-nums">
+                            {item.fitScore}
+                          </div>
+                        </div>
+                        <Link
+                          href={`/compare?a=${item.player.id}&sa=${season}`}
+                          className="text-[11px] font-medium text-slate-400 transition hover:text-emerald-300"
+                        >
+                          Compare →
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+                      {item.stats.map((st) => (
+                        <div
+                          key={st.label}
+                          className="rounded-lg bg-slate-950/70 p-2"
+                        >
+                          <div className="text-[11px] text-slate-400">
+                            {st.label}
+                          </div>
+                          <div
+                            className={`text-sm font-bold tabular-nums ${
+                              st.highlight ? "text-emerald-300" : "text-white"
+                            }`}
+                          >
+                            {st.value}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        /* MODE 2: REPLACEMENT FINDER */
+        <div className="space-y-6">
+          <div className="relative min-w-0 rounded-3xl border border-white/[0.08] bg-slate-900/60 p-4 sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-sky-400">
+                  Target Player to Replace
+                </div>
+                <p className="mt-0.5 text-xs text-slate-400">
+                  Pick any Premier League {SEASONS[season].label} player (600+
+                  mins) to find the closest statistical replacements.
+                </p>
+              </div>
+              {selectedTarget && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedTargetId(null);
+                    setTargetQuery("");
+                  }}
+                  className="cursor-pointer text-xs font-medium text-slate-400 transition hover:text-rose-300"
+                >
+                  Change Target
+                </button>
+              )}
+            </div>
+
+            {selectedTarget ? (
+              <div className="flex min-w-0 items-center gap-3.5 rounded-2xl border border-sky-500/30 bg-slate-950/60 p-3.5 sm:gap-4">
+                <PlayerAvatar
+                  id={selectedTarget.id}
+                  name={getPlayerName(selectedTarget)}
+                  team={selectedTarget.team}
+                  size="md"
+                  seasonOverride={season}
+                />
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/players/${selectedTarget.id}`}
+                    className="block truncate text-lg font-extrabold text-white hover:text-sky-300"
+                  >
+                    {getPlayerName(selectedTarget)}
+                  </Link>
+                  <div className="truncate text-xs text-slate-400">
+                    {selectedTarget.team} · {selectedTarget.position} · Age{" "}
+                    {selectedTarget.age ?? "N/A"} ·{" "}
+                    {selectedTarget.minutes.toLocaleString()}m
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="min-w-0">
+                <input
+                  type="text"
+                  value={targetQuery}
+                  onFocus={() => setTargetOpen(true)}
+                  onBlur={() => setTimeout(() => setTargetOpen(false), 150)}
+                  onChange={(e) => {
+                    setTargetQuery(e.target.value);
+                    setTargetOpen(true);
+                  }}
+                  placeholder={`Search PL ${SEASONS[season].shortLabel} player to replace (e.g. Salah, Van Dijk, Caicedo)...`}
+                  className="w-full rounded-xl border border-white/10 bg-slate-950/90 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                />
+
+                {quickTargets.length > 0 && (
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] text-slate-400">Quick pick:</span>
+                    {quickTargets.map((qt) => (
+                      <button
+                        key={qt.id}
+                        type="button"
+                        onClick={() => setSelectedTargetId(qt.id)}
+                        className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-sky-500/40 hover:text-white"
+                      >
+                        {qt.web_name ?? getPlayerName(qt)} ({qt.position})
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {targetOpen && (
+                  <div className="absolute left-4 right-4 z-30 mt-2 max-h-72 overflow-x-hidden overflow-y-auto rounded-2xl border border-white/10 bg-slate-950 shadow-2xl sm:left-5 sm:right-5">
+                    {targetSuggestions.length === 0 ? (
+                      <div className="p-3.5 text-xs text-slate-400">
+                        No eligible players (600+ mins) found.
+                      </div>
+                    ) : (
+                      targetSuggestions.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onMouseDown={() => {
+                            setSelectedTargetId(p.id);
+                            setTargetQuery("");
+                            setTargetOpen(false);
+                          }}
+                          className="flex w-full min-w-0 items-center justify-between gap-2.5 px-3 py-2.5 text-left transition hover:bg-white/[0.06] sm:px-3.5"
+                        >
+                          <div className="flex min-w-0 flex-1 items-center gap-2.5">
                             <PlayerAvatar
                               id={p.id}
-                              name={p.name}
+                              name={getPlayerName(p)}
                               team={p.team}
                               size="sm"
-                              seasonOverride={result.season}
+                              seasonOverride={season}
                             />
                             <div className="min-w-0 flex-1">
-                              <div className="text-xs font-semibold text-emerald-400">
-                                #{idx + 1} · {p.position}
+                              <div className="truncate text-sm font-semibold text-white">
+                                {getPlayerName(p)}
                               </div>
-                              <Link
-                                href={`/players/${p.id}`}
-                                className="mt-0.5 block truncate text-base font-bold text-white hover:text-emerald-300 sm:text-lg"
-                              >
-                                {p.name}
-                              </Link>
-                              <div className="truncate text-xs text-slate-400">
+                              <div className="truncate text-[11px] text-slate-400">
                                 {p.team} · Age {p.age ?? "N/A"} ·{" "}
                                 {p.minutes.toLocaleString()}m
                               </div>
                             </div>
                           </div>
-                          <Link
-                            href={`/compare?a=${p.id}&sa=${result.season}`}
-                            className="shrink-0 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300"
-                          >
-                            Compare →
-                          </Link>
-                        </div>
+                          <span className="shrink-0 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-bold text-slate-300">
+                            {p.position}
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
-                        <div className="mt-4 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
-                          {isGkCard && p.role ? (
-                            <>
-                              <div className="rounded-lg bg-slate-950/70 p-2">
-                                <div className="text-[11px] text-slate-400">
-                                  Prevented
-                                </div>
-                                <div className="text-sm font-bold text-emerald-300">
-                                  {p.role.goals_prevented >= 0 ? "+" : ""}
-                                  {p.role.goals_prevented.toFixed(1)}
-                                </div>
-                              </div>
-                              <div className="rounded-lg bg-slate-950/70 p-2">
-                                <div className="text-[11px] text-slate-400">
-                                  Clean Sheets
-                                </div>
-                                <div className="text-sm font-bold text-white">
-                                  {p.role.clean_sheets}
-                                </div>
-                              </div>
-                              <div className="rounded-lg bg-slate-950/70 p-2">
-                                <div className="text-[11px] text-slate-400">
-                                  Saves/90
-                                </div>
-                                <div className="text-sm font-bold text-white">
-                                  {p.role.saves_p90.toFixed(2)}
-                                </div>
-                              </div>
-                              <div className="rounded-lg bg-slate-950/70 p-2">
-                                <div className="text-[11px] text-slate-400">
-                                  xGC/90
-                                </div>
-                                <div className="text-sm font-bold text-white">
-                                  {p.role.xgc_p90.toFixed(2)}
-                                </div>
-                              </div>
-                            </>
-                          ) : isDefensiveView && p.role ? (
-                            <>
-                              <div className="rounded-lg bg-slate-950/70 p-2">
-                                <div className="text-[11px] text-slate-400">
-                                  DefCon/90
-                                </div>
-                                <div className="text-sm font-bold text-emerald-300">
-                                  {p.role.defcon_p90.toFixed(2)}
-                                </div>
-                              </div>
-                              <div className="rounded-lg bg-slate-950/70 p-2">
-                                <div className="text-[11px] text-slate-400">
-                                  Tkl/90
-                                </div>
-                                <div className="text-sm font-bold text-white">
-                                  {p.role.tackles_p90.toFixed(2)}
-                                </div>
-                              </div>
-                              <div className="rounded-lg bg-slate-950/70 p-2">
-                                <div className="text-[11px] text-slate-400">
-                                  Rec/90
-                                </div>
-                                <div className="text-sm font-bold text-white">
-                                  {p.role.recoveries_p90.toFixed(2)}
-                                </div>
-                              </div>
-                              <div className="rounded-lg bg-slate-950/70 p-2">
-                                <div className="text-[11px] text-slate-400">
-                                  CBI/90
-                                </div>
-                                <div className="text-sm font-bold text-white">
-                                  {p.role.cbi_p90.toFixed(2)}
-                                </div>
-                              </div>
-                            </>
-                          ) : (
-                            <>
-                              <div className="rounded-lg bg-slate-950/70 p-2">
-                                <div className="text-[11px] text-slate-400">
-                                  xGI/90
-                                </div>
-                                <div className="text-sm font-bold text-emerald-300">
-                                  {p.per90.xgi_p90.toFixed(2)}
-                                </div>
-                              </div>
-                              <div className="rounded-lg bg-slate-950/70 p-2">
-                                <div className="text-[11px] text-slate-400">
-                                  xG/90
-                                </div>
-                                <div className="text-sm font-bold text-white">
-                                  {p.per90.xg_p90.toFixed(2)}
-                                </div>
-                              </div>
-                              <div className="rounded-lg bg-slate-950/70 p-2">
-                                <div className="text-[11px] text-slate-400">
-                                  xA/90
-                                </div>
-                                <div className="text-sm font-bold text-white">
-                                  {p.per90.xa_p90.toFixed(2)}
-                                </div>
-                              </div>
-                              <div className="rounded-lg bg-slate-950/70 p-2">
-                                <div className="text-[11px] text-slate-400">
-                                  G / A
-                                </div>
-                                <div className="text-sm font-bold text-white">
-                                  {p.goals} / {p.assists}
-                                </div>
-                              </div>
-                            </>
-                          )}
+            {/* Replacement Constraints */}
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3.5">
+              <button
+                type="button"
+                onClick={() => setYoungerOnly((v) => !v)}
+                className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                  youngerOnly
+                    ? "border-sky-500/45 bg-sky-500/20 text-sky-300"
+                    : "border-white/10 bg-white/[0.03] text-slate-300 hover:text-white"
+                }`}
+              >
+                {youngerOnly ? "✓ Younger Only" : "Younger Only"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setExcludeSameClub((v) => !v)}
+                className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                  excludeSameClub
+                    ? "border-sky-500/45 bg-sky-500/20 text-sky-300"
+                    : "border-white/10 bg-white/[0.03] text-slate-300 hover:text-white"
+                }`}
+              >
+                {excludeSameClub ? "✓ Exclude Current Club" : "Exclude Current Club"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setRepExcludeBigSix((v) => !v)}
+                className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                  repExcludeBigSix
+                    ? "border-amber-500/50 bg-amber-500/20 text-amber-200"
+                    : "border-white/10 bg-white/[0.03] text-slate-300 hover:text-white"
+                }`}
+              >
+                {repExcludeBigSix ? "✓ Excluding Big 6" : "Exclude Big 6"}
+              </button>
+
+              <div className="flex items-center gap-1.5 sm:ml-auto">
+                <span className="text-xs text-slate-400">Min:</span>
+                {[600, 900, 1200].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setRepMinMinutes(m)}
+                    className={`cursor-pointer rounded-lg border px-2 py-1 text-xs font-semibold transition ${
+                      repMinMinutes === m
+                        ? "border-sky-500/45 bg-sky-500/20 text-sky-300"
+                        : "border-white/10 bg-white/[0.03] text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    {m}+
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Replacement Results */}
+          {!selectedTarget ? (
+            <div className="rounded-3xl border border-dashed border-white/10 p-10 text-center text-sm text-slate-400">
+              Select a target player above to compute the closest statistical
+              replacements in PL {SEASONS[season].label}.
+            </div>
+          ) : replacementResults.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-white/10 p-10 text-center text-sm text-slate-400">
+              No replacement candidates matched all constraints. Try turning off
+              &ldquo;Younger Only&rdquo; or lowering Min Minutes.
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {replacementResults.map((cand, idx) => (
+                <div
+                  key={`${season}-${cand.player.id}`}
+                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/[0.08] bg-slate-900/70 p-4 transition hover:border-sky-500/40 sm:p-5"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <PlayerAvatar
+                          id={cand.player.id}
+                          name={getPlayerName(cand.player)}
+                          team={cand.player.team}
+                          size="sm"
+                          seasonOverride={season}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-bold text-sky-400">
+                            #{idx + 1} Replacement · {cand.player.position}
+                          </div>
+                          <Link
+                            href={`/players/${cand.player.id}`}
+                            className="mt-0.5 block truncate text-base font-bold text-white hover:text-sky-300 sm:text-lg"
+                          >
+                            {getPlayerName(cand.player)}
+                          </Link>
+                          <div className="truncate text-xs text-slate-400">
+                            {cand.player.team} · Age {cand.player.age ?? "N/A"}{" "}
+                            · {cand.player.minutes.toLocaleString()}m
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0 rounded-xl border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-center">
+                        <div className="text-[10px] font-semibold uppercase leading-none text-sky-300/80">
+                          Match
+                        </div>
+                        <div className="text-base font-black leading-tight text-sky-300 tabular-nums">
+                          {cand.matchScore}%
                         </div>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
+
+                    {cand.highlights.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {cand.highlights.map((h) => (
+                          <span
+                            key={h}
+                            className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300"
+                          >
+                            {h}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="mt-3.5 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+                      {cand.stats.map((st) => (
+                        <div
+                          key={st.label}
+                          className="rounded-lg bg-slate-950/70 p-2"
+                        >
+                          <div className="text-[11px] text-slate-400">
+                            {st.label}
+                          </div>
+                          <div
+                            className={`text-sm font-bold tabular-nums ${
+                              st.highlight ? "text-sky-300" : "text-white"
+                            }`}
+                          >
+                            {st.value}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex justify-end border-t border-white/[0.06] pt-3">
+                    <Link
+                      href={`/compare?a=${selectedTarget.id}&b=${cand.player.id}&sa=${season}&sb=${season}`}
+                      className="rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20"
+                    >
+                      Compare with {selectedTarget.web_name ?? getPlayerName(selectedTarget)} →
+                    </Link>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
