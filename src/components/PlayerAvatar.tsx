@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSeason } from "@/components/SeasonContext";
+import { getSeasonData, type SeasonId } from "@/lib/seasonData";
 import { getClubAccent } from "./clubTheme";
 
 function getInitials(name: string): string {
@@ -33,14 +34,19 @@ export default function PlayerAvatar({
   name,
   team,
   size = "md",
+  seasonOverride,
 }: {
   id: number;
   name: string;
   team: string;
   size?: "sm" | "md" | "lg";
+  seasonOverride?: SeasonId;
 }) {
-  const { season, data } = useSeason();
-  const candidates = getPhotoCandidates(data.photos, id);
+  const { season: activeSeason, data: activeData } = useSeason();
+  const season = seasonOverride ?? activeSeason;
+  const dataset = seasonOverride ? getSeasonData(seasonOverride) : activeData;
+
+  const candidates = getPhotoCandidates(dataset.photos, id);
   const [attempt, setAttempt] = useState(0);
   const accent = getClubAccent(team);
 

@@ -8,6 +8,9 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import RadarChart, { type RadarAxis } from "@/components/RadarChart";
 import {
   findMatchingPlayer,
+  getSeasonData,
+  normalizeName,
+  SEASONS,
   type Player,
   type RoleMetric,
   type SeasonId,
@@ -22,26 +25,38 @@ interface MetricRow {
   decimals?: number;
 }
 
+const SEASON_IDS: SeasonId[] = ["2425", "2526"];
+
 function getName(p: Player): string {
   return p.name || p.web_name || `Player #${p.id}`;
 }
 
+function getOtherSeason(s: SeasonId): SeasonId {
+  return s === "2526" ? "2425" : "2526";
+}
+
 function PlayerPicker({
   label,
+  seasonId,
+  otherSeasonId,
   selected,
   otherPlayer,
   players,
   roleMap,
   hasDef,
+  onSeasonChange,
   onSelect,
   accent,
 }: {
   label: string;
+  seasonId: SeasonId;
+  otherSeasonId: SeasonId;
   selected: Player | null;
   otherPlayer: Player | null;
   players: Player[];
   roleMap: Record<string, RoleMetric>;
   hasDef: boolean;
+  onSeasonChange: (next: SeasonId) => void;
   onSelect: (p: Player | null) => void;
   accent: "emerald" | "sky";
 }) {
@@ -51,12 +66,16 @@ function PlayerPicker({
 
   const isGkLocked = otherPlayer?.position === "GK";
   const isOutfieldLocked = !!otherPlayer && otherPlayer.position !== "GK";
+  const sameSeasonAsOther = seasonId === otherSeasonId;
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
 
     const pool = players.filter((p) => {
-      if (otherPlayer && p.id === otherPlayer.id) return false;
+      // Only block exact same player in the exact same season
+      if (otherPlayer && sameSeasonAsOther && p.id === otherPlayer.id) {
+        return false;
+      }
       if (isGkLocked && p.position !== "GK") return false;
       if (isOutfieldLocked && p.position === "GK") return false;
       if (
@@ -85,36 +104,73 @@ function PlayerPicker({
         return b.minutes - a.minutes;
       })
       .slice(0, 10);
-  }, [players, query, otherPlayer, isGkLocked, isOutfieldLocked, samePosOnly]);
+  }, [
+    players,
+    query,
+    otherPlayer,
+    sameSeasonAsOther,
+    isGkLocked,
+    isOutfieldLocked,
+    samePosOnly,
+  ]);
 
   const badgeClass =
     accent === "emerald"
       ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
       : "border-sky-500/40 bg-sky-500/15 text-sky-300";
 
+  const activePillClass =
+    accent === "emerald"
+      ? "border-emerald-500/40 bg-emerald-500/20 text-emerald-300"
+      : "border-sky-500/40 bg-sky-500/20 text-sky-300";
+
   const selectedRole = selected ? roleMap[String(selected.id)] : null;
 
   const placeholderText = isGkLocked
-    ? "Search Goalkeepers only..."
+    ? `Search ${SEASONS[seasonId].shortLabel} Goalkeepers...`
     : isOutfieldLocked
-      ? `Search outfield players (${otherPlayer?.position} shown first)...`
-      : "Search player or club...";
+      ? `Search ${SEASONS[seasonId].shortLabel} outfield (${otherPlayer?.position} first)...`
+      : `Search ${SEASONS[seasonId].shortLabel} player or club...`;
 
   return (
     <div className="relative rounded-3xl border border-white/[0.08] bg-slate-900/60 p-4 sm:p-5">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span
             className={`rounded-md border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${badgeClass}`}
           >
             {label}
           </span>
+
+          {/* Per-slot Season Switcher */}
+          <div
+            className="inline-flex items-center rounded-lg border border-white/[0.08] bg-white/[0.04] p-0.5 text-[11px]"
+            role="group"
+            aria-label={`${label} season`}
+          >
+            {SEASON_IDS.map((sid) => (
+              <button
+                key={sid}
+                type="button"
+                onClick={() => onSeasonChange(sid)}
+                className={`rounded-md px-2 py-0.5 font-semibold transition cursor-pointer ${
+                  seasonId === sid
+                    ? `border ${activePillClass}`
+                    : "border border-transparent text-slate-400 hover:text-white"
+                }`}
+              >
+                {SEASONS[sid].shortLabel}
+              </button>
+            ))}
+          </div>
+
           {!selected && isGkLocked && (
             <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
               GK only
             </span>
           )}
         </div>
+
         {selected && (
           <button
             type="button"
@@ -122,7 +178,7 @@ function PlayerPicker({
               onSelect(null);
               setQuery("");
             }}
-            className="text-xs font-medium text-slate-400 transition hover:text-rose-300"
+            className="text-xs font-medium text-slate-400 transition hover:text-rose-300 cursor-pointer"
           >
             Change / Clear
           </button>
@@ -136,6 +192,7 @@ function PlayerPicker({
             name={getName(selected)}
             team={selected.team}
             size="md"
+            seasonOverride={seasonId}
           />
           <div className="min-w-0 flex-1">
             <Link
@@ -145,8 +202,9 @@ function PlayerPicker({
               {getName(selected)}
             </Link>
             <div className="mt-0.5 text-xs text-slate-400">
-              {selected.team} · {selected.position} · Age{" "}
-              {selected.age ?? "N/A"} · {selected.minutes.toLocaleString()}m
+              {selected.team} · {selected.position} · PL{" "}
+              {SEASONS[seasonId].shortLabel} · {selected.minutes.toLocaleString()}
+              m
             </div>
             <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
               {selected.position === "GK" && selectedRole ? (
@@ -254,12 +312,12 @@ function PlayerPicker({
             <div className="absolute left-4 right-4 z-30 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-white/10 bg-slate-950 shadow-2xl sm:left-5 sm:right-5">
               {suggestions.length === 0 ? (
                 <div className="p-3.5 text-xs text-slate-400">
-                  No compatible players found.
+                  No compatible players found in PL {SEASONS[seasonId].label}.
                 </div>
               ) : (
                 suggestions.map((p) => (
                   <button
-                    key={p.id}
+                    key={`${seasonId}-${p.id}`}
                     type="button"
                     onMouseDown={() => {
                       onSelect(p);
@@ -274,6 +332,7 @@ function PlayerPicker({
                         name={getName(p)}
                         team={p.team}
                         size="sm"
+                        seasonOverride={seasonId}
                       />
                       <span className="truncate font-semibold text-white">
                         {getName(p)}
@@ -294,72 +353,163 @@ function PlayerPicker({
 }
 
 function CompareContent() {
-  const { season, seasonMeta, data } = useSeason();
-  const players = data.players;
-  const roleMap = data.roleMetrics;
-  const hasDef = seasonMeta.hasDefensiveStats;
-
+  const { season: globalSeason } = useSeason();
   const searchParams = useSearchParams();
   const aParam = searchParams.get("a");
   const bParam = searchParams.get("b");
+  const saParam = searchParams.get("sa");
+  const sbParam = searchParams.get("sb");
+
+  const initialSeasonA: SeasonId =
+    saParam === "2425" || saParam === "2526" ? saParam : globalSeason;
+  const initialSeasonB: SeasonId =
+    sbParam === "2425" || sbParam === "2526" ? sbParam : globalSeason;
+
+  const [seasonA, setSeasonA] = useState<SeasonId>(initialSeasonA);
+  const [seasonB, setSeasonB] = useState<SeasonId>(initialSeasonB);
+
+  const dataA = useMemo(() => getSeasonData(seasonA), [seasonA]);
+  const dataB = useMemo(() => getSeasonData(seasonB), [seasonB]);
 
   const [playerA, setPlayerA] = useState<Player | null>(() =>
-    aParam ? players.find((p) => p.id === Number(aParam)) ?? null : null
+    aParam
+      ? getSeasonData(initialSeasonA).players.find(
+          (p) => p.id === Number(aParam)
+        ) ?? null
+      : null
   );
   const [playerB, setPlayerB] = useState<Player | null>(() =>
-    bParam ? players.find((p) => p.id === Number(bParam)) ?? null : null
+    bParam
+      ? getSeasonData(initialSeasonB).players.find(
+          (p) => p.id === Number(bParam)
+        ) ?? null
+      : null
   );
 
-  const prevSeasonRef = useRef<SeasonId>(season);
+  const prevGlobalSeasonRef = useRef<SeasonId>(globalSeason);
 
+  // Sync both sides when user switches global header season
   useEffect(() => {
-    if (prevSeasonRef.current !== season) {
-      prevSeasonRef.current = season;
+    if (prevGlobalSeasonRef.current !== globalSeason) {
+      prevGlobalSeasonRef.current = globalSeason;
+      setSeasonA(globalSeason);
+      setSeasonB(globalSeason);
       if (!aParam) {
         setPlayerA((prev) =>
-          prev ? findMatchingPlayer(season, prev) ?? null : null
+          prev ? findMatchingPlayer(globalSeason, prev) ?? null : null
         );
       }
       if (!bParam) {
         setPlayerB((prev) =>
-          prev ? findMatchingPlayer(season, prev) ?? null : null
+          prev ? findMatchingPlayer(globalSeason, prev) ?? null : null
         );
       }
     }
-  }, [season, aParam, bParam]);
+  }, [globalSeason, aParam, bParam]);
 
   useEffect(() => {
     if (aParam) {
-      setPlayerA(players.find((p) => p.id === Number(aParam)) ?? null);
+      setPlayerA(dataA.players.find((p) => p.id === Number(aParam)) ?? null);
     }
     if (bParam) {
-      setPlayerB(players.find((p) => p.id === Number(bParam)) ?? null);
+      setPlayerB(dataB.players.find((p) => p.id === Number(bParam)) ?? null);
     } else if (aParam) {
       setPlayerB(null);
     }
-  }, [aParam, bParam, players]);
+  }, [aParam, bParam, dataA.players, dataB.players]);
 
-  function loadDemo() {
-    const salah = players.find((p) =>
+  function handleSeasonAChange(next: SeasonId) {
+    if (next === seasonA) return;
+    setSeasonA(next);
+    if (playerA) {
+      setPlayerA(findMatchingPlayer(next, playerA) ?? null);
+    }
+  }
+
+  function handleSeasonBChange(next: SeasonId) {
+    if (next === seasonB) return;
+    setSeasonB(next);
+    if (playerB) {
+      setPlayerB(findMatchingPlayer(next, playerB) ?? null);
+    }
+  }
+
+  // 1-click "Compare with 24/25 or 25/26 self"
+  const selfOtherSeason = getOtherSeason(seasonA);
+  const selfOtherMatch = useMemo(() => {
+    if (!playerA) return null;
+    return findMatchingPlayer(selfOtherSeason, playerA) ?? null;
+  }, [playerA, selfOtherSeason]);
+
+  function compareWithSelf() {
+    if (!selfOtherMatch) return;
+    setSeasonB(selfOtherSeason);
+    setPlayerB(selfOtherMatch);
+  }
+
+  function loadSameSeasonDemo() {
+    const targetData = getSeasonData(globalSeason);
+    setSeasonA(globalSeason);
+    setSeasonB(globalSeason);
+    const salah = targetData.players.find((p) =>
       getName(p).toLowerCase().includes("salah")
     );
-    const palmer = players.find((p) =>
+    const palmer = targetData.players.find((p) =>
       getName(p).toLowerCase().includes("palmer")
     );
     if (salah) setPlayerA(salah);
     if (palmer) setPlayerB(palmer);
   }
 
+  function loadCrossSeasonDemo() {
+    const d2425 = getSeasonData("2425");
+    const d2526 = getSeasonData("2526");
+    const salah24 = d2425.players.find((p) =>
+      getName(p).toLowerCase().includes("salah")
+    );
+    const salah25 = d2526.players.find((p) =>
+      getName(p).toLowerCase().includes("salah")
+    );
+    setSeasonA("2425");
+    setSeasonB("2526");
+    if (salah24) setPlayerA(salah24);
+    if (salah25) setPlayerB(salah25);
+  }
+
+  const isCrossSeason = seasonA !== seasonB;
+  const bothHaveDef =
+    SEASONS[seasonA].hasDefensiveStats && SEASONS[seasonB].hasDefensiveStats;
+
   const isGkOutfieldMismatch =
     !!playerA &&
     !!playerB &&
     (playerA.position === "GK") !== (playerB.position === "GK");
-  const isSamePlayer = !!playerA && !!playerB && playerA.id === playerB.id;
-  const isValidPair =
-    !!playerA && !!playerB && !isGkOutfieldMismatch && !isSamePlayer;
 
-  const roleA = playerA ? roleMap[String(playerA.id)] : null;
-  const roleB = playerB ? roleMap[String(playerB.id)] : null;
+  const isExactSameSlot =
+    !!playerA && !!playerB && playerA.id === playerB.id && seasonA === seasonB;
+
+  const isSamePlayerCrossSeason =
+    !!playerA &&
+    !!playerB &&
+    isCrossSeason &&
+    normalizeName(getName(playerA)) === normalizeName(getName(playerB));
+
+  const isValidPair =
+    !!playerA && !!playerB && !isGkOutfieldMismatch && !isExactSameSlot;
+
+  const roleA = playerA ? dataA.roleMetrics[String(playerA.id)] : null;
+  const roleB = playerB ? dataB.roleMetrics[String(playerB.id)] : null;
+
+  const displayNameA = playerA
+    ? isCrossSeason
+      ? `${playerA.web_name ?? getName(playerA)} (${SEASONS[seasonA].shortLabel})`
+      : getName(playerA)
+    : "";
+  const displayNameB = playerB
+    ? isCrossSeason
+      ? `${playerB.web_name ?? getName(playerB)} (${SEASONS[seasonB].shortLabel})`
+      : getName(playerB)
+    : "";
 
   const compareMode: "GK" | "DEF" | "MID_2526" | "ATT" =
     isValidPair && playerA.position === "GK" && playerB.position === "GK"
@@ -367,7 +517,7 @@ function CompareContent() {
       : isValidPair && playerA.position === "DEF" && playerB.position === "DEF"
         ? "DEF"
         : isValidPair &&
-            hasDef &&
+            bothHaveDef &&
             playerA.position === "MID" &&
             playerB.position === "MID"
           ? "MID_2526"
@@ -411,7 +561,7 @@ function CompareContent() {
             decimals: 1,
           },
         ]
-      : compareMode === "DEF" && roleA && roleB && hasDef
+      : compareMode === "DEF" && roleA && roleB && bothHaveDef
         ? [
             {
               label: "DefCon / 90",
@@ -586,7 +736,7 @@ function CompareContent() {
       bothEligible &&
       roleA?.percentiles &&
       roleB?.percentiles &&
-      hasDef
+      bothHaveDef
     ) {
       radarAxes = [
         {
@@ -723,50 +873,85 @@ function CompareContent() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
-            Premier League {seasonMeta.label} · Position-Aware
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
+              {isCrossSeason
+                ? `Cross-Season · PL ${SEASONS[seasonA].shortLabel} vs ${SEASONS[seasonB].shortLabel}`
+                : `Premier League ${SEASONS[seasonA].label} · Position-Aware`}
+            </p>
+            {isSamePlayerCrossSeason && (
+              <span className="rounded-full border border-sky-500/35 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+                Season-over-Season Self
+              </span>
+            )}
+          </div>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             Head-to-Head Compare
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Goalkeepers compare strictly with Goalkeepers; outfield metrics and
-            radar axes adapt automatically by role.
+            Compare any two compatible players — within the same season or
+            across 24/25 and 25/26.
           </p>
         </div>
 
-        {!playerA && !playerB && (
-          <button
-            type="button"
-            onClick={loadDemo}
-            className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
-          >
-            Try: Salah vs Palmer
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {playerA && selfOtherMatch && !isSamePlayerCrossSeason && (
+            <button
+              type="button"
+              onClick={compareWithSelf}
+              className="rounded-xl border border-sky-500/40 bg-sky-500/10 px-3.5 py-2 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20 cursor-pointer"
+            >
+              Compare with {SEASONS[selfOtherSeason].shortLabel} self
+            </button>
+          )}
+          {!playerA && !playerB && (
+            <>
+              <button
+                type="button"
+                onClick={loadCrossSeasonDemo}
+                className="rounded-xl border border-sky-500/40 bg-sky-500/10 px-3.5 py-2 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20 cursor-pointer"
+              >
+                Try: Salah 24/25 vs 25/26
+              </button>
+              <button
+                type="button"
+                onClick={loadSameSeasonDemo}
+                className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 cursor-pointer"
+              >
+                Try: Salah vs Palmer
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Dual Pickers */}
       <div className="grid gap-4 md:grid-cols-2">
         <PlayerPicker
           label="Player A"
+          seasonId={seasonA}
+          otherSeasonId={seasonB}
           selected={playerA}
           otherPlayer={playerB}
-          players={players}
-          roleMap={roleMap}
-          hasDef={hasDef}
+          players={dataA.players}
+          roleMap={dataA.roleMetrics}
+          hasDef={SEASONS[seasonA].hasDefensiveStats}
+          onSeasonChange={handleSeasonAChange}
           onSelect={setPlayerA}
           accent="emerald"
         />
         <PlayerPicker
           label="Player B"
+          seasonId={seasonB}
+          otherSeasonId={seasonA}
           selected={playerB}
           otherPlayer={playerA}
-          players={players}
-          roleMap={roleMap}
-          hasDef={hasDef}
+          players={dataB.players}
+          roleMap={dataB.roleMetrics}
+          hasDef={SEASONS[seasonB].hasDefensiveStats}
+          onSeasonChange={handleSeasonBChange}
           onSelect={setPlayerB}
           accent="sky"
         />
@@ -785,32 +970,42 @@ function CompareContent() {
           <button
             type="button"
             onClick={() => setPlayerB(null)}
-            className="mt-4 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+            className="mt-4 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 cursor-pointer"
           >
             Clear Player B &amp; Pick a {playerA.position}
           </button>
         </div>
       )}
 
-      {isSamePlayer && (
+      {isExactSameSlot && (
         <div className="mt-6 rounded-3xl border border-amber-500/35 bg-amber-500/10 p-6 text-center text-sm text-amber-200">
-          You selected the same player on both sides. Clear one side to choose a
-          different player.
+          You selected the same player in the same season. Switch one
+          slot&apos;s season pill (24/25 ↔ 25/26) to compare season-over-season,
+          or pick a different player.
         </div>
       )}
 
       {isValidPair && playerA && playerB ? (
         <div className="mt-6 space-y-6">
-          {/* Warnings */}
-          {(playerA.position !== playerB.position ||
+          {/* Cross-Season & Caution Notices */}
+          {(isCrossSeason ||
+            playerA.position !== playerB.position ||
             playerA.minutes < 600 ||
             playerB.minutes < 600) && (
             <div className="space-y-1.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
+              {isCrossSeason && (
+                <div>
+                  Cross-season mode (PL {SEASONS[seasonA].label} vs PL{" "}
+                  {SEASONS[seasonB].label}): comparing shared metrics available
+                  in both seasons. Radar percentiles reflect each player&apos;s
+                  rank within their own season.
+                </div>
+              )}
               {playerA.position !== playerB.position && (
                 <div>
-                  Cross-position comparison: {getName(playerA)} (
-                  {playerA.position}) vs {getName(playerB)} ({playerB.position}
-                  ). Role differences affect output volume.
+                  Cross-position comparison: {displayNameA} ({playerA.position})
+                  vs {displayNameB} ({playerB.position}). Role differences
+                  affect output volume.
                 </div>
               )}
               {(playerA.minutes < 600 || playerB.minutes < 600) && (
@@ -837,15 +1032,17 @@ function CompareContent() {
                 </h2>
                 <p className="text-xs text-slate-400">
                   {bothEligible
-                    ? `Positional percentile ranks in PL ${seasonMeta.label} (0–100)`
+                    ? isCrossSeason
+                      ? "Within-season positional percentiles (0–100)"
+                      : `Positional percentile ranks in PL ${SEASONS[seasonA].label} (0–100)`
                     : "Relative per-90 comparison"}
                 </p>
               </div>
               <div className="pt-2">
                 <RadarChart
                   axes={radarAxes}
-                  labelA={getName(playerA)}
-                  labelB={getName(playerB)}
+                  labelA={displayNameA}
+                  labelB={displayNameB}
                   colorA="#34d399"
                   colorB="#38bdf8"
                   size={280}
@@ -937,27 +1134,27 @@ function CompareContent() {
               <p>
                 <strong className="text-white">
                   {roleA.goals_prevented >= roleB.goals_prevented
-                    ? getName(playerA)
-                    : getName(playerB)}
+                    ? displayNameA
+                    : displayNameB}
                 </strong>{" "}
                 leads on shot-stopping overperformance (Goals Prevented:{" "}
                 {roleA.goals_prevented >= 0 ? "+" : ""}
                 {roleA.goals_prevented.toFixed(2)} vs{" "}
                 {roleB.goals_prevented >= 0 ? "+" : ""}
-                {roleB.goals_prevented.toFixed(2)}). {getName(playerA)} has{" "}
+                {roleB.goals_prevented.toFixed(2)}). {displayNameA} has{" "}
                 {roleA.clean_sheets} clean sheets and {roleA.saves} saves in{" "}
-                {playerA.minutes.toLocaleString()} mins, while{" "}
-                {getName(playerB)} has {roleB.clean_sheets} clean sheets and{" "}
-                {roleB.saves} saves in {playerB.minutes.toLocaleString()} mins.
+                {playerA.minutes.toLocaleString()} mins, while {displayNameB}{" "}
+                has {roleB.clean_sheets} clean sheets and {roleB.saves} saves in{" "}
+                {playerB.minutes.toLocaleString()} mins.
               </p>
-            ) : compareMode === "DEF" && roleA && roleB && hasDef ? (
+            ) : compareMode === "DEF" && roleA && roleB && bothHaveDef ? (
               <p>
                 On individual defensive output,{" "}
                 <strong className="text-white">
                   {(roleA.per90.defcon_p90 ?? 0) >=
                   (roleB.per90.defcon_p90 ?? 0)
-                    ? getName(playerA)
-                    : getName(playerB)}
+                    ? displayNameA
+                    : displayNameB}
                 </strong>{" "}
                 leads in Defensive Contributions per 90 (
                 {Math.max(
@@ -972,8 +1169,8 @@ function CompareContent() {
                 ), while{" "}
                 <strong className="text-white">
                   {playerA.per90.xgi_p90 >= playerB.per90.xgi_p90
-                    ? getName(playerA)
-                    : getName(playerB)}
+                    ? displayNameA
+                    : displayNameB}
                 </strong>{" "}
                 carries more attacking threat (
                 {Math.max(
@@ -992,8 +1189,8 @@ function CompareContent() {
                 Defensively,{" "}
                 <strong className="text-white">
                   {roleA.per90.xgc_p90 <= roleB.per90.xgc_p90
-                    ? getName(playerA)
-                    : getName(playerB)}
+                    ? displayNameA
+                    : displayNameB}
                 </strong>{" "}
                 concedes fewer expected goals per 90 (
                 {Math.min(roleA.per90.xgc_p90, roleB.per90.xgc_p90).toFixed(2)}{" "}
@@ -1002,8 +1199,8 @@ function CompareContent() {
                 xGC/90), while{" "}
                 <strong className="text-white">
                   {playerA.per90.xgi_p90 >= playerB.per90.xgi_p90
-                    ? getName(playerA)
-                    : getName(playerB)}
+                    ? displayNameA
+                    : displayNameB}
                 </strong>{" "}
                 offers more attacking threat (
                 {Math.max(
@@ -1022,8 +1219,8 @@ function CompareContent() {
                 Going forward,{" "}
                 <strong className="text-white">
                   {playerA.per90.xgi_p90 >= playerB.per90.xgi_p90
-                    ? getName(playerA)
-                    : getName(playerB)}
+                    ? displayNameA
+                    : displayNameB}
                 </strong>{" "}
                 leads on expected goal involvement (
                 {Math.max(
@@ -1039,8 +1236,8 @@ function CompareContent() {
                 <strong className="text-white">
                   {(roleA.per90.defcon_p90 ?? 0) >=
                   (roleB.per90.defcon_p90 ?? 0)
-                    ? getName(playerA)
-                    : getName(playerB)}
+                    ? displayNameA
+                    : displayNameB}
                 </strong>{" "}
                 dominates defensive actions (
                 {Math.max(
@@ -1058,8 +1255,8 @@ function CompareContent() {
               <p>
                 <strong className="text-white">
                   {playerA.per90.xgi_p90 >= playerB.per90.xgi_p90
-                    ? getName(playerA)
-                    : getName(playerB)}
+                    ? displayNameA
+                    : displayNameB}
                 </strong>{" "}
                 leads on overall expected goal involvement (
                 {Math.max(
@@ -1071,19 +1268,19 @@ function CompareContent() {
                   playerA.per90.xgi_p90,
                   playerB.per90.xgi_p90
                 ).toFixed(2)}{" "}
-                xGI/90), with {getName(playerA)} recording {playerA.goals}G /{" "}
+                xGI/90), with {displayNameA} recording {playerA.goals}G /{" "}
                 {playerA.assists}A in {playerA.minutes.toLocaleString()} mins
-                and {getName(playerB)} recording {playerB.goals}G /{" "}
+                and {displayNameB} recording {playerB.goals}G /{" "}
                 {playerB.assists}A in {playerB.minutes.toLocaleString()} mins.
               </p>
             )}
           </div>
         </div>
-      ) : !isGkOutfieldMismatch && !isSamePlayer ? (
-        <div className="mt-6 rounded-3xl border border-dashed border-white/10 p-12 text-center text-sm text-slate-400">
-          Select two compatible players above to compare their portraits,
-          role-aware radar overlays, and Premier League {seasonMeta.label}{" "}
-          per-90 profiles.
+      ) : !isGkOutfieldMismatch && !isExactSameSlot ? (
+        <div className="mt-6 rounded-3xl border border-dashed border-white/10 p-10 text-center text-sm text-slate-400 sm:p-12">
+          Select two compatible players above — from the same season or across
+          24/25 and 25/26 — to compare portraits, radar overlays, and per-90
+          profiles.
         </div>
       ) : null}
     </main>
