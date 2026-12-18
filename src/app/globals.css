@@ -5,19 +5,12 @@ body {
   overflow-x: hidden;
 }
 
-/* Smooth Circular View Transition for Theme Toggle */
+/* Smooth Crossfade View Transition for Theme Toggle */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   mix-blend-mode: normal;
-}
-
-::view-transition-old(root) {
-  z-index: 1;
-}
-
-::view-transition-new(root) {
-  z-index: 9999;
 }
 
 /* Fallback smooth transition for browsers without View Transitions API */
@@ -26,16 +19,11 @@ html.theme-transitioning *,
 html.theme-transitioning *::before,
 html.theme-transitioning *::after {
   transition:
-    background-color 320ms ease,
-    color 320ms ease,
-    border-color 320ms ease,
-    fill 320ms ease,
-    stroke 320ms ease !important;
-}
-
-/* Light Mode Theme Overrides */
-html.light {
-  color-scheme: light;
+    background-color 240ms ease,
+    color 240ms ease,
+    border-color 240ms ease,
+    fill 240ms ease,
+    stroke 240ms ease !important;
 }
 
 html.light body {

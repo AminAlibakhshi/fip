@@ -133,7 +133,7 @@ function PlayerPicker({
       : `Search ${SEASONS[seasonId].shortLabel} player or club...`;
 
   return (
-    <div className="relative rounded-3xl border border-white/[0.08] bg-slate-900/60 p-4 sm:p-5">
+    <div className="relative min-w-0 rounded-3xl border border-white/[0.08] bg-slate-900/60 p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span
@@ -153,7 +153,7 @@ function PlayerPicker({
                 key={sid}
                 type="button"
                 onClick={() => onSeasonChange(sid)}
-                className={`rounded-md px-2 py-0.5 font-semibold transition cursor-pointer ${
+                className={`cursor-pointer rounded-md px-2 py-0.5 font-semibold transition ${
                   seasonId === sid
                     ? `border ${activePillClass}`
                     : "border border-transparent text-slate-400 hover:text-white"
@@ -178,7 +178,7 @@ function PlayerPicker({
               onSelect(null);
               setQuery("");
             }}
-            className="text-xs font-medium text-slate-400 transition hover:text-rose-300 cursor-pointer"
+            className="cursor-pointer text-xs font-medium text-slate-400 transition hover:text-rose-300"
           >
             Change / Clear
           </button>
@@ -186,7 +186,7 @@ function PlayerPicker({
       </div>
 
       {selected ? (
-        <div className="flex items-center gap-3.5 sm:gap-4">
+        <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
           <PlayerAvatar
             id={selected.id}
             name={getName(selected)}
@@ -201,7 +201,7 @@ function PlayerPicker({
             >
               {getName(selected)}
             </Link>
-            <div className="mt-0.5 text-xs text-slate-400">
+            <div className="mt-0.5 truncate text-xs text-slate-400">
               {selected.team} · {selected.position} · PL{" "}
               {SEASONS[seasonId].shortLabel} · {selected.minutes.toLocaleString()}
               m
@@ -282,7 +282,7 @@ function PlayerPicker({
           </div>
         </div>
       ) : (
-        <div>
+        <div className="min-w-0">
           <input
             type="text"
             value={query}
@@ -297,7 +297,7 @@ function PlayerPicker({
           />
 
           {isOutfieldLocked && otherPlayer && (
-            <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-400 select-none">
+            <label className="mt-2.5 inline-flex cursor-pointer select-none items-center gap-2 text-xs text-slate-400">
               <input
                 type="checkbox"
                 checked={samePosOnly}
@@ -309,7 +309,7 @@ function PlayerPicker({
           )}
 
           {open && (
-            <div className="absolute left-4 right-4 z-30 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-white/10 bg-slate-950 shadow-2xl sm:left-5 sm:right-5">
+            <div className="absolute left-4 right-4 z-30 mt-2 max-h-72 overflow-x-hidden overflow-y-auto rounded-2xl border border-white/10 bg-slate-950 shadow-2xl sm:left-5 sm:right-5">
               {suggestions.length === 0 ? (
                 <div className="p-3.5 text-xs text-slate-400">
                   No compatible players found in PL {SEASONS[seasonId].label}.
@@ -324,9 +324,9 @@ function PlayerPicker({
                       setQuery("");
                       setOpen(false);
                     }}
-                    className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-sm transition hover:bg-white/[0.06]"
+                    className="flex w-full min-w-0 items-center justify-between gap-2.5 px-3 py-2.5 text-left transition hover:bg-white/[0.06] sm:px-3.5"
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       <PlayerAvatar
                         id={p.id}
                         name={getName(p)}
@@ -334,12 +334,17 @@ function PlayerPicker({
                         size="sm"
                         seasonOverride={seasonId}
                       />
-                      <span className="truncate font-semibold text-white">
-                        {getName(p)}
-                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold text-white">
+                          {getName(p)}
+                        </div>
+                        <div className="truncate text-[11px] text-slate-400">
+                          {p.team} · {p.minutes.toLocaleString()}m
+                        </div>
+                      </div>
                     </div>
-                    <span className="shrink-0 text-xs text-slate-400">
-                      {p.team} · {p.position}
+                    <span className="shrink-0 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-bold text-slate-300">
+                      {p.position}
                     </span>
                   </button>
                 ))
@@ -445,35 +450,6 @@ function CompareContent() {
     if (!selfOtherMatch) return;
     setSeasonB(selfOtherSeason);
     setPlayerB(selfOtherMatch);
-  }
-
-  function loadSameSeasonDemo() {
-    const targetData = getSeasonData(globalSeason);
-    setSeasonA(globalSeason);
-    setSeasonB(globalSeason);
-    const salah = targetData.players.find((p) =>
-      getName(p).toLowerCase().includes("salah")
-    );
-    const palmer = targetData.players.find((p) =>
-      getName(p).toLowerCase().includes("palmer")
-    );
-    if (salah) setPlayerA(salah);
-    if (palmer) setPlayerB(palmer);
-  }
-
-  function loadCrossSeasonDemo() {
-    const d2425 = getSeasonData("2425");
-    const d2526 = getSeasonData("2526");
-    const salah24 = d2425.players.find((p) =>
-      getName(p).toLowerCase().includes("salah")
-    );
-    const salah25 = d2526.players.find((p) =>
-      getName(p).toLowerCase().includes("salah")
-    );
-    setSeasonA("2425");
-    setSeasonB("2526");
-    if (salah24) setPlayerA(salah24);
-    if (salah25) setPlayerB(salah25);
   }
 
   const isCrossSeason = seasonA !== seasonB;
@@ -896,35 +872,17 @@ function CompareContent() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {playerA && selfOtherMatch && !isSamePlayerCrossSeason && (
+        {playerA && selfOtherMatch && !isSamePlayerCrossSeason && (
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={compareWithSelf}
-              className="rounded-xl border border-sky-500/40 bg-sky-500/10 px-3.5 py-2 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20 cursor-pointer"
+              className="cursor-pointer rounded-xl border border-sky-500/40 bg-sky-500/10 px-3.5 py-2 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20"
             >
               Compare with {SEASONS[selfOtherSeason].shortLabel} self
             </button>
-          )}
-          {!playerA && !playerB && (
-            <>
-              <button
-                type="button"
-                onClick={loadCrossSeasonDemo}
-                className="rounded-xl border border-sky-500/40 bg-sky-500/10 px-3.5 py-2 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20 cursor-pointer"
-              >
-                Try: Salah 24/25 vs 25/26
-              </button>
-              <button
-                type="button"
-                onClick={loadSameSeasonDemo}
-                className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 cursor-pointer"
-              >
-                Try: Salah vs Palmer
-              </button>
-            </>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Dual Pickers */}
@@ -970,7 +928,7 @@ function CompareContent() {
           <button
             type="button"
             onClick={() => setPlayerB(null)}
-            className="mt-4 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 cursor-pointer"
+            className="mt-4 cursor-pointer rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
           >
             Clear Player B &amp; Pick a {playerA.position}
           </button>
@@ -1019,7 +977,7 @@ function CompareContent() {
 
           {/* Radar + Butterfly Bars */}
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6 lg:col-span-5">
+            <div className="min-w-0 rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6 lg:col-span-5">
               <div className="mb-2">
                 <h2 className="text-base font-bold text-white">
                   {compareMode === "GK"
@@ -1050,7 +1008,7 @@ function CompareContent() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6 lg:col-span-7">
+            <div className="min-w-0 rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6 lg:col-span-7">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-bold text-white">
                   {compareMode === "GK"

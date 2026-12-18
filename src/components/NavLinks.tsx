@@ -1,0 +1,71 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const NAV_ITEMS = [
+  { href: "/", label: "Explore", mobileLabel: "Explore" },
+  { href: "/clubs", label: "Clubs", mobileLabel: "Clubs" },
+  { href: "/compare", label: "Compare", mobileLabel: "Compare" },
+  { href: "/scout", label: "AI Scout", mobileLabel: "Scout" },
+  { href: "/guide", label: "Guide", mobileLabel: "Guide" },
+];
+
+function isRouteActive(pathname: string, href: string): boolean {
+  if (href === "/") {
+    return pathname === "/" || pathname.startsWith("/players");
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function DesktopNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
+      {NAV_ITEMS.map((item) => {
+        const active = isRouteActive(pathname, item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={`rounded-lg border px-3 py-1.5 transition ${
+              active
+                ? "border-emerald-500/40 bg-emerald-500/15 font-semibold text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.12)]"
+                : "border-transparent text-slate-300 hover:bg-white/[0.06] hover:text-white"
+            }`}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function MobileNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav className="mt-2.5 grid grid-cols-5 gap-1 border-t border-white/[0.06] pt-2.5 text-center text-[11px] font-semibold sm:text-xs md:hidden">
+      {NAV_ITEMS.map((item) => {
+        const active = isRouteActive(pathname, item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={`rounded-lg border py-2 transition ${
+              active
+                ? "border-emerald-500/45 bg-emerald-500/20 font-bold text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.15)]"
+                : "border-transparent bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white"
+            }`}
+          >
+            {item.mobileLabel}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
