@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -11,16 +12,15 @@ const NAV_ITEMS = [
   { href: "/guide", label: "Guide", mobileLabel: "Guide" },
 ];
 
-function isRouteActive(pathname: string, href: string): boolean {
+function isRouteActive(pathname: string | null, href: string): boolean {
+  if (!pathname) return false;
   if (href === "/") {
     return pathname === "/" || pathname.startsWith("/players");
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function DesktopNav() {
-  const pathname = usePathname();
-
+function DesktopNavList({ pathname }: { pathname: string | null }) {
   return (
     <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
       {NAV_ITEMS.map((item) => {
@@ -44,9 +44,7 @@ export function DesktopNav() {
   );
 }
 
-export function MobileNav() {
-  const pathname = usePathname();
-
+function MobileNavList({ pathname }: { pathname: string | null }) {
   return (
     <nav className="mt-2.5 grid grid-cols-5 gap-1 border-t border-white/[0.06] pt-2.5 text-center text-[11px] font-semibold sm:text-xs md:hidden">
       {NAV_ITEMS.map((item) => {
@@ -67,5 +65,31 @@ export function MobileNav() {
         );
       })}
     </nav>
+  );
+}
+
+function DesktopNavInner() {
+  const pathname = usePathname();
+  return <DesktopNavList pathname={pathname} />;
+}
+
+function MobileNavInner() {
+  const pathname = usePathname();
+  return <MobileNavList pathname={pathname} />;
+}
+
+export function DesktopNav() {
+  return (
+    <Suspense fallback={<DesktopNavList pathname={null} />}>
+      <DesktopNavInner />
+    </Suspense>
+  );
+}
+
+export function MobileNav() {
+  return (
+    <Suspense fallback={<MobileNavList pathname={null} />}>
+      <MobileNavInner />
+    </Suspense>
   );
 }
