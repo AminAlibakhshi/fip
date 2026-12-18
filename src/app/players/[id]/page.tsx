@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useSeason } from "@/components/SeasonContext";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import { WatchlistButton } from "@/components/WatchlistButton";
 import RadarChart, { type RadarAxis } from "@/components/RadarChart";
 import { getClubAccent } from "@/components/clubTheme";
 import type { Player } from "@/lib/seasonData";
@@ -57,7 +58,7 @@ function tierStyle(pct: number): { bar: string; badge: string; label: string } {
 
 function PlayerProfileContent() {
   const params = useParams<{ id: string }>();
-  const { seasonMeta, data } = useSeason();
+  const { season, seasonMeta, data } = useSeason();
   const players = data.players;
   const similarMap = data.similar;
   const roleMap = data.roleMetrics;
@@ -377,12 +378,15 @@ function PlayerProfileContent() {
         >
           ← Back to Explore
         </Link>
-        <Link
-          href={`/compare?a=${player.id}`}
-          className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/15 transition hover:bg-emerald-400"
-        >
-          Compare Player →
-        </Link>
+        <div className="flex items-center gap-2">
+          <WatchlistButton id={player.id} season={season} variant="pill" />
+          <Link
+            href={`/compare?a=${player.id}`}
+            className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/15 transition hover:bg-emerald-400"
+          >
+            Compare Player →
+          </Link>
+        </div>
       </div>
 
       {/* Hero Card with Portrait & Club Gradient */}

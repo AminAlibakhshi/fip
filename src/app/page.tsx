@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSeason } from "@/components/SeasonContext";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import { WatchlistButton } from "@/components/WatchlistButton";
 import { getClubAccent } from "@/components/clubTheme";
 import type { Player } from "@/lib/seasonData";
 
@@ -288,13 +289,13 @@ export default function HomePage() {
             href="/scout"
             className="rounded-xl bg-emerald-500 px-3.5 py-2.5 text-center text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
           >
-            AI Scout →
+            Smart Scout →
           </Link>
         </div>
       </section>
 
       {/* Filter Bar */}
-      <section className="mb-6 rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5 sm:p-4 backdrop-blur">
+      <section className="mb-6 rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5 backdrop-blur sm:p-4">
         <div className="grid gap-3 md:grid-cols-12">
           <div className="md:col-span-5">
             <input
@@ -413,7 +414,7 @@ export default function HomePage() {
           </div>
 
           <div className="flex w-full items-center justify-between gap-4 text-xs text-slate-400 sm:w-auto sm:justify-end">
-            <label className="flex cursor-pointer items-center gap-2 select-none text-slate-300">
+            <label className="flex cursor-pointer select-none items-center gap-2 text-slate-300">
               <input
                 type="checkbox"
                 checked={min600}
@@ -440,160 +441,167 @@ export default function HomePage() {
           const role = roleMap[String(player.id)];
 
           return (
-            <Link
+            <div
               key={`${season}-${player.id}`}
-              href={`/players/${player.id}`}
-              className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/60 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:bg-slate-900/90"
+              className="group relative min-w-0 overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/60 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:bg-slate-900/90"
             >
-              <div className="flex items-center gap-3.5">
-                <PlayerAvatar
-                  id={player.id}
-                  name={getName(player)}
-                  team={player.team}
-                  size="sm"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${accent.badge}`}
-                    >
-                      {player.position}
-                    </span>
-                    <span className="truncate text-xs text-slate-400">
-                      {player.team}
-                    </span>
-                  </div>
-                  <h2 className="mt-1 truncate text-base font-bold text-white transition group-hover:text-emerald-300">
-                    {getName(player)}
-                  </h2>
-                  <p className="text-[11px] text-slate-500">
-                    Age {player.age ?? "N/A"} · {player.minutes.toLocaleString()}{" "}
-                    mins
-                  </p>
-                </div>
-              </div>
+              <WatchlistButton
+                id={player.id}
+                season={season}
+                className="absolute right-3 top-3 z-10"
+              />
 
-              {/* Position-Aware Card Stats */}
-              {player.position === "GK" && role ? (
-                <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      Prevented
+              <Link href={`/players/${player.id}`} className="block p-4">
+                <div className="flex items-center gap-3.5">
+                  <PlayerAvatar
+                    id={player.id}
+                    name={getName(player)}
+                    team={player.team}
+                    size="sm"
+                  />
+                  <div className="min-w-0 flex-1 pr-8">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${accent.badge}`}
+                      >
+                        {player.position}
+                      </span>
+                      <span className="truncate text-xs text-slate-400">
+                        {player.team}
+                      </span>
                     </div>
-                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
-                      {role.goals_prevented >= 0 ? "+" : ""}
-                      {role.goals_prevented.toFixed(1)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      CS / GC
-                    </div>
-                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
-                      {role.clean_sheets} / {role.goals_conceded}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      Saves/90
-                    </div>
-                    <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
-                      {role.per90.saves_p90.toFixed(2)}
-                    </div>
-                  </div>
-                </div>
-              ) : player.position === "DEF" &&
-                role &&
-                seasonMeta.hasDefensiveStats ? (
-                <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      DefCon/90
-                    </div>
-                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
-                      {(role.per90.defcon_p90 ?? 0).toFixed(2)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      Tkl / Rec
-                    </div>
-                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
-                      {(role.per90.tackles_p90 ?? 0).toFixed(1)} /{" "}
-                      {(role.per90.recoveries_p90 ?? 0).toFixed(1)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      CBI / 90
-                    </div>
-                    <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
-                      {(role.per90.cbi_p90 ?? 0).toFixed(2)}
-                    </div>
+                    <h2 className="mt-1 truncate text-base font-bold text-white transition group-hover:text-emerald-300">
+                      {getName(player)}
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Age {player.age ?? "N/A"} ·{" "}
+                      {player.minutes.toLocaleString("en-US")} mins
+                    </p>
                   </div>
                 </div>
-              ) : player.position === "DEF" && role ? (
-                <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      xGC / 90
+
+                {/* Position-Aware Card Stats */}
+                {player.position === "GK" && role ? (
+                  <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                        Prevented
+                      </div>
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
+                        {role.goals_prevented >= 0 ? "+" : ""}
+                        {role.goals_prevented.toFixed(1)}
+                      </div>
                     </div>
-                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
-                      {role.per90.xgc_p90.toFixed(2)}
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                        CS / GC
+                      </div>
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
+                        {role.clean_sheets} / {role.goals_conceded}
+                      </div>
                     </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      CS / 90
-                    </div>
-                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
-                      {role.per90.clean_sheets_p90.toFixed(2)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      xGI / 90
-                    </div>
-                    <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
-                      {player.per90.xgi_p90.toFixed(2)}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      xGI / 90
-                    </div>
-                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
-                      {player.per90.xgi_p90.toFixed(2)}
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                        Saves/90
+                      </div>
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
+                        {role.per90.saves_p90.toFixed(2)}
+                      </div>
                     </div>
                   </div>
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      G / A
+                ) : player.position === "DEF" &&
+                  role &&
+                  seasonMeta.hasDefensiveStats ? (
+                  <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                        DefCon/90
+                      </div>
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
+                        {(role.per90.defcon_p90 ?? 0).toFixed(2)}
+                      </div>
                     </div>
-                    <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
-                      {player.goals} / {player.assists}
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                        Tkl / Rec
+                      </div>
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
+                        {(role.per90.tackles_p90 ?? 0).toFixed(1)} /{" "}
+                        {(role.per90.recoveries_p90 ?? 0).toFixed(1)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                        CBI / 90
+                      </div>
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
+                        {(role.per90.cbi_p90 ?? 0).toFixed(2)}
+                      </div>
                     </div>
                   </div>
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                      {seasonMeta.hasDefensiveStats && player.position === "MID"
-                        ? "Tkl / Rec"
-                        : "xG / xA"}
+                ) : player.position === "DEF" && role ? (
+                  <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                        xGC / 90
+                      </div>
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
+                        {role.per90.xgc_p90.toFixed(2)}
+                      </div>
                     </div>
-                    <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
-                      {seasonMeta.hasDefensiveStats &&
-                      player.position === "MID" &&
-                      role
-                        ? `${(role.per90.tackles_p90 ?? 0).toFixed(1)} / ${(role.per90.recoveries_p90 ?? 0).toFixed(1)}`
-                        : `${player.xg.toFixed(1)} / ${player.xa.toFixed(1)}`}
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                        CS / 90
+                      </div>
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
+                        {role.per90.clean_sheets_p90.toFixed(2)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                        xGI / 90
+                      </div>
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
+                        {player.per90.xgi_p90.toFixed(2)}
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
-            </Link>
+                ) : (
+                  <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                        xGI / 90
+                      </div>
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
+                        {player.per90.xgi_p90.toFixed(2)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                        G / A
+                      </div>
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
+                        {player.goals} / {player.assists}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                        {seasonMeta.hasDefensiveStats && player.position === "MID"
+                          ? "Tkl / Rec"
+                          : "xG / xA"}
+                      </div>
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
+                        {seasonMeta.hasDefensiveStats &&
+                        player.position === "MID" &&
+                        role
+                          ? `${(role.per90.tackles_p90 ?? 0).toFixed(1)} / ${(role.per90.recoveries_p90 ?? 0).toFixed(1)}`
+                          : `${player.xg.toFixed(1)} / ${player.xa.toFixed(1)}`}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </Link>
+            </div>
           );
         })}
       </section>
@@ -603,7 +611,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setVisibleCount((c) => c + 24)}
-            className="rounded-xl border border-white/10 bg-white/[0.04] px-6 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:bg-white/[0.08]"
+            className="cursor-pointer rounded-xl border border-white/10 bg-white/[0.04] px-6 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:bg-white/[0.08]"
           >
             Load More ({filtered.length - visibleCount} remaining)
           </button>

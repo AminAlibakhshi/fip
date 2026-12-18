@@ -3,6 +3,8 @@ import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import SeasonSwitcher from "@/components/SeasonSwitcher";
 import { SeasonProvider } from "@/components/SeasonContext";
+import { WatchlistProvider } from "@/components/WatchlistContext";
+import { WatchlistNavButton } from "@/components/WatchlistButton";
 import FipLogo from "@/components/FipLogo";
 import { DesktopNav, MobileNav } from "@/components/NavLinks";
 import "./globals.css";
@@ -22,48 +24,50 @@ export default function RootLayout({
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className="min-h-screen overflow-x-hidden bg-[#070b12] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
         <SeasonProvider>
-          <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.12),_transparent_70%)]" />
+          <WatchlistProvider>
+            <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.12),_transparent_70%)]" />
 
-          <header className="sticky top-0 z-50 border-b border-white/[0.07] bg-[#070b12]/85 backdrop-blur-xl">
-            <div className="mx-auto max-w-6xl px-4 py-3">
-              {/* Top Bar */}
-              <div className="flex items-center justify-between gap-2.5 sm:gap-3">
-                <div className="flex min-w-0 items-center gap-6">
-                  <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-                    <FipLogo className="h-9 w-9 shrink-0 drop-shadow-[0_0_10px_rgba(16,185,129,0.22)] transition-transform duration-200 group-hover:scale-105" />
-                    <div className="leading-none">
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-base font-black tracking-tight text-white">
-                          FIP
-                        </span>
-                        <span className="hidden text-xs font-semibold text-slate-400 sm:inline">
-                          Football Intelligence
+            <header className="sticky top-0 z-50 border-b border-white/[0.07] bg-[#070b12]/85 backdrop-blur-xl">
+              <div className="mx-auto max-w-6xl px-4 py-3">
+                {/* Top Bar */}
+                <div className="flex items-center justify-between gap-2 sm:gap-3">
+                  <div className="flex min-w-0 items-center gap-6">
+                    <Link
+                      href="/"
+                      className="group flex shrink-0 items-center gap-2.5"
+                    >
+                      <FipLogo className="h-9 w-9 shrink-0 drop-shadow-[0_0_10px_rgba(16,185,129,0.22)] transition-transform duration-200 group-hover:scale-105" />
+                      <div className="leading-none">
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-base font-black tracking-tight text-white">
+                            FIP
+                          </span>
+                          <span className="hidden text-xs font-semibold text-slate-400 sm:inline">
+                            Football Intelligence
+                          </span>
+                        </div>
+                        <span className="mt-0.5 hidden text-[10px] font-medium tracking-wide text-emerald-400/90 sm:block">
+                          Data-First Scouting
                         </span>
                       </div>
-                      <span className="mt-0.5 hidden text-[10px] font-medium tracking-wide text-emerald-400/90 sm:block">
-                        Data-First Scouting
-                      </span>
-                    </div>
-                  </Link>
+                    </Link>
 
-                  <DesktopNav />
-                </div>
+                    <DesktopNav />
+                  </div>
 
-                <div className="flex shrink-0 items-center gap-2">
-                  <SeasonSwitcher />
-                  <ThemeToggle />
-                  <div className="hidden items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.03] px-3 py-1 text-[11px] text-slate-400 lg:flex">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    FDL Engine v0.3
+                  <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                    <SeasonSwitcher />
+                    <WatchlistNavButton />
+                    <ThemeToggle />
                   </div>
                 </div>
+
+                <MobileNav />
               </div>
+            </header>
 
-              <MobileNav />
-            </div>
-          </header>
-
-          {children}
+            {children}
+          </WatchlistProvider>
         </SeasonProvider>
       </body>
     </html>
