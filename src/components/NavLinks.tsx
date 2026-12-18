@@ -8,7 +8,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Explore", mobileLabel: "Explore" },
   { href: "/clubs", label: "Clubs", mobileLabel: "Clubs" },
   { href: "/compare", label: "Compare", mobileLabel: "Compare" },
-  { href: "/scout", label: "AI Scout", mobileLabel: "Scout" },
+  { href: "/scout", label: "Smart Scout", mobileLabel: "Scout" },
   { href: "/guide", label: "Guide", mobileLabel: "Guide" },
 ];
 
