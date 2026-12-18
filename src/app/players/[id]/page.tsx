@@ -415,12 +415,12 @@ function PlayerProfileContent() {
               </span>
               <span className="text-xs text-slate-600">•</span>
               <span className="text-xs text-slate-300">
-                {player.minutes.toLocaleString()} mins
+                {player.minutes.toLocaleString("en-US")} mins
                 {player.starts !== undefined ? ` (${player.starts} starts)` : ""}
               </span>
             </div>
 
-            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <h1 className="mt-2.5 break-words text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
               {getName(player)}
             </h1>
 
@@ -546,7 +546,7 @@ function PlayerProfileContent() {
       {/* Radar + Percentile Bars Grid */}
       <section className="mt-6 grid gap-6 lg:grid-cols-12">
         {/* Radar Panel */}
-        <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6 lg:col-span-5">
+        <div className="min-w-0 rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6 lg:col-span-5">
           <div className="mb-3">
             <h2 className="text-base font-bold text-white">
               {player.position === "GK"
@@ -581,7 +581,7 @@ function PlayerProfileContent() {
         </div>
 
         {/* Percentile Bars Panel */}
-        <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6 lg:col-span-7">
+        <div className="min-w-0 rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6 lg:col-span-7">
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-white">
@@ -648,7 +648,7 @@ function PlayerProfileContent() {
       </section>
 
       {/* Similar Statistical Profiles */}
-      <section className="mt-6 rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6">
+      <section className="mt-6 overflow-hidden rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold text-white">
@@ -675,20 +675,20 @@ function PlayerProfileContent() {
               return (
                 <div
                   key={sim.id}
-                  className="flex flex-col justify-between rounded-2xl border border-white/[0.07] bg-slate-950/70 p-4 transition hover:border-emerald-500/40"
+                  className="flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.07] bg-slate-950/70 p-4 transition hover:border-emerald-500/40"
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex min-w-0 items-center justify-between gap-2.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <PlayerAvatar
                         id={sim.id}
                         name={getName(sim)}
                         team={sim.team}
                         size="sm"
                       />
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="truncate text-[11px] text-slate-400">
                           #{idx + 1} · {sim.team} · Age {sim.age ?? "N/A"} ·{" "}
-                          {sim.minutes}m
+                          {sim.minutes.toLocaleString("en-US")}m
                         </div>
                         <Link
                           href={`/players/${sim.id}`}
