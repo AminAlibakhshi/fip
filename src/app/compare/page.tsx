@@ -203,7 +203,7 @@ function PlayerPicker({
             </Link>
             <div className="mt-0.5 truncate text-xs text-slate-400">
               {selected.team} · {selected.position} · PL{" "}
-              {SEASONS[seasonId].shortLabel} · {selected.minutes.toLocaleString()}
+              {SEASONS[seasonId].shortLabel} · {selected.minutes.toLocaleString("en-US")}
               m
             </div>
             <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
@@ -339,7 +339,7 @@ function PlayerPicker({
                           {getName(p)}
                         </div>
                         <div className="truncate text-[11px] text-slate-400">
-                          {p.team} · {p.minutes.toLocaleString()}m
+                          {p.team} · {p.minutes.toLocaleString("en-US")}m
                         </div>
                       </div>
                     </div>
@@ -1101,9 +1101,9 @@ function CompareContent() {
                 {roleB.goals_prevented >= 0 ? "+" : ""}
                 {roleB.goals_prevented.toFixed(2)}). {displayNameA} has{" "}
                 {roleA.clean_sheets} clean sheets and {roleA.saves} saves in{" "}
-                {playerA.minutes.toLocaleString()} mins, while {displayNameB}{" "}
+                {playerA.minutes.toLocaleString("en-US")} mins, while {displayNameB}{" "}
                 has {roleB.clean_sheets} clean sheets and {roleB.saves} saves in{" "}
-                {playerB.minutes.toLocaleString()} mins.
+                {playerB.minutes.toLocaleString("en-US")} mins.
               </p>
             ) : compareMode === "DEF" && roleA && roleB && bothHaveDef ? (
               <p>
@@ -1227,9 +1227,9 @@ function CompareContent() {
                   playerB.per90.xgi_p90
                 ).toFixed(2)}{" "}
                 xGI/90), with {displayNameA} recording {playerA.goals}G /{" "}
-                {playerA.assists}A in {playerA.minutes.toLocaleString()} mins
+                {playerA.assists}A in {playerA.minutes.toLocaleString("en-US")} mins
                 and {displayNameB} recording {playerB.goals}G /{" "}
-                {playerB.assists}A in {playerB.minutes.toLocaleString()} mins.
+                {playerB.assists}A in {playerB.minutes.toLocaleString("en-US")} mins.
               </p>
             )}
           </div>

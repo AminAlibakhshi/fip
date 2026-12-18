@@ -327,7 +327,7 @@ export default function ScoutPage() {
                           </Link>
                           <div className="truncate text-xs text-slate-400">
                             {item.player.team} · Age {item.player.age ?? "N/A"}{" "}
-                            · {item.player.minutes.toLocaleString()}m
+                            · {item.player.minutes.toLocaleString("en-US")}m
                           </div>
                         </div>
                       </div>
@@ -422,7 +422,7 @@ export default function ScoutPage() {
                   <div className="truncate text-xs text-slate-400">
                     {selectedTarget.team} · {selectedTarget.position} · Age{" "}
                     {selectedTarget.age ?? "N/A"} ·{" "}
-                    {selectedTarget.minutes.toLocaleString()}m
+                    {selectedTarget.minutes.toLocaleString("en-US")}m
                   </div>
                 </div>
               </div>
@@ -489,7 +489,7 @@ export default function ScoutPage() {
                               </div>
                               <div className="truncate text-[11px] text-slate-400">
                                 {p.team} · Age {p.age ?? "N/A"} ·{" "}
-                                {p.minutes.toLocaleString()}m
+                                {p.minutes.toLocaleString("en-US")}m
                               </div>
                             </div>
                           </div>
@@ -600,7 +600,7 @@ export default function ScoutPage() {
                           </Link>
                           <div className="truncate text-xs text-slate-400">
                             {cand.player.team} · Age {cand.player.age ?? "N/A"}{" "}
-                            · {cand.player.minutes.toLocaleString()}m
+                            · {cand.player.minutes.toLocaleString("en-US")}m
                           </div>
                         </div>
                       </div>

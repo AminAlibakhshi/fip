@@ -304,7 +304,7 @@ export default function WatchlistPage() {
                         aria-label="Remove player from watchlist"
                         className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 text-xs text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300"
                       >
-                        ✕
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
                       </button>
                     </div>
                   </div>

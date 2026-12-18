@@ -138,7 +138,7 @@ function getMetricValue(
 
 function formatMetricVal(val: number, metric: SortMetric): string {
   if (metric === "goals" || metric === "assists" || metric === "minutes" || metric === "clean_sheets") {
-    return Math.round(val).toLocaleString();
+    return Math.round(val).toLocaleString("en-US");
   }
   if (metric === "goals_prevented") {
     return `${val >= 0 ? "+" : ""}${val.toFixed(2)}`;
@@ -351,7 +351,7 @@ function buildDeterministicBriefing(
 
   const parts: string[] = [];
   parts.push(
-    `${topName} (${top.player.team}, ${top.player.position}${top.player.age ? `, age ${top.player.age}` : ""}) leads this PL ${seasonLabel} shortlist with ${topVal} ${filter.sort_label} across ${top.player.minutes.toLocaleString()} minutes.`
+    `${topName} (${top.player.team}, ${top.player.position}${top.player.age ? `, age ${top.player.age}` : ""}) leads this PL ${seasonLabel} shortlist with ${topVal} ${filter.sort_label} across ${top.player.minutes.toLocaleString("en-US")} minutes.`
   );
 
   if (players.length >= 2) {
@@ -359,7 +359,7 @@ function buildDeterministicBriefing(
     const secondName = getPlayerName(second.player);
     const secondVal = formatMetricVal(second.sortValue, filter.sort_by);
     parts.push(
-      `${secondName} (${second.player.team}) follows closely at ${secondVal} ${filter.sort_label} in ${second.player.minutes.toLocaleString()} minutes.`
+      `${secondName} (${second.player.team}) follows closely at ${secondVal} ${filter.sort_label} in ${second.player.minutes.toLocaleString("en-US")} minutes.`
     );
   }
 

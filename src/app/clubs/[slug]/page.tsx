@@ -96,7 +96,7 @@ function ClubDetailContent() {
     {
       title: "Most Minutes",
       player: ironMan,
-      stat: `${ironMan.minutes.toLocaleString()} mins`,
+      stat: `${ironMan.minutes.toLocaleString("en-US")} mins`,
     },
     ...(topDefCon
       ? [
@@ -257,7 +257,7 @@ function ClubDetailContent() {
                             {getName(p)}
                           </div>
                           <div className="text-[11px] text-slate-400">
-                            Age {p.age ?? "N/A"} · {p.minutes.toLocaleString()}m
+                            Age {p.age ?? "N/A"} · {p.minutes.toLocaleString("en-US")}m
                           </div>
                         </div>
                       </Link>
