@@ -72,7 +72,6 @@ function PlayerPicker({
     const q = query.trim().toLowerCase();
 
     const pool = players.filter((p) => {
-      // Only block exact same player in the exact same season
       if (otherPlayer && sameSeasonAsOther && p.id === otherPlayer.id) {
         return false;
       }
@@ -203,8 +202,8 @@ function PlayerPicker({
             </Link>
             <div className="mt-0.5 truncate text-xs text-slate-400">
               {selected.team} · {selected.position} · PL{" "}
-              {SEASONS[seasonId].shortLabel} · {selected.minutes.toLocaleString("en-US")}
-              m
+              {SEASONS[seasonId].shortLabel} ·{" "}
+              {selected.minutes.toLocaleString("en-US")}m
             </div>
             <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
               {selected.position === "GK" && selectedRole ? (
@@ -372,6 +371,7 @@ function CompareContent() {
 
   const [seasonA, setSeasonA] = useState<SeasonId>(initialSeasonA);
   const [seasonB, setSeasonB] = useState<SeasonId>(initialSeasonB);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const dataA = useMemo(() => getSeasonData(seasonA), [seasonA]);
   const dataB = useMemo(() => getSeasonData(seasonB), [seasonB]);
@@ -450,6 +450,18 @@ function CompareContent() {
     if (!selfOtherMatch) return;
     setSeasonB(selfOtherSeason);
     setPlayerB(selfOtherMatch);
+  }
+
+  async function copyShareLink() {
+    if (!playerA || !playerB) return;
+    const url = `${window.location.origin}/compare?a=${playerA.id}&b=${playerB.id}&sa=${seasonA}&sb=${seasonB}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      window.prompt("Copy this comparison link:", url);
+    }
   }
 
   const isCrossSeason = seasonA !== seasonB;
@@ -872,8 +884,8 @@ function CompareContent() {
           </p>
         </div>
 
-        {playerA && selfOtherMatch && !isSamePlayerCrossSeason && (
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {playerA && selfOtherMatch && !isSamePlayerCrossSeason && (
             <button
               type="button"
               onClick={compareWithSelf}
@@ -881,8 +893,21 @@ function CompareContent() {
             >
               Compare with {SEASONS[selfOtherSeason].shortLabel} self
             </button>
-          </div>
-        )}
+          )}
+          {isValidPair && playerA && playerB && (
+            <button
+              type="button"
+              onClick={copyShareLink}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                copiedLink
+                  ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-300"
+                  : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-emerald-500/40 hover:text-white"
+              }`}
+            >
+              {copiedLink ? "✓ Link Copied" : "Copy Share Link"}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Dual Pickers */}
@@ -1101,9 +1126,10 @@ function CompareContent() {
                 {roleB.goals_prevented >= 0 ? "+" : ""}
                 {roleB.goals_prevented.toFixed(2)}). {displayNameA} has{" "}
                 {roleA.clean_sheets} clean sheets and {roleA.saves} saves in{" "}
-                {playerA.minutes.toLocaleString("en-US")} mins, while {displayNameB}{" "}
-                has {roleB.clean_sheets} clean sheets and {roleB.saves} saves in{" "}
-                {playerB.minutes.toLocaleString("en-US")} mins.
+                {playerA.minutes.toLocaleString("en-US")} mins, while{" "}
+                {displayNameB} has {roleB.clean_sheets} clean sheets and{" "}
+                {roleB.saves} saves in {playerB.minutes.toLocaleString("en-US")}{" "}
+                mins.
               </p>
             ) : compareMode === "DEF" && roleA && roleB && bothHaveDef ? (
               <p>
@@ -1227,9 +1253,10 @@ function CompareContent() {
                   playerB.per90.xgi_p90
                 ).toFixed(2)}{" "}
                 xGI/90), with {displayNameA} recording {playerA.goals}G /{" "}
-                {playerA.assists}A in {playerA.minutes.toLocaleString("en-US")} mins
-                and {displayNameB} recording {playerB.goals}G /{" "}
-                {playerB.assists}A in {playerB.minutes.toLocaleString("en-US")} mins.
+                {playerA.assists}A in {playerA.minutes.toLocaleString("en-US")}{" "}
+                mins and {displayNameB} recording {playerB.goals}G /{" "}
+                {playerB.assists}A in {playerB.minutes.toLocaleString("en-US")}{" "}
+                mins.
               </p>
             )}
           </div>

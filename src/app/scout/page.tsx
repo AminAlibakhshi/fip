@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSeason } from "@/components/SeasonContext";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import { WatchlistButton } from "@/components/WatchlistButton";
 import { getSeasonData, SEASONS, type Player } from "@/lib/seasonData";
 import {
   ARCHETYPES,
@@ -299,7 +300,7 @@ export default function ScoutPage() {
                   className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/[0.08] bg-slate-900/70 p-4 transition hover:border-emerald-500/40 sm:p-5"
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start justify-between gap-2.5">
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         <PlayerAvatar
                           id={item.player.id}
@@ -333,12 +334,15 @@ export default function ScoutPage() {
                       </div>
 
                       <div className="flex shrink-0 flex-col items-end gap-1.5">
-                        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-center">
-                          <div className="text-[10px] font-semibold uppercase leading-none text-emerald-300/80">
-                            Fit
-                          </div>
-                          <div className="text-base font-black leading-tight text-emerald-300 tabular-nums">
-                            {item.fitScore}
+                        <div className="flex items-center gap-1.5">
+                          <WatchlistButton id={item.player.id} season={season} />
+                          <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-center">
+                            <div className="text-[10px] font-semibold uppercase leading-none text-emerald-300/80">
+                              Fit
+                            </div>
+                            <div className="text-base font-black leading-tight text-emerald-300 tabular-nums">
+                              {item.fitScore}
+                            </div>
                           </div>
                         </div>
                         <Link
@@ -579,7 +583,7 @@ export default function ScoutPage() {
                   className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/[0.08] bg-slate-900/70 p-4 transition hover:border-sky-500/40 sm:p-5"
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start justify-between gap-2.5">
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         <PlayerAvatar
                           id={cand.player.id}
@@ -605,12 +609,15 @@ export default function ScoutPage() {
                         </div>
                       </div>
 
-                      <div className="shrink-0 rounded-xl border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-center">
-                        <div className="text-[10px] font-semibold uppercase leading-none text-sky-300/80">
-                          Match
-                        </div>
-                        <div className="text-base font-black leading-tight text-sky-300 tabular-nums">
-                          {cand.matchScore}%
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <WatchlistButton id={cand.player.id} season={season} />
+                        <div className="rounded-xl border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-center">
+                          <div className="text-[10px] font-semibold uppercase leading-none text-sky-300/80">
+                            Match
+                          </div>
+                          <div className="text-base font-black leading-tight text-sky-300 tabular-nums">
+                            {cand.matchScore}%
+                          </div>
                         </div>
                       </div>
                     </div>
