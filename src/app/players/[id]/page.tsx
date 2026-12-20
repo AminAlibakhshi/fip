@@ -1,14 +1,23 @@
 "use client";
 
-import { Suspense, useMemo } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useSeason } from "@/components/SeasonContext";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { WatchlistButton } from "@/components/WatchlistButton";
 import RadarChart, { type RadarAxis } from "@/components/RadarChart";
 import { getClubAccent } from "@/components/clubTheme";
-import type { Player } from "@/lib/seasonData";
+import {
+  ALL_SEASONS,
+  findMatchingPlayer,
+  getSeasonData,
+  SEASONS,
+  type NextFixture,
+  type Player,
+  type RoleMetric,
+  type SeasonId,
+} from "@/lib/seasonData";
 
 function getName(p: Player): string {
   return p.name || p.web_name || `Player #${p.id}`;
@@ -56,9 +65,93 @@ function tierStyle(pct: number): { bar: string; badge: string; label: string } {
   };
 }
 
+function fdrBadgeClass(fdr: number): string {
+  if (fdr <= 2) {
+    return "border-emerald-500/40 bg-emerald-500/15 text-emerald-300";
+  }
+  if (fdr === 3) {
+    return "border-amber-500/35 bg-amber-500/10 text-amber-200";
+  }
+  return "border-rose-500/40 bg-rose-500/15 text-rose-300";
+}
+
+function fplStatusBadge(status: string | undefined): {
+  label: string;
+  cls: string;
+} {
+  switch (status) {
+    case "a":
+      return {
+        label: "Available",
+        cls: "border-emerald-500/35 bg-emerald-500/15 text-emerald-300",
+      };
+    case "d":
+      return {
+        label: "Doubtful",
+        cls: "border-amber-500/40 bg-amber-500/15 text-amber-200",
+      };
+    case "i":
+      return {
+        label: "Injured",
+        cls: "border-rose-500/40 bg-rose-500/15 text-rose-300",
+      };
+    case "s":
+      return {
+        label: "Suspended",
+        cls: "border-rose-500/40 bg-rose-500/15 text-rose-300",
+      };
+    default:
+      return {
+        label: "Unavailable",
+        cls: "border-slate-500/40 bg-slate-500/15 text-slate-300",
+      };
+  }
+}
+
+function FormDots({ form }: { form?: string }) {
+  if (!form) return null;
+  const chars = form.trim().toUpperCase().split("").slice(-5);
+  return (
+    <div className="mt-1.5 flex items-center justify-center gap-1">
+      {chars.map((c, idx) => {
+        const cls =
+          c === "W"
+            ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/35"
+            : c === "D"
+              ? "bg-amber-500/15 text-amber-200 border-amber-500/35"
+              : "bg-rose-500/20 text-rose-300 border-rose-500/35";
+        return (
+          <span
+            key={`${c}-${idx}`}
+            className={`inline-flex h-4 w-4 items-center justify-center rounded border text-[9px] font-bold ${cls}`}
+          >
+            {c}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+interface CareerRow {
+  seasonId: SeasonId;
+  player: Player;
+  role: RoleMetric | null;
+  hasDef: boolean;
+}
+
 function PlayerProfileContent() {
   const params = useParams<{ id: string }>();
-  const { season, seasonMeta, data } = useSeason();
+  const router = useRouter();
+  const {
+    season,
+    setSeason,
+    ensureSeasonLoaded,
+    seasonMeta,
+    data,
+    currentGw,
+    loadedVersion,
+  } = useSeason();
   const players = data.players;
   const similarMap = data.similar;
   const roleMap = data.roleMetrics;
@@ -68,6 +161,40 @@ function PlayerProfileContent() {
     () => players.find((p) => p.id === Number(params.id)),
     [players, params.id]
   );
+
+  // Silently hydrate all 5 seasons in the background for the 5-Season Trajectory table
+  useEffect(() => {
+    for (const sid of ALL_SEASONS) {
+      void ensureSeasonLoaded(sid);
+    }
+  }, [ensureSeasonLoaded]);
+
+  const careerRows = useMemo<CareerRow[]>(() => {
+    if (!player) return [];
+    const rows: CareerRow[] = [];
+    for (const sid of ALL_SEASONS) {
+      if (sid === season) {
+        rows.push({
+          seasonId: sid,
+          player,
+          role: roleMap[String(player.id)] ?? null,
+          hasDef: SEASONS[sid].hasDefensiveStats,
+        });
+      } else {
+        const match = findMatchingPlayer(sid, player);
+        if (match) {
+          const sData = getSeasonData(sid);
+          rows.push({
+            seasonId: sid,
+            player: match,
+            role: sData.roleMetrics[String(match.id)] ?? null,
+            hasDef: SEASONS[sid].hasDefensiveStats,
+          });
+        }
+      }
+    }
+    return rows;
+  }, [player, season, roleMap, loadedVersion]);
 
   if (!player) {
     return (
@@ -92,6 +219,10 @@ function PlayerProfileContent() {
   const role = roleMap[String(player.id)];
   const rolePct = role?.percentiles ?? null;
   const finishingDiff = player.goals - player.xg;
+
+  const liveFpl = season === "2627" ? player.fpl : undefined;
+  const nextFixtures: NextFixture[] = liveFpl?.next_fixtures ?? [];
+  const isAttacker = player.position === "MID" || player.position === "FWD";
 
   // Position-aware KPI cards
   const kpis =
@@ -368,6 +499,11 @@ function PlayerProfileContent() {
       (item): item is { player: Player; similarity: number } => item !== null
     );
 
+  const jumpToSeason = (targetSeason: SeasonId, targetId: number) => {
+    setSeason(targetSeason);
+    router.push(`/players/${targetId}`);
+  };
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
       {/* Top Breadcrumb & Action */}
@@ -381,7 +517,7 @@ function PlayerProfileContent() {
         <div className="flex items-center gap-2">
           <WatchlistButton id={player.id} season={season} variant="pill" />
           <Link
-            href={`/compare?a=${player.id}`}
+            href={`/compare?a=${player.id}&sa=${season}&sb=${season}`}
             className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/15 transition hover:bg-emerald-400"
           >
             Compare Player →
@@ -547,6 +683,141 @@ function PlayerProfileContent() {
         </div>
       </section>
 
+      {/* Live FPL Intelligence + Next 5 Fixtures (PL 26/27) */}
+      {liveFpl && (
+        <section className="mt-6 rounded-3xl border border-emerald-500/20 bg-slate-900/60 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  FPL Intelligence
+                  {currentGw ? ` · GW ${currentGw}` : ""}
+                </span>
+                {(() => {
+                  const st = fplStatusBadge(liveFpl.status);
+                  return (
+                    <span
+                      className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${st.cls}`}
+                    >
+                      {st.label}
+                    </span>
+                  );
+                })()}
+                {liveFpl.penalties_order === 1 && (
+                  <span className="rounded-md border border-sky-500/35 bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">
+                    PEN #1
+                  </span>
+                )}
+                {liveFpl.corners_order === 1 && (
+                  <span className="rounded-md border border-sky-500/35 bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">
+                    CK #1
+                  </span>
+                )}
+                {liveFpl.freekicks_order === 1 && (
+                  <span className="rounded-md border border-sky-500/35 bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">
+                    FK #1
+                  </span>
+                )}
+              </div>
+              {liveFpl.news && (
+                <p className="mt-1.5 text-xs text-amber-200">{liveFpl.news}</p>
+              )}
+            </div>
+
+            <Link
+              href="/fpl"
+              className="text-xs font-semibold text-emerald-300 transition hover:text-emerald-200"
+            >
+              Open FPL Hub →
+            </Link>
+          </div>
+
+          {/* FPL Metrics Strip */}
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { label: "Price", val: `£${(liveFpl.price ?? 0).toFixed(1)}m` },
+              {
+                label: "Ownership",
+                val: `${(liveFpl.ownership ?? 0).toFixed(1)}%`,
+              },
+              { label: "Form", val: (liveFpl.form ?? 0).toFixed(1) },
+              { label: "Total Pts", val: liveFpl.total_points ?? 0 },
+              {
+                label: "xGI / £m",
+                val: (liveFpl.xgi_per_m ?? 0).toFixed(2),
+              },
+              {
+                label: liveFpl.next_gw ? `GW ${liveFpl.next_gw} xP` : "Next xP",
+                val: (liveFpl.ep_next ?? 0).toFixed(1),
+              },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="rounded-2xl border border-white/[0.07] bg-slate-950/60 p-3 text-center"
+              >
+                <div className="text-[10px] uppercase tracking-wider text-slate-400">
+                  {item.label}
+                </div>
+                <div className="mt-1 text-lg font-extrabold tabular-nums text-white">
+                  {item.val}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Next 5 Fixtures with Opponent Last-5 Form Proof */}
+          {nextFixtures.length > 0 && (
+            <div className="mt-5 border-t border-white/[0.07] pt-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                  Next {nextFixtures.length} Fixtures · Opponent Last-5 Form
+                </h3>
+                <span className="text-[11px] text-slate-400">
+                  {isAttacker
+                    ? "GA L5 = goals opponent conceded in last 5"
+                    : "GF L5 = goals opponent scored in last 5"}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                {nextFixtures.slice(0, 5).map((fx) => (
+                  <div
+                    key={`${fx.gw}-${fx.opp}`}
+                    className="rounded-2xl border border-white/[0.07] bg-slate-950/70 p-3 text-center"
+                  >
+                    <div className="flex items-center justify-between text-[10px] font-semibold text-slate-400">
+                      <span>GW {fx.gw}</span>
+                      <span
+                        className={`rounded border px-1.5 py-0.2 text-[10px] font-bold ${fdrBadgeClass(fx.fdr)}`}
+                      >
+                        FDR {fx.fdr}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 truncate text-sm font-extrabold text-white">
+                      {fx.opp}{" "}
+                      <span className="text-xs font-semibold text-slate-400">
+                        ({fx.is_home ? "H" : "A"})
+                      </span>
+                    </div>
+                    <div className="mt-1 text-[11px] text-slate-300">
+                      {isAttacker
+                        ? fx.opp_ga5 != null
+                          ? `GA L5: ${fx.opp_ga5}`
+                          : "—"
+                        : fx.opp_gf5 != null
+                          ? `GF L5: ${fx.opp_gf5}`
+                          : "—"}
+                    </div>
+                    <FormDots form={fx.opp_last5} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Radar + Percentile Bars Grid */}
       <section className="mt-6 grid gap-6 lg:grid-cols-12">
         {/* Radar Panel */}
@@ -650,6 +921,143 @@ function PlayerProfileContent() {
           )}
         </div>
       </section>
+
+      {/* 5-Season PL Career Trajectory (22/23 -> 26/27) */}
+      {careerRows.length > 1 && (
+        <section className="mt-6 overflow-hidden rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-white">
+                Premier League Season Trajectory
+              </h2>
+              <p className="text-xs text-slate-400">
+                Found in {careerRows.length} of 5 PL seasons (22/23 – 26/27) ·
+                Click any season to jump or compare
+              </p>
+            </div>
+            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-slate-300">
+              5-Season Archive
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-xs">
+              <thead>
+                <tr className="border-b border-white/[0.08] text-[10px] uppercase tracking-wider text-slate-400">
+                  <th className="pb-2.5 pr-3">Season</th>
+                  <th className="pb-2.5 pr-3">Club</th>
+                  <th className="pb-2.5 pr-3 text-right">Mins</th>
+                  {player.position === "GK" ? (
+                    <>
+                      <th className="pb-2.5 pr-3 text-right">CS / Saves</th>
+                      <th className="pb-2.5 pr-3 text-right">xGC / 90</th>
+                      <th className="pb-2.5 pr-3 text-right">Prevented</th>
+                    </>
+                  ) : (
+                    <>
+                      <th className="pb-2.5 pr-3 text-right">G / A</th>
+                      <th className="pb-2.5 pr-3 text-right">xGI / 90</th>
+                      <th className="pb-2.5 pr-3 text-right">DefCon / 90</th>
+                    </>
+                  )}
+                  <th className="pb-2.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06]">
+                {careerRows.map((row) => {
+                  const isCurrent = row.seasonId === season;
+                  const meta = SEASONS[row.seasonId];
+                  return (
+                    <tr
+                      key={row.seasonId}
+                      className={
+                        isCurrent
+                          ? "bg-emerald-500/[0.08]"
+                          : "hover:bg-white/[0.03]"
+                      }
+                    >
+                      <td className="py-2.5 pr-3 font-bold text-white">
+                        <div className="flex items-center gap-1.5">
+                          {isCurrent ? (
+                            <span className="text-emerald-300">
+                              PL {meta.shortLabel}
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                jumpToSeason(row.seasonId, row.player.id)
+                              }
+                              className="cursor-pointer text-slate-200 underline-offset-2 hover:text-emerald-300 hover:underline"
+                            >
+                              PL {meta.shortLabel}
+                            </button>
+                          )}
+                          {isCurrent && (
+                            <span className="rounded border border-emerald-500/35 bg-emerald-500/15 px-1.5 py-0.2 text-[9px] font-bold text-emerald-300">
+                              Viewing
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-2.5 pr-3 text-slate-300">
+                        {row.player.team}
+                      </td>
+                      <td className="py-2.5 pr-3 text-right tabular-nums text-slate-300">
+                        {row.player.minutes.toLocaleString("en-US")}
+                      </td>
+                      {player.position === "GK" ? (
+                        <>
+                          <td className="py-2.5 pr-3 text-right font-semibold tabular-nums text-white">
+                            {row.role?.clean_sheets ?? 0} /{" "}
+                            {row.role?.saves ?? 0}
+                          </td>
+                          <td className="py-2.5 pr-3 text-right tabular-nums text-slate-200">
+                            {(row.role?.per90.xgc_p90 ?? 0).toFixed(2)}
+                          </td>
+                          <td className="py-2.5 pr-3 text-right tabular-nums text-slate-200">
+                            {row.role
+                              ? `${row.role.goals_prevented >= 0 ? "+" : ""}${row.role.goals_prevented.toFixed(2)}`
+                              : "—"}
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="py-2.5 pr-3 text-right font-semibold tabular-nums text-white">
+                            {row.player.goals} / {row.player.assists}
+                          </td>
+                          <td className="py-2.5 pr-3 text-right font-bold tabular-nums text-emerald-300">
+                            {row.player.per90.xgi_p90.toFixed(2)}
+                          </td>
+                          <td className="py-2.5 pr-3 text-right tabular-nums text-slate-200">
+                            {row.hasDef && row.role
+                              ? (row.role.per90.defcon_p90 ?? 0).toFixed(2)
+                              : "—"}
+                          </td>
+                        </>
+                      )}
+                      <td className="py-2.5 text-right">
+                        {isCurrent ? (
+                          <span className="text-[11px] text-slate-500">
+                            Active
+                          </span>
+                        ) : (
+                          <Link
+                            href={`/compare?a=${player.id}&b=${row.player.id}&sa=${season}&sb=${row.seasonId}`}
+                            className="font-semibold text-sky-300 hover:text-sky-200"
+                          >
+                            Compare →
+                          </Link>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* Similar Statistical Profiles */}
       <section className="mt-6 overflow-hidden rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6">
@@ -798,7 +1206,7 @@ function PlayerProfileContent() {
                       </div>
                     )}
                     <Link
-                      href={`/compare?a=${player.id}&b=${sim.id}`}
+                      href={`/compare?a=${player.id}&b=${sim.id}&sa=${season}&sb=${season}`}
                       className="self-end font-semibold text-emerald-300 hover:text-emerald-200 sm:self-auto"
                     >
                       Compare →

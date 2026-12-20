@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSeason } from "@/components/SeasonContext";
+import InlineSeasonBar from "@/components/InlineSeasonBar";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { getClubAccent } from "@/components/clubTheme";
 import { clubSlug, type Player } from "@/lib/seasonData";
@@ -91,6 +92,7 @@ export default function ClubsPage() {
             and full positional depth for all {clubs.length} Premier League
             clubs.
           </p>
+          <InlineSeasonBar label="Club Season" />
         </div>
 
         <div className="flex items-center gap-2">
@@ -128,7 +130,9 @@ export default function ClubsPage() {
                 <span
                   className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${accent.badge}`}
                 >
-                  Avg {club.avgAge.toFixed(1)}y
+                  {club.avgAge > 0
+                    ? `Avg ${club.avgAge.toFixed(1)}y`
+                    : `${club.squadSize} Squad`}
                 </span>
               </div>
 

@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSeason } from "@/components/SeasonContext";
+import InlineSeasonBar from "@/components/InlineSeasonBar";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { WatchlistButton } from "@/components/WatchlistButton";
-import { getSeasonData, SEASONS, type Player } from "@/lib/seasonData";
+import { SEASONS, type Player } from "@/lib/seasonData";
 import {
   ARCHETYPES,
   findReplacements,
@@ -27,8 +28,7 @@ const AGE_OPTIONS: Array<{ label: string; value: number | null }> = [
 const MIN_OPTIONS = [600, 900, 1200, 1500];
 
 export default function ScoutPage() {
-  const { season } = useSeason();
-  const seasonData = useMemo(() => getSeasonData(season), [season]);
+  const { season, data: seasonData, loadedVersion } = useSeason();
   const hasDef = SEASONS[season].hasDefensiveStats;
 
   const [mode, setMode] = useState<ScoutMode>("archetypes");
@@ -61,10 +61,9 @@ export default function ScoutPage() {
         excludeBigSix,
         limit: 8,
       }),
-    [season, archetypeId, maxAge, minMinutes, excludeBigSix]
+    [season, archetypeId, maxAge, minMinutes, excludeBigSix, loadedVersion]
   );
 
-  // Keep selected target synced with current season
   const selectedTarget: Player | null = useMemo(() => {
     if (selectedTargetId === null) return null;
     return seasonData.players.find((p) => p.id === selectedTargetId) ?? null;
@@ -104,9 +103,9 @@ export default function ScoutPage() {
     excludeSameClub,
     repExcludeBigSix,
     repMinMinutes,
+    loadedVersion,
   ]);
 
-  // Quick preset targets for 1-click Replacement demo
   const quickTargets = useMemo(() => {
     const keywords = ["salah", "van dijk", "caicedo", "palmer"];
     const found: Player[] = [];
@@ -138,8 +137,9 @@ export default function ScoutPage() {
           <p className="mt-1.5 max-w-2xl text-sm text-slate-400">
             Algorithmic player discovery powered by FDL positional percentiles —
             scout by tactical role archetype or find data-matched replacements
-            for any Premier League player.
+            across all 5 Premier League seasons.
           </p>
+          <InlineSeasonBar label="Scouting Season" />
         </div>
 
         {/* 2-Mode Switcher */}
@@ -346,7 +346,7 @@ export default function ScoutPage() {
                           </div>
                         </div>
                         <Link
-                          href={`/compare?a=${item.player.id}&sa=${season}`}
+                          href={`/compare?a=${item.player.id}&sa=${season}&sb=${season}`}
                           className="text-[11px] font-medium text-slate-400 transition hover:text-emerald-300"
                         >
                           Compare →
@@ -447,7 +447,9 @@ export default function ScoutPage() {
 
                 {quickTargets.length > 0 && (
                   <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] text-slate-400">Quick pick:</span>
+                    <span className="text-[11px] text-slate-400">
+                      Quick pick:
+                    </span>
                     {quickTargets.map((qt) => (
                       <button
                         key={qt.id}
@@ -530,7 +532,9 @@ export default function ScoutPage() {
                     : "border-white/10 bg-white/[0.03] text-slate-300 hover:text-white"
                 }`}
               >
-                {excludeSameClub ? "✓ Exclude Current Club" : "Exclude Current Club"}
+                {excludeSameClub
+                  ? "✓ Exclude Current Club"
+                  : "Exclude Current Club"}
               </button>
               <button
                 type="button"
@@ -661,7 +665,9 @@ export default function ScoutPage() {
                       href={`/compare?a=${selectedTarget.id}&b=${cand.player.id}&sa=${season}&sb=${season}`}
                       className="rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20"
                     >
-                      Compare with {selectedTarget.web_name ?? getPlayerName(selectedTarget)} →
+                      Compare with{" "}
+                      {selectedTarget.web_name ?? getPlayerName(selectedTarget)}{" "}
+                      →
                     </Link>
                   </div>
                 </div>
