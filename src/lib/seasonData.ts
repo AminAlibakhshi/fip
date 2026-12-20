@@ -8,9 +8,27 @@ import similar2526 from "@/data/similar_players_pl_2526.json";
 import photos2526 from "@/data/player_photos_pl_2526.json";
 import roleMetrics2526 from "@/data/role_metrics_pl_2526.json";
 
-export type SeasonId = "2425" | "2526" | "2627";
+export type SeasonId = "2223" | "2324" | "2425" | "2526" | "2627";
 
 export const DEFAULT_SEASON: SeasonId = "2627";
+
+export const ALL_SEASONS: SeasonId[] = ["2627", "2526", "2425", "2324", "2223"];
+
+export const NEON_SEASONS: ReadonlySet<SeasonId> = new Set([
+  "2223",
+  "2324",
+  "2627",
+]);
+
+export function isValidSeasonId(value: string | null | undefined): value is SeasonId {
+  return (
+    value === "2223" ||
+    value === "2324" ||
+    value === "2425" ||
+    value === "2526" ||
+    value === "2627"
+  );
+}
 
 export interface SeasonMeta {
   id: SeasonId;
@@ -21,6 +39,18 @@ export interface SeasonMeta {
 }
 
 export const SEASONS: Record<SeasonId, SeasonMeta> = {
+  "2223": {
+    id: "2223",
+    label: "2022/23",
+    shortLabel: "22/23",
+    hasDefensiveStats: false,
+  },
+  "2324": {
+    id: "2324",
+    label: "2023/24",
+    shortLabel: "23/24",
+    hasDefensiveStats: false,
+  },
   "2425": {
     id: "2425",
     label: "2024/25",
@@ -178,22 +208,33 @@ const EMPTY_DATASET: SeasonDataset = {
 };
 
 const DATASETS: Record<SeasonId, SeasonDataset> = {
+  "2223": EMPTY_DATASET,
+  "2324": EMPTY_DATASET,
   "2425": {
     players: players2425 as unknown as Player[],
     similar: similar2425 as unknown as Record<string, SimilarEntry[]>,
-    photos: photos2425 as unknown as Record<string, string | number | { code?: string | number }>,
+    photos: photos2425 as unknown as Record<
+      string,
+      string | number | { code?: string | number }
+    >,
     roleMetrics: roleMetrics2425 as unknown as Record<string, RoleMetric>,
   },
   "2526": {
     players: players2526 as unknown as Player[],
     similar: similar2526 as unknown as Record<string, SimilarEntry[]>,
-    photos: photos2526 as unknown as Record<string, string | number | { code?: string | number }>,
+    photos: photos2526 as unknown as Record<
+      string,
+      string | number | { code?: string | number }
+    >,
     roleMetrics: roleMetrics2526 as unknown as Record<string, RoleMetric>,
   },
   "2627": EMPTY_DATASET,
 };
 
-export function registerSeasonData(season: SeasonId, dataset: SeasonDataset): void {
+export function registerSeasonData(
+  season: SeasonId,
+  dataset: SeasonDataset
+): void {
   DATASETS[season] = dataset;
 }
 

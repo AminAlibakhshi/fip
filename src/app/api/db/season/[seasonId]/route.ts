@@ -7,7 +7,7 @@ import type {
   SimilarEntry,
 } from "@/lib/seasonData";
 
-const ALLOWED_SEASONS = new Set(["2425", "2526", "2627"]);
+const ALLOWED_SEASONS = new Set(["2223", "2324", "2425", "2526", "2627"]);
 
 type RawRoleMetrics = {
   saves?: number;
@@ -27,7 +27,9 @@ type RawRoleMetrics = {
   percentiles?: Record<string, number> | null;
 };
 
-function normalizeRoleMetric(raw: RawRoleMetrics | null | undefined): RoleMetric | null {
+function normalizeRoleMetric(
+  raw: RawRoleMetrics | null | undefined
+): RoleMetric | null {
   if (!raw || typeof raw !== "object") return null;
   const p90 = raw.per90 ?? {};
   const pct = raw.percentiles ?? null;
@@ -40,13 +42,16 @@ function normalizeRoleMetric(raw: RawRoleMetrics | null | undefined): RoleMetric
     penalties_saved: Number(raw.penalties_saved ?? 0),
     clean_sheets: Number(raw.clean_sheets ?? 0),
     bps: Number(raw.bps ?? 0),
-    yellow_cards: raw.yellow_cards != null ? Number(raw.yellow_cards) : undefined,
+    yellow_cards:
+      raw.yellow_cards != null ? Number(raw.yellow_cards) : undefined,
     red_cards: raw.red_cards != null ? Number(raw.red_cards) : undefined,
     tackles: raw.tackles != null ? Number(raw.tackles) : undefined,
     recoveries: raw.recoveries != null ? Number(raw.recoveries) : undefined,
     cbi: raw.cbi != null ? Number(raw.cbi) : undefined,
     defensive_contribution:
-      raw.defensive_contribution != null ? Number(raw.defensive_contribution) : undefined,
+      raw.defensive_contribution != null
+        ? Number(raw.defensive_contribution)
+        : undefined,
     per90: {
       saves_p90: Number(p90.saves_p90 ?? 0),
       goals_conceded_p90: Number(p90.goals_conceded_p90 ?? 0),
@@ -54,8 +59,10 @@ function normalizeRoleMetric(raw: RawRoleMetrics | null | undefined): RoleMetric
       goals_prevented_p90: Number(p90.goals_prevented_p90 ?? 0),
       clean_sheets_p90: Number(p90.clean_sheets_p90 ?? 0),
       bps_p90: Number(p90.bps_p90 ?? 0),
-      tackles_p90: p90.tackles_p90 != null ? Number(p90.tackles_p90) : undefined,
-      recoveries_p90: p90.recoveries_p90 != null ? Number(p90.recoveries_p90) : undefined,
+      tackles_p90:
+        p90.tackles_p90 != null ? Number(p90.tackles_p90) : undefined,
+      recoveries_p90:
+        p90.recoveries_p90 != null ? Number(p90.recoveries_p90) : undefined,
       cbi_p90: p90.cbi_p90 != null ? Number(p90.cbi_p90) : undefined,
       defcon_p90:
         p90.defcon_p90 != null
@@ -68,14 +75,21 @@ function normalizeRoleMetric(raw: RawRoleMetrics | null | undefined): RoleMetric
       ? {
           saves_p90: pct.saves_p90 != null ? Number(pct.saves_p90) : undefined,
           goals_conceded_p90:
-            pct.goals_conceded_p90 != null ? Number(pct.goals_conceded_p90) : undefined,
+            pct.goals_conceded_p90 != null
+              ? Number(pct.goals_conceded_p90)
+              : undefined,
           xgc_p90: pct.xgc_p90 != null ? Number(pct.xgc_p90) : undefined,
           goals_prevented_p90:
-            pct.goals_prevented_p90 != null ? Number(pct.goals_prevented_p90) : undefined,
+            pct.goals_prevented_p90 != null
+              ? Number(pct.goals_prevented_p90)
+              : undefined,
           clean_sheets_p90:
-            pct.clean_sheets_p90 != null ? Number(pct.clean_sheets_p90) : undefined,
+            pct.clean_sheets_p90 != null
+              ? Number(pct.clean_sheets_p90)
+              : undefined,
           bps_p90: pct.bps_p90 != null ? Number(pct.bps_p90) : undefined,
-          tackles_p90: pct.tackles_p90 != null ? Number(pct.tackles_p90) : undefined,
+          tackles_p90:
+            pct.tackles_p90 != null ? Number(pct.tackles_p90) : undefined,
           recoveries_p90:
             pct.recoveries_p90 != null ? Number(pct.recoveries_p90) : undefined,
           cbi_p90: pct.cbi_p90 != null ? Number(pct.cbi_p90) : undefined,
@@ -101,7 +115,10 @@ export async function GET(
 
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
-    return NextResponse.json({ error: "DATABASE_URL not configured" }, { status: 500 });
+    return NextResponse.json(
+      { error: "DATABASE_URL not configured" },
+      { status: 500 }
+    );
   }
 
   try {
@@ -159,7 +176,8 @@ export async function GET(
       const id = Number(row.player_id);
       const idKey = String(id);
       const fplRaw = row.fpl_metrics as FplMetrics | null;
-      const hasFpl = fplRaw && typeof fplRaw === "object" && Object.keys(fplRaw).length > 0;
+      const hasFpl =
+        fplRaw && typeof fplRaw === "object" && Object.keys(fplRaw).length > 0;
 
       players.push({
         id,
@@ -175,7 +193,8 @@ export async function GET(
         xg: Number(row.xg ?? 0),
         xa: Number(row.xa ?? 0),
         xgi: Number(row.xgi ?? 0),
-        clean_sheets: row.clean_sheets != null ? Number(row.clean_sheets) : undefined,
+        clean_sheets:
+          row.clean_sheets != null ? Number(row.clean_sheets) : undefined,
         per90: (row.per90 as Player["per90"]) ?? {
           goals_p90: 0,
           assists_p90: 0,
@@ -209,6 +228,7 @@ export async function GET(
     }
 
     const sMeta = seasonRows[0] ?? null;
+    const isLive = seasonId === "2627";
 
     return NextResponse.json(
       {
@@ -216,7 +236,8 @@ export async function GET(
         latencyMs: Date.now() - start,
         meta: {
           id: seasonId,
-          currentGw: sMeta?.current_gw != null ? Number(sMeta.current_gw) : null,
+          currentGw:
+            sMeta?.current_gw != null ? Number(sMeta.current_gw) : null,
           updatedAt: sMeta?.updated_at ?? null,
         },
         players,
@@ -226,7 +247,9 @@ export async function GET(
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+          "Cache-Control": isLive
+            ? "public, s-maxage=300, stale-while-revalidate=3600"
+            : "public, s-maxage=86400, stale-while-revalidate=604800",
         },
       }
     );

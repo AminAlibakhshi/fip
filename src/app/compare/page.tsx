@@ -9,6 +9,7 @@ import RadarChart, { type RadarAxis } from "@/components/RadarChart";
 import {
   findMatchingPlayer,
   getSeasonData,
+  isValidSeasonId,
   normalizeName,
   SEASONS,
   type Player,
@@ -25,11 +26,7 @@ interface MetricRow {
   decimals?: number;
 }
 
-const SEASON_IDS: SeasonId[] = ["2425", "2526", "2627"];
-
-function isSeasonId(v: string | null): v is SeasonId {
-  return v === "2425" || v === "2526" || v === "2627";
-}
+const SEASON_IDS: SeasonId[] = ["2223", "2324", "2425", "2526", "2627"];
 
 function getName(p: Player): string {
   return p.name || p.web_name || `Player #${p.id}`;
@@ -38,7 +35,9 @@ function getName(p: Player): string {
 function getOtherSeason(s: SeasonId): SeasonId {
   if (s === "2627") return "2526";
   if (s === "2526") return "2627";
-  return "2526";
+  if (s === "2425") return "2526";
+  if (s === "2324") return "2425";
+  return "2324";
 }
 
 function PlayerPicker({
@@ -147,9 +146,9 @@ function PlayerPicker({
             {label}
           </span>
 
-          {/* Per-slot Season Switcher (24/25 · 25/26 · 26/27) */}
+          {/* Per-slot Season Switcher (22/23 · 23/24 · 24/25 · 25/26 · 26/27) */}
           <div
-            className="inline-flex items-center rounded-lg border border-white/[0.08] bg-white/[0.04] p-0.5 text-[11px]"
+            className="inline-flex flex-wrap items-center rounded-lg border border-white/[0.08] bg-white/[0.04] p-0.5 text-[11px]"
             role="group"
             aria-label={`${label} season`}
           >
@@ -158,7 +157,7 @@ function PlayerPicker({
                 key={sid}
                 type="button"
                 onClick={() => onSeasonChange(sid)}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 font-semibold transition ${
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold transition sm:px-2 ${
                   seasonId === sid
                     ? `border ${activePillClass}`
                     : "border border-transparent text-slate-400 hover:text-white"
@@ -323,7 +322,9 @@ function PlayerPicker({
             <div className="absolute left-4 right-4 z-30 mt-2 max-h-72 overflow-x-hidden overflow-y-auto rounded-2xl border border-white/10 bg-slate-950 shadow-2xl sm:left-5 sm:right-5">
               {suggestions.length === 0 ? (
                 <div className="p-3.5 text-xs text-slate-400">
-                  No compatible players found in PL {SEASONS[seasonId].label}.
+                  {players.length === 0
+                    ? `Loading PL ${SEASONS[seasonId].label} archive...`
+                    : `No compatible players found in PL ${SEASONS[seasonId].label}.`}
                 </div>
               ) : (
                 suggestions.map((p) => (
@@ -369,28 +370,42 @@ function PlayerPicker({
 }
 
 function CompareContent() {
-  const { season: globalSeason, data: activeSeasonData } = useSeason();
+  const {
+    season: globalSeason,
+    data: activeSeasonData,
+    ensureSeasonLoaded,
+    loadedVersion,
+  } = useSeason();
   const searchParams = useSearchParams();
   const aParam = searchParams.get("a");
   const bParam = searchParams.get("b");
   const saParam = searchParams.get("sa");
   const sbParam = searchParams.get("sb");
 
-  const initialSeasonA: SeasonId = isSeasonId(saParam) ? saParam : globalSeason;
-  const initialSeasonB: SeasonId = isSeasonId(sbParam) ? sbParam : globalSeason;
+  const initialSeasonA: SeasonId = isValidSeasonId(saParam)
+    ? saParam
+    : globalSeason;
+  const initialSeasonB: SeasonId = isValidSeasonId(sbParam)
+    ? sbParam
+    : globalSeason;
 
   const [seasonA, setSeasonA] = useState<SeasonId>(initialSeasonA);
   const [seasonB, setSeasonB] = useState<SeasonId>(initialSeasonB);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // Re-evaluate when live 26/27 finishes hydrating into SeasonContext
+  // Hydrate Neon-backed seasons (22/23, 23/24, 26/27) whenever selected
+  useEffect(() => {
+    void ensureSeasonLoaded(seasonA);
+    void ensureSeasonLoaded(seasonB);
+  }, [seasonA, seasonB, ensureSeasonLoaded]);
+
   const dataA = useMemo(
     () => getSeasonData(seasonA),
-    [seasonA, activeSeasonData]
+    [seasonA, activeSeasonData, loadedVersion]
   );
   const dataB = useMemo(
     () => getSeasonData(seasonB),
-    [seasonB, activeSeasonData]
+    [seasonB, activeSeasonData, loadedVersion]
   );
 
   const [playerA, setPlayerA] = useState<Player | null>(() =>
@@ -440,19 +455,23 @@ function CompareContent() {
     }
   }, [aParam, bParam, dataA.players, dataB.players]);
 
-  function handleSeasonAChange(next: SeasonId) {
+  async function handleSeasonAChange(next: SeasonId) {
     if (next === seasonA) return;
+    const prevPlayer = playerA;
     setSeasonA(next);
-    if (playerA) {
-      setPlayerA(findMatchingPlayer(next, playerA) ?? null);
+    await ensureSeasonLoaded(next);
+    if (prevPlayer) {
+      setPlayerA(findMatchingPlayer(next, prevPlayer) ?? null);
     }
   }
 
-  function handleSeasonBChange(next: SeasonId) {
+  async function handleSeasonBChange(next: SeasonId) {
     if (next === seasonB) return;
+    const prevPlayer = playerB;
     setSeasonB(next);
-    if (playerB) {
-      setPlayerB(findMatchingPlayer(next, playerB) ?? null);
+    await ensureSeasonLoaded(next);
+    if (prevPlayer) {
+      setPlayerB(findMatchingPlayer(next, prevPlayer) ?? null);
     }
   }
 
@@ -461,7 +480,7 @@ function CompareContent() {
   const selfOtherMatch = useMemo(() => {
     if (!playerA) return null;
     return findMatchingPlayer(selfOtherSeason, playerA) ?? null;
-  }, [playerA, selfOtherSeason, activeSeasonData]);
+  }, [playerA, selfOtherSeason, activeSeasonData, loadedVersion]);
 
   function compareWithSelf() {
     if (!selfOtherMatch) return;
@@ -897,7 +916,7 @@ function CompareContent() {
           </h1>
           <p className="mt-1 text-sm text-slate-400">
             Compare any two compatible players — within the same season or
-            across 24/25, 25/26, and 26/27.
+            across 22/23 through 26/27.
           </p>
         </div>
 
@@ -980,8 +999,8 @@ function CompareContent() {
       {isExactSameSlot && (
         <div className="mt-6 rounded-3xl border border-amber-500/35 bg-amber-500/10 p-6 text-center text-sm text-amber-200">
           You selected the same player in the same season. Switch one
-          slot&apos;s season pill (24/25 ↔ 25/26 ↔ 26/27) to compare
-          season-over-season, or pick a different player.
+          slot&apos;s season pill (22/23 ↔ 26/27) to compare season-over-season,
+          or pick a different player.
         </div>
       )}
 
@@ -1281,8 +1300,8 @@ function CompareContent() {
       ) : !isGkOutfieldMismatch && !isExactSameSlot ? (
         <div className="mt-6 rounded-3xl border border-dashed border-white/10 p-10 text-center text-sm text-slate-400 sm:p-12">
           Select two compatible players above — from the same season or across
-          24/25, 25/26, and 26/27 — to compare portraits, radar overlays, and
-          per-90 profiles.
+          22/23 through 26/27 — to compare portraits, radar overlays, and per-90
+          profiles.
         </div>
       ) : null}
     </main>
