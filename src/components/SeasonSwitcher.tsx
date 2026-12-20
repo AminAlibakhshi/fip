@@ -11,10 +11,10 @@ import {
   type SeasonId,
 } from "@/lib/seasonData";
 
-const SEASON_ORDER: SeasonId[] = ["2425", "2526"];
+const SEASON_ORDER: SeasonId[] = ["2425", "2526", "2627"];
 
 function SeasonSwitcherInner() {
-  const { season, setSeason } = useSeason();
+  const { season, setSeason, currentGw } = useSeason();
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -81,20 +81,32 @@ function SeasonSwitcherInner() {
     >
       {SEASON_ORDER.map((id) => {
         const active = season === id;
+        const meta = SEASONS[id];
+        const title =
+          meta.isLive && currentGw
+            ? `Premier League ${meta.label} (Live · GW ${currentGw})`
+            : `Premier League ${meta.label}`;
+
         return (
           <button
             key={id}
             type="button"
             onClick={() => handleSwitch(id)}
-            className={`whitespace-nowrap rounded-md px-2 py-1 font-semibold transition cursor-pointer ${
+            className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 sm:px-2 py-1 font-semibold transition cursor-pointer ${
               active
                 ? "border border-emerald-500/40 bg-emerald-500/20 text-emerald-300"
                 : "border border-transparent text-slate-400 hover:text-white"
             }`}
-            title={`Premier League ${SEASONS[id].label}`}
+            title={title}
           >
-            <span className="hidden sm:inline">PL </span>
-            {SEASONS[id].shortLabel}
+            {meta.isLive && (
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"
+                aria-hidden="true"
+              />
+            )}
+            <span className="hidden md:inline">PL </span>
+            {meta.shortLabel}
           </button>
         );
       })}
@@ -106,7 +118,7 @@ export default function SeasonSwitcher() {
   return (
     <Suspense
       fallback={
-        <div className="h-7 w-[92px] sm:w-[118px] rounded-lg border border-white/[0.08] bg-white/[0.04]" />
+        <div className="h-7 w-[124px] sm:w-[162px] rounded-lg border border-white/[0.08] bg-white/[0.04]" />
       }
     >
       <SeasonSwitcherInner />

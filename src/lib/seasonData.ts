@@ -8,15 +8,16 @@ import similar2526 from "@/data/similar_players_pl_2526.json";
 import photos2526 from "@/data/player_photos_pl_2526.json";
 import roleMetrics2526 from "@/data/role_metrics_pl_2526.json";
 
-export type SeasonId = "2425" | "2526";
+export type SeasonId = "2425" | "2526" | "2627";
 
-export const DEFAULT_SEASON: SeasonId = "2526";
+export const DEFAULT_SEASON: SeasonId = "2627";
 
 export interface SeasonMeta {
   id: SeasonId;
   label: string;
   shortLabel: string;
   hasDefensiveStats: boolean;
+  isLive?: boolean;
 }
 
 export const SEASONS: Record<SeasonId, SeasonMeta> = {
@@ -32,7 +33,40 @@ export const SEASONS: Record<SeasonId, SeasonMeta> = {
     shortLabel: "25/26",
     hasDefensiveStats: true,
   },
+  "2627": {
+    id: "2627",
+    label: "2026/27",
+    shortLabel: "26/27",
+    hasDefensiveStats: true,
+    isLive: true,
+  },
 };
+
+export interface FplMetrics {
+  price: number;
+  ownership: number;
+  form: number;
+  total_points: number;
+  event_points: number;
+  points_per_game: number;
+  ep_next: number;
+  value_season: number;
+  xgi_per_m: number;
+  xgi_p90_per_m: number;
+  status: string;
+  chance_of_playing: number;
+  news: string;
+  transfers_in_event: number;
+  transfers_out_event: number;
+  net_transfers_event: number;
+  cost_change_event: number;
+  cost_change_start: number;
+  penalties_order: number | null;
+  corners_order: number | null;
+  freekicks_order: number | null;
+  ict_index: number;
+  bonus: number;
+}
 
 export interface Player {
   id: number;
@@ -64,6 +98,7 @@ export interface Player {
     xgi_p90?: number;
   } | null;
   source?: string;
+  fpl?: FplMetrics;
 }
 
 export interface RoleMetric {
@@ -118,6 +153,13 @@ export interface SeasonDataset {
   roleMetrics: Record<string, RoleMetric>;
 }
 
+const EMPTY_DATASET: SeasonDataset = {
+  players: [],
+  similar: {},
+  photos: {},
+  roleMetrics: {},
+};
+
 const DATASETS: Record<SeasonId, SeasonDataset> = {
   "2425": {
     players: players2425 as unknown as Player[],
@@ -131,10 +173,19 @@ const DATASETS: Record<SeasonId, SeasonDataset> = {
     photos: photos2526 as unknown as Record<string, string | number | { code?: string | number }>,
     roleMetrics: roleMetrics2526 as unknown as Record<string, RoleMetric>,
   },
+  "2627": EMPTY_DATASET,
 };
 
+export function registerSeasonData(season: SeasonId, dataset: SeasonDataset): void {
+  DATASETS[season] = dataset;
+}
+
+export function hasLoadedSeasonData(season: SeasonId): boolean {
+  return (DATASETS[season]?.players.length ?? 0) > 0;
+}
+
 export function getSeasonData(season: SeasonId): SeasonDataset {
-  return DATASETS[season] ?? DATASETS[DEFAULT_SEASON];
+  return DATASETS[season] ?? DATASETS["2526"];
 }
 
 export function normalizeName(name: string): string {
