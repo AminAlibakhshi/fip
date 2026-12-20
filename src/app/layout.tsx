@@ -12,7 +12,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "FIP — Football Intelligence Platform",
   description:
-    "Data-first football scouting, player profiles, club intelligence, and comparison powered by FDL.",
+    "Data-first football scouting, player profiles, club intelligence, FPL planner, and comparison powered by FDL.",
 };
 
 export default function RootLayout({
@@ -28,15 +28,15 @@ export default function RootLayout({
             <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.12),_transparent_70%)]" />
 
             <header className="sticky top-0 z-50 border-b border-white/[0.07] bg-[#070b12]/85 backdrop-blur-xl">
-              <div className="mx-auto max-w-6xl px-4 py-3">
+              <div className="mx-auto max-w-6xl px-4 py-2.5 sm:py-3">
                 {/* Top Bar */}
                 <div className="flex items-center justify-between gap-2 sm:gap-3">
                   <div className="flex min-w-0 items-center gap-6">
                     <Link
                       href="/"
-                      className="group flex shrink-0 items-center gap-2.5"
+                      className="group flex shrink-0 items-center gap-2 sm:gap-2.5"
                     >
-                      <FipLogo className="h-9 w-9 shrink-0 drop-shadow-[0_0_10px_rgba(16,185,129,0.22)] transition-transform duration-200 group-hover:scale-105" />
+                      <FipLogo className="h-8 w-8 shrink-0 sm:h-9 sm:w-9 drop-shadow-[0_0_10px_rgba(16,185,129,0.22)] transition-transform duration-200 group-hover:scale-105" />
                       <div className="leading-none">
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-base font-black tracking-tight text-white">

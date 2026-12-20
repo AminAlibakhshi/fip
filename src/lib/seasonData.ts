@@ -25,7 +25,7 @@ export const SEASONS: Record<SeasonId, SeasonMeta> = {
     id: "2425",
     label: "2024/25",
     shortLabel: "24/25",
-    hasDefensiveStats: false,
+    hasDefensiveStats: true,
   },
   "2526": {
     id: "2526",

@@ -23,9 +23,9 @@ interface SeasonContextValue {
 
 const SeasonContext = createContext<SeasonContextValue | null>(null);
 
-const STORAGE_KEY = "fip_season";
-const LIVE_CACHE_KEY = "fip_live_season_2627_v1";
-const LIVE_CACHE_TTL_MS = 5 * 60 * 1000;
+const STORAGE_KEY = "fip_season_v2";
+const LIVE_CACHE_KEY = "fip_live_season_2627_v2";
+const LIVE_CACHE_TTL_MS = 15 * 60 * 1000;
 
 interface CachedLivePayload {
   ts: number;
@@ -56,28 +56,28 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
+    let isFreshCache = false;
 
-    // 1. Check fast sessionStorage cache first
+    // 1. Instant hydrate from localStorage (0ms load on localhost & returning visits)
     try {
-      const raw = window.sessionStorage.getItem(LIVE_CACHE_KEY);
+      const raw = window.localStorage.getItem(LIVE_CACHE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as CachedLivePayload;
-        if (
-          parsed?.dataset?.players?.length > 0 &&
-          Date.now() - parsed.ts < LIVE_CACHE_TTL_MS
-        ) {
+        if (parsed?.dataset?.players?.length > 0) {
           registerSeasonData("2627", parsed.dataset);
           setLiveData2627(parsed.dataset);
           setCurrentGw(parsed.currentGw ?? null);
           setIsLoadingLive(false);
-          return;
+          isFreshCache = Date.now() - parsed.ts < LIVE_CACHE_TTL_MS;
         }
       }
     } catch {
       // Ignore cache parse errors
     }
 
-    // 2. Fetch fresh PL 26/27 dataset from Neon API
+    if (isFreshCache) return;
+
+    // 2. Fetch fresh PL 26/27 dataset from Neon API (silent background refresh if cached)
     async function loadLiveSeason() {
       try {
         const res = await fetch("/api/db/season/2627");
@@ -103,7 +103,7 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
             currentGw: gw,
             dataset,
           };
-          window.sessionStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(payload));
+          window.localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(payload));
         } catch {
           // Ignore quota errors
         }

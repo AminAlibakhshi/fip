@@ -1,16 +1,28 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Explore", mobileLabel: "Explore" },
-  { href: "/clubs", label: "Clubs", mobileLabel: "Clubs" },
-  { href: "/compare", label: "Compare", mobileLabel: "Compare" },
-  { href: "/scout", label: "Smart Scout", mobileLabel: "Scout" },
-  { href: "/fpl", label: "FPL Hub", mobileLabel: "FPL" },
-  { href: "/guide", label: "Guide", mobileLabel: "Guide" },
+const DESKTOP_NAV_ITEMS = [
+  { href: "/", label: "Explore" },
+  { href: "/clubs", label: "Clubs" },
+  { href: "/compare", label: "Compare" },
+  { href: "/scout", label: "Smart Scout" },
+  { href: "/fpl", label: "FPL Hub" },
+  { href: "/guide", label: "Guide" },
+];
+
+const MOBILE_PRIMARY_ITEMS = [
+  { href: "/", label: "Explore" },
+  { href: "/compare", label: "Compare" },
+  { href: "/scout", label: "Scout" },
+  { href: "/fpl", label: "FPL" },
+];
+
+const MOBILE_MORE_ITEMS = [
+  { href: "/clubs", label: "Clubs" },
+  { href: "/guide", label: "Guide & Methodology" },
 ];
 
 function isRouteActive(pathname: string | null, href: string): boolean {
@@ -24,7 +36,7 @@ function isRouteActive(pathname: string | null, href: string): boolean {
 function DesktopNavList({ pathname }: { pathname: string | null }) {
   return (
     <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
-      {NAV_ITEMS.map((item) => {
+      {DESKTOP_NAV_ITEMS.map((item) => {
         const active = isRouteActive(pathname, item.href);
         return (
           <Link
@@ -46,26 +58,85 @@ function DesktopNavList({ pathname }: { pathname: string | null }) {
 }
 
 function MobileNavList({ pathname }: { pathname: string | null }) {
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const isMoreActive = MOBILE_MORE_ITEMS.some((item) =>
+    isRouteActive(pathname, item.href)
+  );
+
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [pathname]);
+
   return (
-    <nav className="mt-2 grid grid-cols-6 gap-1 border-t border-white/[0.06] pt-2 text-center text-[10px] font-semibold tracking-tight sm:text-xs md:hidden">
-      {NAV_ITEMS.map((item) => {
-        const active = isRouteActive(pathname, item.href);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={`truncate rounded-lg border px-0.5 py-1.5 transition ${
-              active
-                ? "border-emerald-500/45 bg-emerald-500/20 font-bold text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.15)]"
-                : "border-transparent bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white"
-            }`}
+    <div className="md:hidden">
+      <nav className="mt-2 grid grid-cols-5 gap-1.5 border-t border-white/[0.06] pt-2 text-center text-[11px] font-semibold">
+        {MOBILE_PRIMARY_ITEMS.map((item) => {
+          const active = isRouteActive(pathname, item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`rounded-lg border py-1.5 transition ${
+                active
+                  ? "border-emerald-500/45 bg-emerald-500/20 font-bold text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.15)]"
+                  : "border-transparent bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white"
+              }`}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={() => setMoreOpen((v) => !v)}
+          aria-expanded={moreOpen}
+          className={`inline-flex cursor-pointer items-center justify-center gap-0.5 rounded-lg border py-1.5 transition ${
+            isMoreActive || moreOpen
+              ? "border-emerald-500/45 bg-emerald-500/20 font-bold text-emerald-300"
+              : "border-transparent bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white"
+          }`}
+        >
+          <span>More</span>
+          <svg
+            className={`h-3 w-3 transition-transform ${moreOpen ? "rotate-180" : ""}`}
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
           >
-            {item.mobileLabel}
-          </Link>
-        );
-      })}
-    </nav>
+            <path
+              fillRule="evenodd"
+              d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </button>
+      </nav>
+
+      {moreOpen && (
+        <div className="mt-1.5 grid grid-cols-2 gap-1.5 rounded-xl border border-white/[0.08] bg-slate-900/95 p-1.5 text-center text-xs font-semibold shadow-lg">
+          {MOBILE_MORE_ITEMS.map((item) => {
+            const active = isRouteActive(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMoreOpen(false)}
+                className={`rounded-lg border py-2 transition ${
+                  active
+                    ? "border-emerald-500/45 bg-emerald-500/20 font-bold text-emerald-300"
+                    : "border-transparent bg-white/[0.03] text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 
