@@ -42,6 +42,17 @@ export const SEASONS: Record<SeasonId, SeasonMeta> = {
   },
 };
 
+export interface NextFixture {
+  gw: number;
+  opp: string;
+  is_home: boolean;
+  fdr: number;
+  opp_last5?: string;
+  opp_pts5?: number;
+  opp_gf5?: number;
+  opp_ga5?: number;
+}
+
 export interface FplMetrics {
   price: number;
   ownership: number;
@@ -66,6 +77,12 @@ export interface FplMetrics {
   freekicks_order: number | null;
   ict_index: number;
   bonus: number;
+  team_last5?: string;
+  team_pts5?: number;
+  team_gf5?: number;
+  team_ga5?: number;
+  next_gw?: number;
+  next_fixtures?: NextFixture[];
 }
 
 export interface Player {

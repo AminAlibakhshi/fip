@@ -4,7 +4,8 @@ import { neon } from "@neondatabase/serverless";
 
 const SEASON_ID = "2627";
 const FPL_URL = "https://fantasy.premierleague.com/api/bootstrap-static/";
-const MIN_PCT_MINUTES = 270; // 3 full matches minimum for percentile & similarity pools
+const FPL_FIXTURES_URL = "https://fantasy.premierleague.com/api/fixtures/";
+const MIN_PCT_MINUTES = 270;
 const POS_MAP = { 1: "GK", 2: "DEF", 3: "MID", 4: "FWD" };
 
 function loadDatabaseUrl() {
@@ -70,23 +71,104 @@ async function main() {
   const databaseUrl = loadDatabaseUrl();
   const sql = neon(databaseUrl);
 
-  console.log(`Fetching live FPL data from ${FPL_URL}...`);
-  const res = await fetch(FPL_URL, {
-    headers: { "User-Agent": "FIP-FDL-Sync/1.0" },
-  });
-  if (!res.ok) throw new Error(`FPL API HTTP ${res.status}`);
-  const data = await res.json();
+  console.log("Fetching live FPL bootstrap-static & fixtures...");
+  const [bootRes, fixRes] = await Promise.all([
+    fetch(FPL_URL, { headers: { "User-Agent": "FIP-FDL-Sync/1.0" } }),
+    fetch(FPL_FIXTURES_URL, { headers: { "User-Agent": "FIP-FDL-Sync/1.0" } }),
+  ]);
+  if (!bootRes.ok) throw new Error(`FPL bootstrap HTTP ${bootRes.status}`);
+  if (!fixRes.ok) throw new Error(`FPL fixtures HTTP ${fixRes.status}`);
+
+  const [data, fixtures] = await Promise.all([bootRes.json(), fixRes.json()]);
 
   const teamsById = new Map(data.teams.map((t) => [t.id, t.name]));
+  const teamShortById = new Map(data.teams.map((t) => [t.id, t.short_name]));
+
   const currentEvent =
     data.events.find((e) => e.is_current) ||
     data.events.filter((e) => e.finished).at(-1) ||
     null;
+  const nextEvent = data.events.find((e) => e.is_next) || null;
   const currentGw = currentEvent ? currentEvent.id : null;
+  const nextGw = nextEvent ? nextEvent.id : currentGw ? currentGw + 1 : 1;
 
-  console.log(`Loaded ${data.elements.length} players | Current GW: ${currentGw ?? "N/A"}`);
+  // Build real Last-5-Match form per team from finished fixtures
+  const teamHistory = new Map();
+  for (const t of data.teams) teamHistory.set(t.id, []);
 
-  // 1. Ensure schema columns exist (safe & idempotent)
+  const finished = fixtures
+    .filter((f) => f.finished && f.team_h_score != null && f.team_a_score != null)
+    .sort((a, b) => (a.event || 0) - (b.event || 0) || a.id - b.id);
+
+  for (const f of finished) {
+    const hs = Number(f.team_h_score);
+    const as = Number(f.team_a_score);
+    const hRes = hs > as ? "W" : hs === as ? "D" : "L";
+    const aRes = as > hs ? "W" : as === hs ? "D" : "L";
+    const hPts = hs > as ? 3 : hs === as ? 1 : 0;
+    const aPts = as > hs ? 3 : as === hs ? 1 : 0;
+
+    teamHistory.get(f.team_h)?.push({ res: hRes, pts: hPts, gf: hs, ga: as });
+    teamHistory.get(f.team_a)?.push({ res: aRes, pts: aPts, gf: as, ga: hs });
+  }
+
+  const teamFormMap = new Map();
+  for (const [teamId, hist] of teamHistory.entries()) {
+    const last5 = hist.slice(-5);
+    teamFormMap.set(teamId, {
+      last5: last5.map((m) => m.res).join(""),
+      pts5: last5.reduce((s, m) => s + m.pts, 0),
+      gf5: last5.reduce((s, m) => s + m.gf, 0),
+      ga5: last5.reduce((s, m) => s + m.ga, 0),
+      played5: last5.length,
+    });
+  }
+
+  // Build upcoming 5 fixtures per team with opponent's real Last-5 form
+  const teamFixtures = new Map();
+  for (const t of data.teams) teamFixtures.set(t.id, []);
+
+  const upcoming = fixtures
+    .filter((f) => !f.finished && f.event != null && f.event >= nextGw)
+    .sort((a, b) => a.event - b.event || a.id - b.id);
+
+  for (const f of upcoming) {
+    const hList = teamFixtures.get(f.team_h);
+    const awayForm = teamFormMap.get(f.team_a) || { last5: "", pts5: 7, gf5: 6, ga5: 6 };
+    if (hList && hList.length < 5) {
+      hList.push({
+        gw: Number(f.event),
+        opp: teamShortById.get(f.team_a) || "OPP",
+        is_home: true,
+        fdr: Number(f.team_h_difficulty) || 3,
+        opp_last5: awayForm.last5,
+        opp_pts5: awayForm.pts5,
+        opp_gf5: awayForm.gf5,
+        opp_ga5: awayForm.ga5,
+      });
+    }
+
+    const aList = teamFixtures.get(f.team_a);
+    const homeForm = teamFormMap.get(f.team_h) || { last5: "", pts5: 7, gf5: 6, ga5: 6 };
+    if (aList && aList.length < 5) {
+      aList.push({
+        gw: Number(f.event),
+        opp: teamShortById.get(f.team_h) || "OPP",
+        is_home: false,
+        fdr: Number(f.team_a_difficulty) || 3,
+        opp_last5: homeForm.last5,
+        opp_pts5: homeForm.pts5,
+        opp_gf5: homeForm.gf5,
+        opp_ga5: homeForm.ga5,
+      });
+    }
+  }
+
+  console.log(
+    `Loaded ${data.elements.length} players | Finished matches: ${finished.length} | Current GW: ${currentGw ?? "N/A"} | Next GW: ${nextGw}`
+  );
+
+  // 1. Ensure schema columns exist
   await sql`ALTER TABLE seasons ADD COLUMN IF NOT EXISTS current_gw INTEGER`;
   await sql`ALTER TABLE seasons ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW()`;
   await sql`ALTER TABLE player_season_stats ADD COLUMN IF NOT EXISTS fpl_metrics JSONB DEFAULT '{}'::jsonb`;
@@ -126,6 +208,7 @@ async function main() {
       xgi_p90: n90 > 0 ? r2(xgi / n90) : 0,
     };
 
+    const defconP90 = n90 > 0 ? r2(defCon / n90) : 0;
     const rolePer90 = {
       saves_p90: n90 > 0 ? r2(saves / n90) : 0,
       goals_conceded_p90: n90 > 0 ? r2(goalsConceded / n90) : 0,
@@ -136,10 +219,13 @@ async function main() {
       tackles_p90: n90 > 0 ? r2(tackles / n90) : 0,
       recoveries_p90: n90 > 0 ? r2(recoveries / n90) : 0,
       cbi_p90: n90 > 0 ? r2(cbi / n90) : 0,
-      defensive_contribution_p90: n90 > 0 ? r2(defCon / n90) : 0,
+      defcon_p90: defconP90,
+      defensive_contribution_p90: defconP90,
     };
 
     const price = r1((Number(el.now_cost) || 0) / 10);
+    const ownTeamForm = teamFormMap.get(el.team) || { last5: "", pts5: 7, gf5: 6, ga5: 6 };
+
     const fplMetrics = {
       price,
       ownership: r1(parseFloat(el.selected_by_percent) || 0),
@@ -164,6 +250,12 @@ async function main() {
       freekicks_order: el.direct_freekicks_order ?? null,
       ict_index: r1(parseFloat(el.ict_index) || 0),
       bonus: Number(el.bonus) || 0,
+      team_last5: ownTeamForm.last5,
+      team_pts5: ownTeamForm.pts5,
+      team_gf5: ownTeamForm.gf5,
+      team_ga5: ownTeamForm.ga5,
+      next_gw: nextGw,
+      next_fixtures: teamFixtures.get(el.team) || [],
     };
 
     const fullName = `${el.first_name || ""} ${el.second_name || ""}`.trim() || el.web_name;
@@ -211,7 +303,7 @@ async function main() {
     };
   });
 
-  // 3. Compute within-position percentiles for players >= MIN_PCT_MINUTES
+  // 3. Compute within-position percentiles
   const mainKeys = ["goals_p90", "assists_p90", "xg_p90", "xa_p90", "xgi_p90"];
   const roleKeys = [
     ["saves_p90", false],
@@ -223,7 +315,7 @@ async function main() {
     ["tackles_p90", false],
     ["recoveries_p90", false],
     ["cbi_p90", false],
-    ["defensive_contribution_p90", false],
+    ["defcon_p90", false],
   ];
 
   for (const pos of ["GK", "DEF", "MID", "FWD"]) {
@@ -252,7 +344,7 @@ async function main() {
     }
   }
 
-  // 4. Compute top-6 similar players per position (minutes >= MIN_PCT_MINUTES)
+  // 4. Compute top-6 similar players per position
   const similarities = [];
   for (const pos of ["GK", "DEF", "MID", "FWD"]) {
     const pool = players.filter((p) => p.position === pos && p.minutes >= MIN_PCT_MINUTES);
@@ -275,7 +367,7 @@ async function main() {
             p.role_metrics.percentiles.tackles_p90,
             p.role_metrics.percentiles.recoveries_p90,
             p.role_metrics.percentiles.cbi_p90,
-            p.role_metrics.percentiles.defensive_contribution_p90,
+            p.role_metrics.percentiles.defcon_p90,
             p.role_metrics.percentiles.bps_p90,
           ]
     );
@@ -290,8 +382,7 @@ async function main() {
         });
       }
       scored.sort((a, b) => b.similarity - a.similarity);
-      const top6 = scored.slice(0, 6);
-      top6.forEach((item, idx) => {
+      scored.slice(0, 6).forEach((item, idx) => {
         similarities.push({
           player_id: pool[i].player_id,
           similar_player_id: item.similar_player_id,
@@ -315,7 +406,7 @@ async function main() {
       updated_at = NOW()
   `;
 
-  // 6. Batch upsert players & stats (chunks of 100)
+  // 6. Batch upsert players & stats
   const CHUNK = 100;
   for (let i = 0; i < players.length; i += CHUNK) {
     const batch = players.slice(i, i + CHUNK);
@@ -379,7 +470,7 @@ async function main() {
     `;
   }
 
-  // 7. Refresh similarities for 2627 cleanly
+  // 7. Refresh similarities for 2627
   await sql`DELETE FROM player_similarities WHERE season_id = ${SEASON_ID}`;
   const SIM_CHUNK = 250;
   for (let i = 0; i < similarities.length; i += SIM_CHUNK) {
@@ -401,7 +492,7 @@ async function main() {
 
   const ms = Date.now() - start;
   console.log(
-    `✅ Synced PL 26/27 (GW ${currentGw}) -> ${players.length} players, ${similarities.length} similarities in ${ms}ms`
+    `✅ Synced PL 26/27 (GW ${currentGw}, Next GW ${nextGw}) -> ${players.length} players + opponent L5 form in ${ms}ms`
   );
 }
 

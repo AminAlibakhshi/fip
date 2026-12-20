@@ -10,9 +10,16 @@ import type { Player } from "@/lib/seasonData";
 
 type PlayerPos = "GK" | "DEF" | "MID" | "FWD";
 type PositionFilter = "ALL" | PlayerPos;
+type MaxPriceFilter = "ALL" | "6" | "8" | "10";
 type SortKey =
   | "minutes"
   | "bps_p90"
+  | "fpl_points"
+  | "fpl_form"
+  | "fpl_value"
+  | "fpl_ownership"
+  | "fpl_price_desc"
+  | "fpl_price_asc"
   | "xgi_p90"
   | "xg_p90"
   | "xa_p90"
@@ -28,11 +35,20 @@ type SortKey =
   | "goals_prevented"
   | "saves_p90";
 
-const DEF_ONLY_2526_SORTS: SortKey[] = [
+const DEF_ONLY_SORTS: SortKey[] = [
   "defcon_p90",
   "tackles_p90",
   "recoveries_p90",
   "cbi_p90",
+];
+
+const FPL_ONLY_SORTS: SortKey[] = [
+  "fpl_points",
+  "fpl_form",
+  "fpl_value",
+  "fpl_ownership",
+  "fpl_price_desc",
+  "fpl_price_asc",
 ];
 
 const POSITIONS: PositionFilter[] = ["ALL", "GK", "DEF", "MID", "FWD"];
@@ -47,6 +63,36 @@ const SORT_RULES: Record<
     note: null,
   },
   bps_p90: {
+    allowed: ["GK", "DEF", "MID", "FWD"],
+    defaultPos: "ALL",
+    note: null,
+  },
+  fpl_points: {
+    allowed: ["GK", "DEF", "MID", "FWD"],
+    defaultPos: "ALL",
+    note: null,
+  },
+  fpl_form: {
+    allowed: ["GK", "DEF", "MID", "FWD"],
+    defaultPos: "ALL",
+    note: null,
+  },
+  fpl_value: {
+    allowed: ["DEF", "MID", "FWD"],
+    defaultPos: "ALL",
+    note: "FPL attacking value (Outfield only)",
+  },
+  fpl_ownership: {
+    allowed: ["GK", "DEF", "MID", "FWD"],
+    defaultPos: "ALL",
+    note: null,
+  },
+  fpl_price_desc: {
+    allowed: ["GK", "DEF", "MID", "FWD"],
+    defaultPos: "ALL",
+    note: null,
+  },
+  fpl_price_asc: {
     allowed: ["GK", "DEF", "MID", "FWD"],
     defaultPos: "ALL",
     note: null,
@@ -127,8 +173,28 @@ function getName(p: Player): string {
   return p.name || p.web_name || `Player #${p.id}`;
 }
 
+function getStatusBadge(status: string, chance: number): { label: string; cls: string } | null {
+  if (status === "a") return null;
+  if (status === "d") {
+    return {
+      label: chance < 100 ? `Doubt ${chance}%` : "Doubt",
+      cls: "border-amber-500/35 bg-amber-500/15 text-amber-300",
+    };
+  }
+  if (status === "s") {
+    return {
+      label: "Susp",
+      cls: "border-rose-500/35 bg-rose-500/15 text-rose-300",
+    };
+  }
+  return {
+    label: status === "i" ? "Injured" : "Out",
+    cls: "border-rose-500/35 bg-rose-500/15 text-rose-300",
+  };
+}
+
 export default function HomePage() {
-  const { season, seasonMeta, data } = useSeason();
+  const { season, seasonMeta, data, currentGw } = useSeason();
   const [search, setSearch] = useState("");
   const [club, setClub] = useState("ALL");
   const [position, setPosition] = useState<PositionFilter>("ALL");
@@ -136,8 +202,15 @@ export default function HomePage() {
   const [sortBy, setSortBy] = useState<SortKey>("minutes");
   const [visibleCount, setVisibleCount] = useState(24);
 
+  // FPL Intelligence Filters (active on live seasons with fpl metrics)
+  const [differentialsOnly, setDifferentialsOnly] = useState(false);
+  const [availableOnly, setAvailableOnly] = useState(false);
+  const [setPiecesOnly, setSetPiecesOnly] = useState(false);
+  const [maxPrice, setMaxPrice] = useState<MaxPriceFilter>("ALL");
+
   const players = data.players;
   const roleMap = data.roleMetrics;
+  const hasFplData = useMemo(() => players.some((p) => Boolean(p.fpl)), [players]);
 
   const clubs = useMemo(
     () => Array.from(new Set(players.map((p) => p.team))).sort(),
@@ -151,11 +224,24 @@ export default function HomePage() {
   }, [club, clubs]);
 
   useEffect(() => {
-    if (!seasonMeta.hasDefensiveStats && DEF_ONLY_2526_SORTS.includes(sortBy)) {
+    if (!seasonMeta.hasDefensiveStats && DEF_ONLY_SORTS.includes(sortBy)) {
       setSortBy("minutes");
       setPosition("ALL");
     }
   }, [seasonMeta.hasDefensiveStats, sortBy]);
+
+  useEffect(() => {
+    if (!hasFplData && FPL_ONLY_SORTS.includes(sortBy)) {
+      setSortBy("minutes");
+      setPosition("ALL");
+    }
+    if (!hasFplData) {
+      setDifferentialsOnly(false);
+      setAvailableOnly(false);
+      setSetPiecesOnly(false);
+      setMaxPrice("ALL");
+    }
+  }, [hasFplData, sortBy]);
 
   useEffect(() => {
     setVisibleCount(24);
@@ -187,12 +273,29 @@ export default function HomePage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const maxPriceNum = maxPrice === "ALL" ? null : Number(maxPrice);
+
     return players
       .filter((p) => {
         if (!rule.allowed.includes(p.position)) return false;
         if (position !== "ALL" && p.position !== position) return false;
         if (club !== "ALL" && p.team !== club) return false;
         if (min600 && p.minutes < 600) return false;
+
+        if (hasFplData && p.fpl) {
+          if (differentialsOnly && p.fpl.ownership > 10) return false;
+          if (availableOnly && p.fpl.status !== "a") return false;
+          if (
+            setPiecesOnly &&
+            p.fpl.penalties_order !== 1 &&
+            p.fpl.corners_order !== 1 &&
+            p.fpl.freekicks_order !== 1
+          ) {
+            return false;
+          }
+          if (maxPriceNum !== null && p.fpl.price > maxPriceNum) return false;
+        }
+
         if (
           q &&
           !getName(p).toLowerCase().includes(q) &&
@@ -211,6 +314,18 @@ export default function HomePage() {
             return b.minutes - a.minutes;
           case "bps_p90":
             return (rb?.per90.bps_p90 ?? 0) - (ra?.per90.bps_p90 ?? 0);
+          case "fpl_points":
+            return (b.fpl?.total_points ?? 0) - (a.fpl?.total_points ?? 0);
+          case "fpl_form":
+            return (b.fpl?.form ?? 0) - (a.fpl?.form ?? 0);
+          case "fpl_value":
+            return (b.fpl?.xgi_per_m ?? 0) - (a.fpl?.xgi_per_m ?? 0);
+          case "fpl_ownership":
+            return (b.fpl?.ownership ?? 0) - (a.fpl?.ownership ?? 0);
+          case "fpl_price_desc":
+            return (b.fpl?.price ?? 0) - (a.fpl?.price ?? 0);
+          case "fpl_price_asc":
+            return (a.fpl?.price ?? 99) - (b.fpl?.price ?? 99);
           case "xgi_p90":
             return b.per90.xgi_p90 - a.per90.xgi_p90;
           case "xg_p90":
@@ -249,7 +364,21 @@ export default function HomePage() {
             return (rb?.per90.saves_p90 ?? 0) - (ra?.per90.saves_p90 ?? 0);
         }
       });
-  }, [players, roleMap, search, club, position, min600, sortBy, rule.allowed]);
+  }, [
+    players,
+    roleMap,
+    search,
+    club,
+    position,
+    min600,
+    sortBy,
+    rule.allowed,
+    hasFplData,
+    differentialsOnly,
+    availableOnly,
+    setPiecesOnly,
+    maxPrice,
+  ]);
 
   const shown = filtered.slice(0, visibleCount);
 
@@ -262,9 +391,20 @@ export default function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
               Premier League {seasonMeta.label} · Player Database
             </p>
+            {seasonMeta.isLive && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Live{currentGw ? ` · GW ${currentGw}` : ""}
+              </span>
+            )}
             {seasonMeta.hasDefensiveStats && (
               <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
                 + Tackles · Recoveries · CBI
+              </span>
+            )}
+            {hasFplData && (
+              <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                + FPL Intelligence
               </span>
             )}
           </div>
@@ -272,9 +412,9 @@ export default function HomePage() {
             Scout Players by Real Output
           </h1>
           <p className="mt-2 max-w-xl text-sm text-slate-400">
-            Filter, rank, and inspect {players.length} Premier League players
-            with role-aware metrics, positional percentiles, and radar
-            comparisons.
+            Filter, rank, and inspect {players.length.toLocaleString("en-US")}{" "}
+            Premier League players with role-aware metrics, positional
+            percentiles, and radar comparisons.
           </p>
         </div>
 
@@ -338,6 +478,16 @@ export default function HomePage() {
                 <option value="minutes">Sort: Minutes Played</option>
                 <option value="bps_p90">Sort: Overall Impact (BPS / 90)</option>
               </optgroup>
+              {hasFplData && (
+                <optgroup label={`FPL Intelligence (${seasonMeta.label})`}>
+                  <option value="fpl_points">Sort: FPL Total Points</option>
+                  <option value="fpl_form">Sort: FPL Form (Recent)</option>
+                  <option value="fpl_value">Sort: FPL Value (xGI / £m)</option>
+                  <option value="fpl_ownership">Sort: Ownership %</option>
+                  <option value="fpl_price_desc">Sort: Price (High → Low)</option>
+                  <option value="fpl_price_asc">Sort: Budget Picks (Low → High)</option>
+                </optgroup>
+              )}
               <optgroup label="Attacking & Creative (Outfield)">
                 <option value="xgi_p90">Sort: xGI / 90</option>
                 <option value="xg_p90">Sort: xG / 90</option>
@@ -346,7 +496,7 @@ export default function HomePage() {
                 <option value="assists">Sort: Assists</option>
               </optgroup>
               {seasonMeta.hasDefensiveStats && (
-                <optgroup label="Real Defensive Actions (2025/26)">
+                <optgroup label={`Real Defensive Actions (${seasonMeta.label})`}>
                   <option value="defcon_p90">Sort: Defensive Contrib / 90</option>
                   <option value="tackles_p90">Sort: Tackles / 90</option>
                   <option value="recoveries_p90">Sort: Recoveries / 90</option>
@@ -366,6 +516,7 @@ export default function HomePage() {
           </div>
         </div>
 
+        {/* Positions & Minutes Row */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {POSITIONS.map((pos) => {
@@ -427,11 +578,99 @@ export default function HomePage() {
               600+ mins only
             </label>
             <span>
-              Showing <strong className="text-white">{filtered.length}</strong>{" "}
+              Showing{" "}
+              <strong className="text-white">
+                {filtered.length.toLocaleString("en-US")}
+              </strong>{" "}
               players
             </span>
           </div>
         </div>
+
+        {/* FPL Quick Filter Row (Live 26/27 only) */}
+        {hasFplData && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">
+              FPL Filters:
+            </span>
+
+            <button
+              type="button"
+              onClick={() => {
+                setDifferentialsOnly((v) => !v);
+                setVisibleCount(24);
+              }}
+              className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                differentialsOnly
+                  ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
+                  : "border-white/[0.08] bg-white/[0.03] text-slate-300 hover:border-white/20 hover:text-white"
+              }`}
+            >
+              Differentials (≤10%)
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAvailableOnly((v) => !v);
+                setVisibleCount(24);
+              }}
+              className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                availableOnly
+                  ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
+                  : "border-white/[0.08] bg-white/[0.03] text-slate-300 hover:border-white/20 hover:text-white"
+              }`}
+            >
+              Available Only
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSetPiecesOnly((v) => !v);
+                setVisibleCount(24);
+              }}
+              className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                setPiecesOnly
+                  ? "border-sky-400/50 bg-sky-500/20 text-sky-200"
+                  : "border-white/[0.08] bg-white/[0.03] text-slate-300 hover:border-white/20 hover:text-white"
+              }`}
+            >
+              Set-Piece Takers
+            </button>
+
+            <select
+              value={maxPrice}
+              onChange={(e) => {
+                setMaxPrice(e.target.value as MaxPriceFilter);
+                setVisibleCount(24);
+              }}
+              aria-label="Filter by maximum FPL price"
+              className="rounded-lg border border-white/[0.08] bg-slate-950/90 px-2.5 py-1 text-xs font-semibold text-slate-200 focus:border-emerald-500 focus:outline-none"
+            >
+              <option value="ALL">Max Price: Any</option>
+              <option value="6">Max Price: ≤ £6.0m</option>
+              <option value="8">Max Price: ≤ £8.0m</option>
+              <option value="10">Max Price: ≤ £10.0m</option>
+            </select>
+
+            {(differentialsOnly || availableOnly || setPiecesOnly || maxPrice !== "ALL") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDifferentialsOnly(false);
+                  setAvailableOnly(false);
+                  setSetPiecesOnly(false);
+                  setMaxPrice("ALL");
+                  setVisibleCount(24);
+                }}
+                className="cursor-pointer text-[11px] font-semibold text-slate-400 underline hover:text-white"
+              >
+                Clear FPL
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
       {/* Player Grid */}
@@ -439,6 +678,10 @@ export default function HomePage() {
         {shown.map((player) => {
           const accent = getClubAccent(player.team);
           const role = roleMap[String(player.id)];
+          const fpl = player.fpl;
+          const statusBadge = fpl
+            ? getStatusBadge(fpl.status, fpl.chance_of_playing)
+            : null;
 
           return (
             <div
@@ -469,6 +712,14 @@ export default function HomePage() {
                       <span className="truncate text-xs text-slate-400">
                         {player.team}
                       </span>
+                      {statusBadge && (
+                        <span
+                          title={fpl?.news || statusBadge.label}
+                          className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-bold ${statusBadge.cls}`}
+                        >
+                          {statusBadge.label}
+                        </span>
+                      )}
                     </div>
                     <h2 className="mt-1 truncate text-base font-bold text-white transition group-hover:text-emerald-300">
                       {getName(player)}
@@ -600,6 +851,48 @@ export default function HomePage() {
                     </div>
                   </div>
                 )}
+
+                {/* Compact FPL Intelligence Strip (Live 26/27) */}
+                {fpl && (
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-2.5 py-1.5 text-[11px] tabular-nums">
+                    <div className="flex flex-wrap items-center gap-2 text-slate-300">
+                      <span className="font-bold text-amber-300">
+                        £{fpl.price.toFixed(1)}m
+                      </span>
+                      <span className="text-slate-400">
+                        {fpl.ownership.toFixed(1)}%
+                      </span>
+                      <span className="text-slate-400">
+                        Form <strong className="text-white">{fpl.form.toFixed(1)}</strong>
+                      </span>
+                      <span className="text-slate-400">
+                        <strong className="text-emerald-300">{fpl.total_points}</strong> pts
+                      </span>
+                    </div>
+
+                    {(fpl.penalties_order === 1 ||
+                      fpl.corners_order === 1 ||
+                      fpl.freekicks_order === 1) && (
+                      <div className="flex items-center gap-1">
+                        {fpl.penalties_order === 1 && (
+                          <span className="rounded bg-emerald-500/20 px-1 py-0.5 text-[9px] font-bold text-emerald-300">
+                            PEN
+                          </span>
+                        )}
+                        {fpl.corners_order === 1 && (
+                          <span className="rounded bg-sky-500/20 px-1 py-0.5 text-[9px] font-bold text-sky-300">
+                            CK
+                          </span>
+                        )}
+                        {fpl.freekicks_order === 1 && (
+                          <span className="rounded bg-amber-500/20 px-1 py-0.5 text-[9px] font-bold text-amber-300">
+                            FK
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
               </Link>
             </div>
           );
@@ -613,7 +906,8 @@ export default function HomePage() {
             onClick={() => setVisibleCount((c) => c + 24)}
             className="cursor-pointer rounded-xl border border-white/10 bg-white/[0.04] px-6 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:bg-white/[0.08]"
           >
-            Load More ({filtered.length - visibleCount} remaining)
+            Load More ({(filtered.length - visibleCount).toLocaleString("en-US")}{" "}
+            remaining)
           </button>
         </div>
       )}

@@ -1,0 +1,634 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useSeason } from "@/components/SeasonContext";
+import PlayerAvatar from "@/components/PlayerAvatar";
+import { WatchlistButton } from "@/components/WatchlistButton";
+import { getClubAccent } from "@/components/clubTheme";
+import {
+  buildFplPlanner,
+  type FplPos,
+  type HorizonMode,
+  type PlannerMode,
+  type ScoredFplPlayer,
+} from "@/lib/fplEngine";
+import type { NextFixture } from "@/lib/seasonData";
+
+type DetailTab = "positions" | "captains" | "differentials";
+
+function fdrPillClass(fdr: number): string {
+  if (fdr <= 2) return "border-emerald-500/40 bg-emerald-500/20 text-emerald-300";
+  if (fdr === 3) return "border-slate-500/35 bg-slate-800/80 text-slate-200";
+  if (fdr === 4) return "border-amber-500/40 bg-amber-500/20 text-amber-300";
+  return "border-rose-500/40 bg-rose-500/20 text-rose-300";
+}
+
+function FormDots({ last5 }: { last5?: string }) {
+  if (!last5) return null;
+  return (
+    <span className="inline-flex items-center gap-0.5" title={`Last 5: ${last5}`}>
+      {last5.split("").map((ch, idx) => {
+        const cls =
+          ch === "W"
+            ? "bg-emerald-500/25 text-emerald-300 border-emerald-500/40"
+            : ch === "D"
+              ? "bg-amber-500/20 text-amber-300 border-amber-500/35"
+              : "bg-rose-500/20 text-rose-300 border-rose-500/40";
+        return (
+          <span
+            key={idx}
+            className={`inline-flex h-4 w-4 items-center justify-center rounded border text-[9px] font-bold ${cls}`}
+          >
+            {ch}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+function FixtureTicker({ fixtures }: { fixtures: NextFixture[] }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      {fixtures.slice(0, 5).map((fx) => (
+        <span
+          key={`${fx.gw}-${fx.opp}-${fx.is_home ? "h" : "a"}`}
+          title={`GW ${fx.gw}: vs ${fx.opp} (${fx.is_home ? "Home" : "Away"}) · FDR ${fx.fdr}${fx.opp_last5 ? ` · Opp L5: ${fx.opp_last5}` : ""}`}
+          className={`rounded border px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${fdrPillClass(fx.fdr)}`}
+        >
+          {fx.opp} ({fx.is_home ? "H" : "A"})
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function PitchPlayerCard({
+  item,
+  isCaptain,
+  isVice,
+}: {
+  item: ScoredFplPlayer;
+  isCaptain: boolean;
+  isVice: boolean;
+}) {
+  const { player, projectedPts, nextFixture, matchupFactor } = item;
+  const fpl = player.fpl;
+  const edgePct = Math.round((matchupFactor - 1) * 100);
+
+  return (
+    <Link
+      href={`/players/${player.id}`}
+      className="group relative flex w-[104px] sm:w-[132px] flex-col items-center rounded-xl border border-white/10 bg-slate-950/85 p-2 text-center shadow-md backdrop-blur transition hover:-translate-y-0.5 hover:border-emerald-400/60"
+    >
+      {isCaptain && (
+        <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-400 text-[10px] font-black text-slate-950 shadow">
+          C
+        </span>
+      )}
+      {!isCaptain && isVice && (
+        <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-sky-400 text-[10px] font-black text-slate-950 shadow">
+          V
+        </span>
+      )}
+
+      <PlayerAvatar
+        id={player.id}
+        name={player.name}
+        team={player.team}
+        size="sm"
+      />
+
+      <div className="mt-1.5 w-full truncate text-[11px] sm:text-xs font-bold text-white group-hover:text-emerald-300">
+        {player.web_name || player.name}
+      </div>
+
+      <div className="mt-0.5 flex items-center gap-1 text-[10px] tabular-nums">
+        <span className="font-semibold text-amber-300">
+          £{(fpl?.price ?? 0).toFixed(1)}m
+        </span>
+        <span className="text-slate-500">·</span>
+        <span className="font-bold text-emerald-300">
+          {isCaptain ? `${(projectedPts * 2).toFixed(1)}` : projectedPts.toFixed(1)} pts
+        </span>
+      </div>
+
+      {nextFixture && (
+        <div className="mt-1 flex w-full items-center justify-center gap-1">
+          <span
+            className={`rounded border px-1.5 py-0.5 text-[9px] font-bold ${fdrPillClass(nextFixture.fdr)}`}
+          >
+            {nextFixture.opp} ({nextFixture.is_home ? "H" : "A"})
+          </span>
+          {edgePct >= 6 && (
+            <span className="text-[9px] font-bold text-emerald-400">
+              +{edgePct}%
+            </span>
+          )}
+        </div>
+      )}
+    </Link>
+  );
+}
+
+function RankedPickRow({
+  item,
+  rank,
+  season,
+  showCaptainDouble = false,
+}: {
+  item: ScoredFplPlayer;
+  rank: number;
+  season: "2425" | "2526" | "2627";
+  showCaptainDouble?: boolean;
+}) {
+  const { player, projectedPts, matchupFactor, nextFixture, fixtures, reasons } = item;
+  const fpl = player.fpl;
+  const accent = getClubAccent(player.team);
+  const edgePct = Math.round((matchupFactor - 1) * 100);
+
+  return (
+    <div className="relative min-w-0 overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/65 p-3.5 sm:p-4 transition hover:border-emerald-500/35">
+      <WatchlistButton
+        id={player.id}
+        season={season}
+        className="absolute right-3 top-3 z-10"
+      />
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3 pr-9 sm:pr-0">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-slate-950 text-xs font-extrabold tabular-nums text-emerald-300">
+            #{rank}
+          </span>
+          <PlayerAvatar
+            id={player.id}
+            name={player.name}
+            team={player.team}
+            size="sm"
+          />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${accent.badge}`}>
+                {player.position}
+              </span>
+              <span className="truncate text-xs text-slate-400">{player.team}</span>
+              <span className="text-xs font-bold tabular-nums text-amber-300">
+                £{(fpl?.price ?? 0).toFixed(1)}m
+              </span>
+              <span className="text-[11px] tabular-nums text-slate-400">
+                {fpl?.ownership.toFixed(1)}% own
+              </span>
+            </div>
+            <Link
+              href={`/players/${player.id}`}
+              className="mt-0.5 block truncate text-sm sm:text-base font-bold text-white hover:text-emerald-300"
+            >
+              {player.name}
+            </Link>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 sm:pr-10">
+          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-center tabular-nums">
+            <div className="text-[9px] font-semibold uppercase tracking-wider text-emerald-300/80">
+              {showCaptainDouble ? "2× Capt Proj" : "Proj Pts"}
+            </div>
+            <div className="text-base font-extrabold text-emerald-300">
+              {showCaptainDouble
+                ? (projectedPts * 2).toFixed(1)
+                : projectedPts.toFixed(1)}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/[0.08] bg-slate-950/70 px-3 py-1.5 text-center tabular-nums">
+            <div className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+              Matchup
+            </div>
+            <div
+              className={`text-sm font-bold ${
+                edgePct > 0
+                  ? "text-emerald-300"
+                  : edgePct < 0
+                    ? "text-rose-300"
+                    : "text-slate-300"
+              }`}
+            >
+              {edgePct >= 0 ? `+${edgePct}%` : `${edgePct}%`}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Proof & Evidence Strip */}
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-2.5">
+        {reasons.map((r, idx) => (
+          <span
+            key={idx}
+            className="rounded-md border border-white/[0.08] bg-slate-950/80 px-2 py-0.5 text-[11px] text-slate-200"
+          >
+            {r}
+          </span>
+        ))}
+        {nextFixture?.opp_last5 && (
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-slate-950/80 px-2 py-0.5 text-[11px] text-slate-300">
+            <span>Opp L5:</span>
+            <FormDots last5={nextFixture.opp_last5} />
+          </span>
+        )}
+      </div>
+
+      {/* Next 5 Fixtures Ticker */}
+      {fixtures.length > 0 && (
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              Next 5:
+            </span>
+            <FixtureTicker fixtures={fixtures} />
+          </div>
+          <Link
+            href={`/players/${player.id}`}
+            className="text-xs font-semibold text-emerald-400 hover:text-emerald-300"
+          >
+            Full Profile →
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function FplPlannerPage() {
+  const { season, setSeason, data, currentGw } = useSeason();
+  const [mode, setMode] = useState<PlannerMode>("budget");
+  const [horizon, setHorizon] = useState<HorizonMode>("next1");
+  const [activeTab, setActiveTab] = useState<DetailTab>("positions");
+  const [posTab, setPosTab] = useState<FplPos>("MID");
+
+  const hasFixtureData = useMemo(
+    () => data.players.some((p) => (p.fpl?.next_fixtures?.length ?? 0) > 0),
+    [data.players]
+  );
+
+  const planner = useMemo(() => {
+    if (!hasFixtureData) return null;
+    return buildFplPlanner(data.players, data.roleMetrics, mode, horizon);
+  }, [data.players, data.roleMetrics, hasFixtureData, mode, horizon]);
+
+  const handleRefreshCache = () => {
+    try {
+      window.sessionStorage.removeItem("fip_live_season_2627_v1");
+    } catch {
+      // Ignore
+    }
+    window.location.reload();
+  };
+
+  if (season !== "2627") {
+    return (
+      <main className="mx-auto max-w-4xl px-4 py-12 text-center">
+        <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
+            FPL Weekly Intelligence
+          </p>
+          <h1 className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
+            Live Fixture Planner Requires PL 2026/27
+          </h1>
+          <p className="mx-auto mt-3 max-w-lg text-sm text-slate-400">
+            You are currently browsing archived season data. Switch to the live{" "}
+            <strong className="text-white">PL 26/27</strong> season to see
+            weekly Best XI picks, opponent Last-5 form matchups, and upcoming
+            fixtures.
+          </p>
+          <button
+            type="button"
+            onClick={() => setSeason("2627")}
+            className="mt-6 cursor-pointer rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
+          >
+            Switch to Live PL 26/27 →
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  if (!planner) {
+    return (
+      <main className="mx-auto max-w-4xl px-4 py-12 text-center">
+        <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-8">
+          <h1 className="text-xl font-bold text-white">
+            Syncing Upcoming Fixtures...
+          </h1>
+          <p className="mt-2 text-sm text-slate-400">
+            Your browser may still hold an older cached copy of PL 26/27 before
+            fixtures were added.
+          </p>
+          <button
+            type="button"
+            onClick={handleRefreshCache}
+            className="mt-5 cursor-pointer rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
+          >
+            Refresh Live PL 26/27 Data
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  const { nextGw, bestXI, byPosition, captains, differentials } = planner;
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+      {/* Header */}
+      <section className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
+              FDL FPL Planner · Live GW {nextGw}
+            </p>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              Auto-Synced Daily{currentGw ? ` · Post-GW ${currentGw}` : ""}
+            </span>
+          </div>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+            GW {nextGw} Optimal XI &amp; Matchup Picks
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-slate-400">
+            Built deterministically from underlying xGI/DefCon per 90, player
+            form, and <strong className="text-slate-200">real opponent Last-5 match results</strong>{" "}
+            (goals conceded/scored in last 5 games, not just static table rank).
+          </p>
+        </div>
+
+        {/* Controls */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-xl border border-white/[0.08] bg-slate-900/80 p-1 text-xs">
+            <button
+              type="button"
+              onClick={() => setMode("budget")}
+              className={`cursor-pointer rounded-lg px-3 py-1.5 font-semibold transition ${
+                mode === "budget"
+                  ? "bg-emerald-500 text-slate-950"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              £83m Budget XI
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("free_hit")}
+              className={`cursor-pointer rounded-lg px-3 py-1.5 font-semibold transition ${
+                mode === "free_hit"
+                  ? "bg-emerald-500 text-slate-950"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              Free Hit XI
+            </button>
+          </div>
+
+          <div className="inline-flex rounded-xl border border-white/[0.08] bg-slate-900/80 p-1 text-xs">
+            <button
+              type="button"
+              onClick={() => setHorizon("next1")}
+              className={`cursor-pointer rounded-lg px-3 py-1.5 font-semibold transition ${
+                horizon === "next1"
+                  ? "bg-amber-400 text-slate-950"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              GW {nextGw} Only
+            </button>
+            <button
+              type="button"
+              onClick={() => setHorizon("next3")}
+              className={`cursor-pointer rounded-lg px-3 py-1.5 font-semibold transition ${
+                horizon === "next3"
+                  ? "bg-amber-400 text-slate-950"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              Next 3 GWs
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Summary KPI Bar */}
+      <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            Formation
+          </div>
+          <div className="mt-1 text-xl font-extrabold tabular-nums text-white">
+            {bestXI.formation}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            Starting XI Cost
+          </div>
+          <div className="mt-1 text-xl font-extrabold tabular-nums text-amber-300">
+            £{bestXI.totalCost.toFixed(1)}m
+          </div>
+        </div>
+        <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300/80">
+            Projected Pts (2× C)
+          </div>
+          <div className="mt-1 text-xl font-extrabold tabular-nums text-emerald-300">
+            {bestXI.totalProjected.toFixed(1)} pts
+          </div>
+        </div>
+        <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            Rules Enforced
+          </div>
+          <div className="mt-1 text-sm font-bold text-sky-300">
+            Max 3/Club · Fit Only
+          </div>
+        </div>
+      </section>
+
+      {/* Visual Football Pitch */}
+      <section className="relative mb-8 overflow-hidden rounded-3xl border border-emerald-500/25 bg-gradient-to-b from-emerald-950/60 via-slate-900/90 to-emerald-950/50 p-4 sm:p-6">
+        {/* Subtle pitch markings */}
+        <div
+          className="pointer-events-none absolute inset-x-6 top-1/2 h-px bg-emerald-400/15"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-400/15"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 flex flex-col gap-5">
+          {/* GK */}
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+            {bestXI.gk.map((item) => (
+              <PitchPlayerCard
+                key={item.player.id}
+                item={item}
+                isCaptain={item.player.id === bestXI.captainId}
+                isVice={item.player.id === bestXI.viceCaptainId}
+              />
+            ))}
+          </div>
+
+          {/* DEF */}
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+            {bestXI.def.map((item) => (
+              <PitchPlayerCard
+                key={item.player.id}
+                item={item}
+                isCaptain={item.player.id === bestXI.captainId}
+                isVice={item.player.id === bestXI.viceCaptainId}
+              />
+            ))}
+          </div>
+
+          {/* MID */}
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+            {bestXI.mid.map((item) => (
+              <PitchPlayerCard
+                key={item.player.id}
+                item={item}
+                isCaptain={item.player.id === bestXI.captainId}
+                isVice={item.player.id === bestXI.viceCaptainId}
+              />
+            ))}
+          </div>
+
+          {/* FWD */}
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+            {bestXI.fwd.map((item) => (
+              <PitchPlayerCard
+                key={item.player.id}
+                item={item}
+                isCaptain={item.player.id === bestXI.captainId}
+                isVice={item.player.id === bestXI.viceCaptainId}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Detailed Recommendations Tabs */}
+      <section className="mb-8">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex rounded-xl border border-white/[0.08] bg-slate-900/70 p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setActiveTab("positions")}
+              className={`cursor-pointer rounded-lg px-3 py-1.5 transition ${
+                activeTab === "positions"
+                  ? "bg-emerald-500 text-slate-950"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              Top Picks by Position
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("captains")}
+              className={`cursor-pointer rounded-lg px-3 py-1.5 transition ${
+                activeTab === "captains"
+                  ? "bg-emerald-500 text-slate-950"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              Captaincy Radar
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("differentials")}
+              className={`cursor-pointer rounded-lg px-3 py-1.5 transition ${
+                activeTab === "differentials"
+                  ? "bg-emerald-500 text-slate-950"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              Differentials (≤10%)
+            </button>
+          </div>
+
+          {activeTab === "positions" && (
+            <div className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-slate-900/70 p-1 text-xs font-semibold">
+              {(["GK", "DEF", "MID", "FWD"] as FplPos[]).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPosTab(p)}
+                  className={`cursor-pointer rounded-lg px-3 py-1 transition ${
+                    posTab === p
+                      ? "bg-sky-400 text-slate-950"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-3">
+          {activeTab === "positions" &&
+            byPosition[posTab].map((item, idx) => (
+              <RankedPickRow
+                key={item.player.id}
+                item={item}
+                rank={idx + 1}
+                season={season}
+              />
+            ))}
+
+          {activeTab === "captains" &&
+            captains.map((item, idx) => (
+              <RankedPickRow
+                key={item.player.id}
+                item={item}
+                rank={idx + 1}
+                season={season}
+                showCaptainDouble
+              />
+            ))}
+
+          {activeTab === "differentials" &&
+            differentials.map((item, idx) => (
+              <RankedPickRow
+                key={item.player.id}
+                item={item}
+                rank={idx + 1}
+                season={season}
+              />
+            ))}
+        </div>
+      </section>
+
+      {/* Transparent Methodology Box */}
+      <section className="rounded-2xl border border-white/[0.08] bg-slate-900/50 p-4 text-xs text-slate-400">
+        <h2 className="font-bold text-slate-200">
+          How FDL Scores GW {nextGw} Matchups (Zero Hallucination)
+        </h2>
+        <p className="mt-1.5 leading-relaxed">
+          Every available player (450+ mins) is scored from{" "}
+          <strong className="text-slate-200">45% Underlying Output</strong>{" "}
+          (xG/xA/xGI per 90 for attackers; Clean Sheets, DefCon/90, Saves &amp;
+          Goals Prevented for defenders/GKs),{" "}
+          <strong className="text-slate-200">35% Recent FPL Form</strong>, and{" "}
+          <strong className="text-slate-200">20% Official ep_next</strong>, then
+          adjusted by a{" "}
+          <strong className="text-emerald-300">
+            Dynamic Opponent Last-5 Form Multiplier
+          </strong>{" "}
+          (actual goals conceded/scored and points won by the opponent in their
+          last 5 league matches, plus Home/Away edge, FDR, and primary set-piece
+          duties).
+        </p>
+      </section>
+    </main>
+  );
+}

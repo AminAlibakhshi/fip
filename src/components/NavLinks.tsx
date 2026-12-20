@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/clubs", label: "Clubs", mobileLabel: "Clubs" },
   { href: "/compare", label: "Compare", mobileLabel: "Compare" },
   { href: "/scout", label: "Smart Scout", mobileLabel: "Scout" },
+  { href: "/fpl", label: "FPL Hub", mobileLabel: "FPL" },
   { href: "/guide", label: "Guide", mobileLabel: "Guide" },
 ];
 
@@ -46,7 +47,7 @@ function DesktopNavList({ pathname }: { pathname: string | null }) {
 
 function MobileNavList({ pathname }: { pathname: string | null }) {
   return (
-    <nav className="mt-2.5 grid grid-cols-5 gap-1 border-t border-white/[0.06] pt-2.5 text-center text-[11px] font-semibold sm:text-xs md:hidden">
+    <nav className="mt-2.5 grid grid-cols-6 gap-1 border-t border-white/[0.06] pt-2.5 text-center text-[11px] font-semibold sm:text-xs md:hidden">
       {NAV_ITEMS.map((item) => {
         const active = isRouteActive(pathname, item.href);
         return (

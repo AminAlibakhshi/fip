@@ -148,16 +148,15 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <SeasonContext.Provider value={value}>
-      {isLoadingSeason ? (
-        <div className="flex min-h-[55vh] flex-col items-center justify-center gap-3 px-4 text-center">
-          <div className="h-7 w-7 animate-spin rounded-full border-2 border-emerald-400/30 border-t-emerald-400" />
-          <p className="text-sm font-medium text-slate-300">
-            Loading live Premier League 2026/27 data...
-          </p>
+      {isLoadingSeason && (
+        <div className="pointer-events-none fixed inset-x-0 top-16 z-40 flex justify-center px-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-slate-900/95 px-3.5 py-1.5 text-xs font-medium text-emerald-300 shadow-lg backdrop-blur">
+            <span className="h-3 w-3 animate-spin rounded-full border-2 border-emerald-400/30 border-t-emerald-400" />
+            Syncing live PL 26/27 data...
+          </div>
         </div>
-      ) : (
-        children
       )}
+      {children}
     </SeasonContext.Provider>
   );
 }
