@@ -25,14 +25,20 @@ interface MetricRow {
   decimals?: number;
 }
 
-const SEASON_IDS: SeasonId[] = ["2425", "2526"];
+const SEASON_IDS: SeasonId[] = ["2425", "2526", "2627"];
+
+function isSeasonId(v: string | null): v is SeasonId {
+  return v === "2425" || v === "2526" || v === "2627";
+}
 
 function getName(p: Player): string {
   return p.name || p.web_name || `Player #${p.id}`;
 }
 
 function getOtherSeason(s: SeasonId): SeasonId {
-  return s === "2526" ? "2425" : "2526";
+  if (s === "2627") return "2526";
+  if (s === "2526") return "2627";
+  return "2526";
 }
 
 function PlayerPicker({
@@ -141,7 +147,7 @@ function PlayerPicker({
             {label}
           </span>
 
-          {/* Per-slot Season Switcher */}
+          {/* Per-slot Season Switcher (24/25 · 25/26 · 26/27) */}
           <div
             className="inline-flex items-center rounded-lg border border-white/[0.08] bg-white/[0.04] p-0.5 text-[11px]"
             role="group"
@@ -152,12 +158,18 @@ function PlayerPicker({
                 key={sid}
                 type="button"
                 onClick={() => onSeasonChange(sid)}
-                className={`cursor-pointer rounded-md px-2 py-0.5 font-semibold transition ${
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 font-semibold transition ${
                   seasonId === sid
                     ? `border ${activePillClass}`
                     : "border border-transparent text-slate-400 hover:text-white"
                 }`}
               >
+                {SEASONS[sid].isLive && (
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-emerald-400"
+                    aria-hidden="true"
+                  />
+                )}
                 {SEASONS[sid].shortLabel}
               </button>
             ))}
@@ -357,24 +369,29 @@ function PlayerPicker({
 }
 
 function CompareContent() {
-  const { season: globalSeason } = useSeason();
+  const { season: globalSeason, data: activeSeasonData } = useSeason();
   const searchParams = useSearchParams();
   const aParam = searchParams.get("a");
   const bParam = searchParams.get("b");
   const saParam = searchParams.get("sa");
   const sbParam = searchParams.get("sb");
 
-  const initialSeasonA: SeasonId =
-    saParam === "2425" || saParam === "2526" ? saParam : globalSeason;
-  const initialSeasonB: SeasonId =
-    sbParam === "2425" || sbParam === "2526" ? sbParam : globalSeason;
+  const initialSeasonA: SeasonId = isSeasonId(saParam) ? saParam : globalSeason;
+  const initialSeasonB: SeasonId = isSeasonId(sbParam) ? sbParam : globalSeason;
 
   const [seasonA, setSeasonA] = useState<SeasonId>(initialSeasonA);
   const [seasonB, setSeasonB] = useState<SeasonId>(initialSeasonB);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  const dataA = useMemo(() => getSeasonData(seasonA), [seasonA]);
-  const dataB = useMemo(() => getSeasonData(seasonB), [seasonB]);
+  // Re-evaluate when live 26/27 finishes hydrating into SeasonContext
+  const dataA = useMemo(
+    () => getSeasonData(seasonA),
+    [seasonA, activeSeasonData]
+  );
+  const dataB = useMemo(
+    () => getSeasonData(seasonB),
+    [seasonB, activeSeasonData]
+  );
 
   const [playerA, setPlayerA] = useState<Player | null>(() =>
     aParam
@@ -439,12 +456,12 @@ function CompareContent() {
     }
   }
 
-  // 1-click "Compare with 24/25 or 25/26 self"
+  // 1-click "Compare with prior/next season self"
   const selfOtherSeason = getOtherSeason(seasonA);
   const selfOtherMatch = useMemo(() => {
     if (!playerA) return null;
     return findMatchingPlayer(selfOtherSeason, playerA) ?? null;
-  }, [playerA, selfOtherSeason]);
+  }, [playerA, selfOtherSeason, activeSeasonData]);
 
   function compareWithSelf() {
     if (!selfOtherMatch) return;
@@ -499,7 +516,7 @@ function CompareContent() {
       : getName(playerB)
     : "";
 
-  const compareMode: "GK" | "DEF" | "MID_2526" | "ATT" =
+  const compareMode: "GK" | "DEF" | "MID_DEF" | "ATT" =
     isValidPair && playerA.position === "GK" && playerB.position === "GK"
       ? "GK"
       : isValidPair && playerA.position === "DEF" && playerB.position === "DEF"
@@ -508,7 +525,7 @@ function CompareContent() {
             bothHaveDef &&
             playerA.position === "MID" &&
             playerB.position === "MID"
-          ? "MID_2526"
+          ? "MID_DEF"
           : "ATT";
 
   const metrics: MetricRow[] = isValidPair
@@ -619,7 +636,7 @@ function CompareContent() {
                 b: playerB.per90.xgi_p90,
               },
             ]
-          : compareMode === "MID_2526" && roleA && roleB
+          : compareMode === "MID_DEF" && roleA && roleB
             ? [
                 {
                   label: "xGI / 90",
@@ -787,7 +804,7 @@ function CompareContent() {
         },
       ];
     } else if (
-      compareMode === "MID_2526" &&
+      compareMode === "MID_DEF" &&
       bothEligible &&
       roleA?.percentiles &&
       roleB?.percentiles
@@ -880,7 +897,7 @@ function CompareContent() {
           </h1>
           <p className="mt-1 text-sm text-slate-400">
             Compare any two compatible players — within the same season or
-            across 24/25 and 25/26.
+            across 24/25, 25/26, and 26/27.
           </p>
         </div>
 
@@ -963,8 +980,8 @@ function CompareContent() {
       {isExactSameSlot && (
         <div className="mt-6 rounded-3xl border border-amber-500/35 bg-amber-500/10 p-6 text-center text-sm text-amber-200">
           You selected the same player in the same season. Switch one
-          slot&apos;s season pill (24/25 ↔ 25/26) to compare season-over-season,
-          or pick a different player.
+          slot&apos;s season pill (24/25 ↔ 25/26 ↔ 26/27) to compare
+          season-over-season, or pick a different player.
         </div>
       )}
 
@@ -1009,7 +1026,7 @@ function CompareContent() {
                     ? "Goalkeeper Radar Overlay"
                     : compareMode === "DEF"
                       ? "Defender Radar Overlay"
-                      : compareMode === "MID_2526"
+                      : compareMode === "MID_DEF"
                         ? "Two-Way Midfielder Overlay"
                         : "Attacking Radar Overlay"}
                 </h2>
@@ -1040,7 +1057,7 @@ function CompareContent() {
                     ? "Goalkeeping Per-90 Breakdown"
                     : compareMode === "DEF"
                       ? "Defensive & Output Breakdown"
-                      : compareMode === "MID_2526"
+                      : compareMode === "MID_DEF"
                         ? "Attacking & Defensive Breakdown"
                         : "Attacking Per-90 Breakdown"}
                 </h2>
@@ -1198,7 +1215,7 @@ function CompareContent() {
                 ).toFixed(2)}{" "}
                 xGI/90).
               </p>
-            ) : compareMode === "MID_2526" && roleA && roleB ? (
+            ) : compareMode === "MID_DEF" && roleA && roleB ? (
               <p>
                 Going forward,{" "}
                 <strong className="text-white">
@@ -1264,8 +1281,8 @@ function CompareContent() {
       ) : !isGkOutfieldMismatch && !isExactSameSlot ? (
         <div className="mt-6 rounded-3xl border border-dashed border-white/10 p-10 text-center text-sm text-slate-400 sm:p-12">
           Select two compatible players above — from the same season or across
-          24/25 and 25/26 — to compare portraits, radar overlays, and per-90
-          profiles.
+          24/25, 25/26, and 26/27 — to compare portraits, radar overlays, and
+          per-90 profiles.
         </div>
       ) : null}
     </main>

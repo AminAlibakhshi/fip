@@ -68,61 +68,69 @@ function PitchPlayerCard({
   item,
   isCaptain,
   isVice,
+  rowSize,
 }: {
   item: ScoredFplPlayer;
   isCaptain: boolean;
   isVice: boolean;
+  rowSize: number;
 }) {
   const { player, projectedPts, nextFixture, matchupFactor } = item;
   const fpl = player.fpl;
   const edgePct = Math.round((matchupFactor - 1) * 100);
+  const compact = rowSize >= 5;
 
   return (
     <Link
       href={`/players/${player.id}`}
-      className="group relative flex w-[104px] sm:w-[132px] flex-col items-center rounded-xl border border-white/10 bg-slate-950/85 p-2 text-center shadow-md backdrop-blur transition hover:-translate-y-0.5 hover:border-emerald-400/60"
+      className={`group relative flex min-w-0 flex-1 flex-col items-center rounded-xl border border-white/10 bg-slate-950/85 text-center shadow-md backdrop-blur transition hover:-translate-y-0.5 hover:border-emerald-400/60 ${
+        compact
+          ? "max-w-[78px] px-1 py-1.5 sm:max-w-[126px] sm:p-2"
+          : "max-w-[104px] px-1.5 py-1.5 sm:max-w-[132px] sm:p-2"
+      }`}
     >
       {isCaptain && (
-        <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-400 text-[10px] font-black text-slate-950 shadow">
+        <span className="absolute -right-1 -top-1 z-10 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-emerald-400 text-[9px] sm:text-[10px] font-black text-slate-950 shadow">
           C
         </span>
       )}
       {!isCaptain && isVice && (
-        <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-sky-400 text-[10px] font-black text-slate-950 shadow">
+        <span className="absolute -right-1 -top-1 z-10 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-sky-400 text-[9px] sm:text-[10px] font-black text-slate-950 shadow">
           V
         </span>
       )}
 
-      <PlayerAvatar
-        id={player.id}
-        name={player.name}
-        team={player.team}
-        size="sm"
-      />
+      <div className={compact ? "scale-[0.78] -my-1.5 sm:scale-100 sm:my-0" : "scale-90 -my-1 sm:scale-100 sm:my-0"}>
+        <PlayerAvatar
+          id={player.id}
+          name={player.name}
+          team={player.team}
+          size="sm"
+        />
+      </div>
 
-      <div className="mt-1.5 w-full truncate text-[11px] sm:text-xs font-bold text-white group-hover:text-emerald-300">
+      <div className="mt-1 w-full truncate text-[9px] sm:text-xs font-bold text-white group-hover:text-emerald-300">
         {player.web_name || player.name}
       </div>
 
-      <div className="mt-0.5 flex items-center gap-1 text-[10px] tabular-nums">
+      <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 text-[8px] sm:text-[10px] leading-tight tabular-nums">
         <span className="font-semibold text-amber-300">
-          £{(fpl?.price ?? 0).toFixed(1)}m
+          £{(fpl?.price ?? 0).toFixed(1)}
         </span>
-        <span className="text-slate-500">·</span>
         <span className="font-bold text-emerald-300">
-          {isCaptain ? `${(projectedPts * 2).toFixed(1)}` : projectedPts.toFixed(1)} pts
+          {isCaptain ? `${(projectedPts * 2).toFixed(1)}` : projectedPts.toFixed(1)}p
         </span>
       </div>
 
       {nextFixture && (
-        <div className="mt-1 flex w-full items-center justify-center gap-1">
+        <div className="mt-1 flex w-full items-center justify-center gap-0.5">
           <span
-            className={`rounded border px-1.5 py-0.5 text-[9px] font-bold ${fdrPillClass(nextFixture.fdr)}`}
+            className={`truncate rounded border px-1 py-0.5 text-[8px] sm:text-[9px] font-bold ${fdrPillClass(nextFixture.fdr)}`}
           >
-            {nextFixture.opp} ({nextFixture.is_home ? "H" : "A"})
+            {nextFixture.opp}({nextFixture.is_home ? "H" : "A"})
           </span>
           {edgePct >= 6 && (
-            <span className="text-[9px] font-bold text-emerald-400">
+            <span className="hidden text-[9px] font-bold text-emerald-400 sm:inline">
               +{edgePct}%
             </span>
           )}
@@ -337,6 +345,8 @@ export default function FplPlannerPage() {
   }
 
   const { nextGw, bestXI, byPosition, captains, differentials } = planner;
+  const horizonLabel =
+    horizon === "next3" ? `GW ${nextGw}–${nextGw + 2}` : `GW ${nextGw}`;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
@@ -345,7 +355,7 @@ export default function FplPlannerPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
-              FDL FPL Planner · Live GW {nextGw}
+              FDL FPL Planner · Live {horizonLabel}
             </p>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -353,11 +363,14 @@ export default function FplPlannerPage() {
             </span>
           </div>
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-            GW {nextGw} Optimal XI &amp; Matchup Picks
+            {horizonLabel} Optimal XI &amp; Matchup Picks
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-400">
             Built deterministically from underlying xGI/DefCon per 90, player
-            form, and <strong className="text-slate-200">real opponent Last-5 match results</strong>{" "}
+            form, and{" "}
+            <strong className="text-slate-200">
+              real opponent Last-5 match results
+            </strong>{" "}
             (goals conceded/scored in last 5 games, not just static table rank).
           </p>
         </div>
@@ -436,7 +449,7 @@ export default function FplPlannerPage() {
         </div>
         <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5">
           <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300/80">
-            Projected Pts (2× C)
+            {horizon === "next3" ? "Avg Pts / GW (2× C)" : "Projected Pts (2× C)"}
           </div>
           <div className="mt-1 text-xl font-extrabold tabular-nums text-emerald-300">
             {bestXI.totalProjected.toFixed(1)} pts
@@ -452,63 +465,66 @@ export default function FplPlannerPage() {
         </div>
       </section>
 
-      {/* Visual Football Pitch */}
-      <section className="relative mb-8 overflow-hidden rounded-3xl border border-emerald-500/25 bg-gradient-to-b from-emerald-950/60 via-slate-900/90 to-emerald-950/50 p-4 sm:p-6">
-        {/* Subtle pitch markings */}
+      {/* Visual Football Pitch — Strict 1-Line Rows on Mobile & Desktop */}
+      <section className="relative mb-8 overflow-hidden rounded-3xl border border-emerald-500/25 bg-gradient-to-b from-emerald-950/60 via-slate-900/90 to-emerald-950/50 px-2 py-4 sm:p-6">
         <div
-          className="pointer-events-none absolute inset-x-6 top-1/2 h-px bg-emerald-400/15"
+          className="pointer-events-none absolute inset-x-4 top-1/2 h-px bg-emerald-400/15 sm:inset-x-6"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-400/15"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-400/15 sm:h-24 sm:w-24"
           aria-hidden="true"
         />
 
-        <div className="relative z-10 flex flex-col gap-5">
-          {/* GK */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+        <div className="relative z-10 flex flex-col gap-3.5 sm:gap-5">
+          {/* GK Row */}
+          <div className="flex flex-nowrap items-stretch justify-center gap-1 sm:gap-3">
             {bestXI.gk.map((item) => (
               <PitchPlayerCard
                 key={item.player.id}
                 item={item}
                 isCaptain={item.player.id === bestXI.captainId}
                 isVice={item.player.id === bestXI.viceCaptainId}
+                rowSize={bestXI.gk.length}
               />
             ))}
           </div>
 
-          {/* DEF */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+          {/* DEF Row */}
+          <div className="flex flex-nowrap items-stretch justify-center gap-1 sm:gap-3">
             {bestXI.def.map((item) => (
               <PitchPlayerCard
                 key={item.player.id}
                 item={item}
                 isCaptain={item.player.id === bestXI.captainId}
                 isVice={item.player.id === bestXI.viceCaptainId}
+                rowSize={bestXI.def.length}
               />
             ))}
           </div>
 
-          {/* MID */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+          {/* MID Row */}
+          <div className="flex flex-nowrap items-stretch justify-center gap-1 sm:gap-3">
             {bestXI.mid.map((item) => (
               <PitchPlayerCard
                 key={item.player.id}
                 item={item}
                 isCaptain={item.player.id === bestXI.captainId}
                 isVice={item.player.id === bestXI.viceCaptainId}
+                rowSize={bestXI.mid.length}
               />
             ))}
           </div>
 
-          {/* FWD */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+          {/* FWD Row */}
+          <div className="flex flex-nowrap items-stretch justify-center gap-1 sm:gap-3">
             {bestXI.fwd.map((item) => (
               <PitchPlayerCard
                 key={item.player.id}
                 item={item}
                 isCaptain={item.player.id === bestXI.captainId}
                 isVice={item.player.id === bestXI.viceCaptainId}
+                rowSize={bestXI.fwd.length}
               />
             ))}
           </div>
@@ -611,7 +627,7 @@ export default function FplPlannerPage() {
       {/* Transparent Methodology Box */}
       <section className="rounded-2xl border border-white/[0.08] bg-slate-900/50 p-4 text-xs text-slate-400">
         <h2 className="font-bold text-slate-200">
-          How FDL Scores GW {nextGw} Matchups (Zero Hallucination)
+          How FDL Scores {horizonLabel} Matchups (Zero Hallucination)
         </h2>
         <p className="mt-1.5 leading-relaxed">
           Every available player (450+ mins) is scored from{" "}

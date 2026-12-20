@@ -8,8 +8,8 @@ export interface ScoredFplPlayer {
   player: Player;
   role?: RoleMetric;
   projectedPts: number;
-  fdlScore: number; // 0..100 normalized index
-  matchupFactor: number; // e.g. 1.18 = +18% favorable matchup
+  fdlScore: number;
+  matchupFactor: number;
   nextFixture: NextFixture | null;
   fixtures: NextFixture[];
   reasons: string[];
@@ -54,27 +54,21 @@ function r1(n: number): number {
 }
 
 function computeSingleFixtureMultiplier(pos: FplPos, fx: NextFixture): number {
-  // Base home/away edge
   let mult = fx.is_home ? 1.07 : 0.94;
 
-  // Static FDR adjustment (1=easiest .. 5=hardest)
-  const fdrShift = (3 - fx.fdr) * 0.06; // -0.12 to +0.12
+  const fdrShift = (3 - fx.fdr) * 0.06;
   mult += fdrShift;
 
-  // Dynamic Opponent Last-5 Form (real match results — overrides stale table reputation!)
-  const oppPts5 = fx.opp_pts5 ?? 7; // average ~7 pts in 5 games
-  const oppGa5 = fx.opp_ga5 ?? 6.5; // average ~1.3 GA/game
-  const oppGf5 = fx.opp_gf5 ?? 6.5; // average ~1.3 GF/game
+  const oppPts5 = fx.opp_pts5 ?? 7;
+  const oppGa5 = fx.opp_ga5 ?? 6.5;
+  const oppGf5 = fx.opp_gf5 ?? 6.5;
 
-  // Opponent slump bonus: low pts in last 5 = vulnerable team right now
   const oppSlumpBonus = clamp((7 - oppPts5) * 0.015, -0.1, 0.12);
 
   if (pos === "MID" || pos === "FWD") {
-    // Attackers love leaky defenses (high opp GA in last 5)
     const leakyBonus = clamp((oppGa5 - 6.5) * 0.028, -0.14, 0.18);
     mult += leakyBonus + oppSlumpBonus;
   } else {
-    // GK & DEF love blunt attacks (low opp GF in last 5)
     const bluntBonus = clamp((6.5 - oppGf5) * 0.03, -0.14, 0.18);
     mult += bluntBonus + oppSlumpBonus * 0.7;
   }
@@ -90,7 +84,6 @@ export function scorePlayerForFpl(
   const fpl = player.fpl;
   if (!fpl) return null;
 
-  // Exclude unavailable, injured, suspended, or low-minute rotation players
   if (fpl.status !== "a") return null;
   if (player.minutes < 450) return null;
 
@@ -98,7 +91,6 @@ export function scorePlayerForFpl(
   const nextFixture = fixtures[0] ?? null;
   if (!nextFixture) return null;
 
-  // Compute matchup multiplier across Next 1 GW or weighted Next 3 GWs
   let matchupFactor = computeSingleFixtureMultiplier(player.position, nextFixture);
   if (horizon === "next3" && fixtures.length >= 2) {
     const slice = fixtures.slice(0, 3);
@@ -113,12 +105,10 @@ export function scorePlayerForFpl(
     matchupFactor = wSum / totalW;
   }
 
-  // Own team recent momentum
   const teamPts5 = fpl.team_pts5 ?? 7;
   const teamMomentum = clamp(1 + (teamPts5 - 7) * 0.012, 0.9, 1.1);
 
-  // Underlying output baseline (role-aware)
-  let underlyingPts = 2.0; // appearance baseline
+  let underlyingPts = 2.0;
   if (player.position === "FWD") {
     underlyingPts += player.per90.xg_p90 * 4.2 + player.per90.xa_p90 * 2.8 + (role?.per90.bps_p90 ?? 0) * 0.03;
   } else if (player.position === "MID") {
@@ -136,7 +126,6 @@ export function scorePlayerForFpl(
       Math.max(0, 1.5 - (role?.per90.xgc_p90 ?? 1.5)) * 1.0 +
       (role?.per90.bps_p90 ?? 0) * 0.035;
   } else {
-    // GK
     underlyingPts +=
       (role?.per90.clean_sheets_p90 ?? 0) * 3.8 +
       (role?.per90.saves_p90 ?? 0) * 0.45 +
@@ -144,37 +133,41 @@ export function scorePlayerForFpl(
       (role?.per90.bps_p90 ?? 0) * 0.03;
   }
 
-  // Blend underlying data (45%), recent FPL form (35%), and official ep_next (20%)
   const formSignal = fpl.form > 0 ? fpl.form : fpl.points_per_game;
   const epSignal = fpl.ep_next > 0 ? fpl.ep_next : formSignal;
   const rawBase = underlyingPts * 0.45 + formSignal * 0.35 + epSignal * 0.2;
 
-  // Set-piece bonus
   let setPieceBonus = 0;
   if (fpl.penalties_order === 1) setPieceBonus += 0.45;
   if (fpl.corners_order === 1 || fpl.freekicks_order === 1) setPieceBonus += 0.2;
 
-  // Minutes security adjustment (penalize sub-900 min fringe players slightly)
   const minutesFactor = player.minutes >= 900 ? 1.0 : 0.92;
 
   const projectedPts = r1(
     clamp((rawBase + setPieceBonus) * matchupFactor * teamMomentum * minutesFactor, 1.5, 13.5)
   );
 
-  // Build transparent proof reasons
+  // Always show concrete opponent L5 goal metric (GA for attackers, GF for defenders/GKs)
   const reasons: string[] = [];
   const loc = nextFixture.is_home ? "H" : "A";
-  const oppL5 = nextFixture.opp_last5 ? ` · L5: ${nextFixture.opp_last5}` : "";
-  if ((player.position === "MID" || player.position === "FWD") && (nextFixture.opp_ga5 ?? 0) >= 8) {
-    reasons.push(`vs ${nextFixture.opp} (${loc}): ${nextFixture.opp_ga5} GA in L5${oppL5}`);
-  } else if ((player.position === "DEF" || player.position === "GK") && (nextFixture.opp_gf5 ?? 9) <= 5) {
-    reasons.push(`vs ${nextFixture.opp} (${loc}): only ${nextFixture.opp_gf5} GF in L5${oppL5}`);
+  if (player.position === "MID" || player.position === "FWD") {
+    const ga = nextFixture.opp_ga5;
+    reasons.push(
+      ga != null
+        ? `vs ${nextFixture.opp} (${loc}): ${ga} GA in L5`
+        : `vs ${nextFixture.opp} (${loc}) · FDR ${nextFixture.fdr}`
+    );
   } else {
-    reasons.push(`vs ${nextFixture.opp} (${loc}) · FDR ${nextFixture.fdr}${oppL5}`);
+    const gf = nextFixture.opp_gf5;
+    reasons.push(
+      gf != null
+        ? `vs ${nextFixture.opp} (${loc}): ${gf} GF in L5`
+        : `vs ${nextFixture.opp} (${loc}) · FDR ${nextFixture.fdr}`
+    );
   }
 
-  if (fpl.form >= 6) {
-    reasons.push(`Hot Form ${fpl.form.toFixed(1)}`);
+  if (fpl.form >= 5.5) {
+    reasons.push(`Form ${fpl.form.toFixed(1)}`);
   }
   if (player.position === "MID" || player.position === "FWD") {
     reasons.push(`${player.per90.xgi_p90.toFixed(2)} xGI/90`);
@@ -211,7 +204,6 @@ function pickFormationXI(
 
   const canAdd = (item: ScoredFplPlayer) => (clubCount.get(item.player.team) ?? 0) < 3;
 
-  // Greedy pick highest projected first, prioritizing high-ceiling outfield slots
   const order: FplPos[] = ["MID", "FWD", "DEF", "GK"];
   for (const pos of order) {
     for (const item of pools[pos]) {
@@ -223,7 +215,6 @@ function pickFormationXI(
     if (picked[pos].length < targets[pos]) return null;
   }
 
-  // If budget mode, iteratively trade down lowest pts-per-cost-saved slot until within budgetCap
   if (budgetCap !== null) {
     const getTotalCost = () =>
       [...picked.GK, ...picked.DEF, ...picked.MID, ...picked.FWD].reduce(
@@ -289,7 +280,6 @@ function pickFormationXI(
   const viceCaptain = sortedByPts[1] ?? sortedByPts[0];
 
   const totalCost = r1(allXI.reduce((s, x) => s + (x.player.fpl?.price ?? 0), 0));
-  // Captain scores 2x in FPL!
   const totalProjected = r1(
     allXI.reduce((s, x) => s + x.projectedPts, 0) + (captain?.projectedPts ?? 0)
   );
@@ -329,7 +319,6 @@ export function buildFplPlanner(
     FWD: scored.filter((x) => x.player.position === "FWD"),
   };
 
-  // £83.0m Starting XI leaves £17.0m for 4-player bench = real £100m FPL squad
   const budgetCap = mode === "budget" ? 83.0 : null;
 
   let bestXI: BestXIResult | null = null;

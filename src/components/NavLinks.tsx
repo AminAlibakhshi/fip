@@ -31,7 +31,7 @@ function DesktopNavList({ pathname }: { pathname: string | null }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-lg border px-3 py-1.5 transition ${
+            className={`rounded-lg border px-2.5 py-1.5 transition ${
               active
                 ? "border-emerald-500/40 bg-emerald-500/15 font-semibold text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.12)]"
                 : "border-transparent text-slate-300 hover:bg-white/[0.06] hover:text-white"
@@ -47,7 +47,7 @@ function DesktopNavList({ pathname }: { pathname: string | null }) {
 
 function MobileNavList({ pathname }: { pathname: string | null }) {
   return (
-    <nav className="mt-2.5 grid grid-cols-6 gap-1 border-t border-white/[0.06] pt-2.5 text-center text-[11px] font-semibold sm:text-xs md:hidden">
+    <nav className="mt-2 grid grid-cols-6 gap-1 border-t border-white/[0.06] pt-2 text-center text-[10px] font-semibold tracking-tight sm:text-xs md:hidden">
       {NAV_ITEMS.map((item) => {
         const active = isRouteActive(pathname, item.href);
         return (
@@ -55,7 +55,7 @@ function MobileNavList({ pathname }: { pathname: string | null }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-lg border py-2 transition ${
+            className={`truncate rounded-lg border px-0.5 py-1.5 transition ${
               active
                 ? "border-emerald-500/45 bg-emerald-500/20 font-bold text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.15)]"
                 : "border-transparent bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white"
