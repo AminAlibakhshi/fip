@@ -18,6 +18,14 @@ export default function ClubsPage() {
   const { seasonMeta, data } = useSeason();
   const [sortBy, setSortBy] = useState<ClubSort>("goals");
 
+  const hasAgeData = useMemo(
+    () => data.players.some((p) => p.age !== null),
+    [data.players]
+  );
+
+  const effectiveSort: ClubSort =
+    sortBy === "youngest" && !hasAgeData ? "goals" : sortBy;
+
   const clubs = useMemo(() => {
     const map = new Map<string, Player[]>();
     for (const p of data.players) {
@@ -31,6 +39,7 @@ export default function ClubsPage() {
       const totalAssists = squad.reduce((s, p) => s + p.assists, 0);
       const totalXg = squad.reduce((s, p) => s + p.xg, 0);
       const totalXa = squad.reduce((s, p) => s + p.xa, 0);
+      const xgDiff = totalGoals - totalXg;
 
       let weightedAgeSum = 0;
       let ageMinutes = 0;
@@ -56,13 +65,14 @@ export default function ClubsPage() {
         totalAssists,
         totalXg,
         totalXa,
+        xgDiff,
         avgAge,
         topStar,
       };
     });
 
     return summaries.sort((a, b) => {
-      switch (sortBy) {
+      switch (effectiveSort) {
         case "goals":
           return b.totalGoals - a.totalGoals;
         case "xg":
@@ -75,7 +85,7 @@ export default function ClubsPage() {
           );
       }
     });
-  }, [data.players, sortBy]);
+  }, [data.players, effectiveSort]);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
@@ -88,22 +98,24 @@ export default function ClubsPage() {
             Club &amp; Squad Intelligence
           </h1>
           <p className="mt-2 max-w-xl text-sm text-slate-400">
-            Explore squad output, expected goals, minutes-weighted average age,
-            and full positional depth for all {clubs.length} Premier League
-            clubs.
+            {hasAgeData
+              ? `Explore squad output, expected goals, minutes-weighted average age, and full positional depth for all ${clubs.length} Premier League clubs.`
+              : `Explore squad output, expected goals, finishing vs xG, and full positional depth for all ${clubs.length} Premier League clubs.`}
           </p>
           <InlineSeasonBar label="Club Season" />
         </div>
 
         <div className="flex items-center gap-2">
           <select
-            value={sortBy}
+            value={effectiveSort}
             onChange={(e) => setSortBy(e.target.value as ClubSort)}
             className="rounded-xl border border-white/10 bg-slate-900/90 px-4 py-2.5 text-sm text-slate-200 focus:border-emerald-500 focus:outline-none"
           >
             <option value="goals">Sort: Total Goals</option>
             <option value="xg">Sort: Total xG</option>
-            <option value="youngest">Sort: Youngest Squad (Avg Age)</option>
+            {hasAgeData && (
+              <option value="youngest">Sort: Youngest Squad (Avg Age)</option>
+            )}
             <option value="xgi_star">Sort: Top Star xGI / 90</option>
           </select>
         </div>
@@ -128,11 +140,11 @@ export default function ClubsPage() {
                   </h2>
                 </div>
                 <span
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${accent.badge}`}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-bold tabular-nums ${accent.badge}`}
                 >
                   {club.avgAge > 0
                     ? `Avg ${club.avgAge.toFixed(1)}y`
-                    : `${club.squadSize} Squad`}
+                    : `vs xG ${club.xgDiff >= 0 ? "+" : ""}${club.xgDiff.toFixed(1)}`}
                 </span>
               </div>
 

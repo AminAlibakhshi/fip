@@ -8,6 +8,7 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import { WatchlistButton } from "@/components/WatchlistButton";
 import RadarChart, { type RadarAxis } from "@/components/RadarChart";
 import { getClubAccent } from "@/components/clubTheme";
+import { scorePlayerForFpl } from "@/lib/fplEngine";
 import {
   ALL_SEASONS,
   findMatchingPlayer,
@@ -221,6 +222,7 @@ function PlayerProfileContent() {
   const finishingDiff = player.goals - player.xg;
 
   const liveFpl = season === "2627" ? player.fpl : undefined;
+  const fipScored = liveFpl ? scorePlayerForFpl(player, role, "next1") : null;
   const nextFixtures: NextFixture[] = liveFpl?.next_fixtures ?? [];
   const isAttacker = player.position === "MID" || player.position === "FWD";
 
@@ -747,13 +749,27 @@ function PlayerProfileContent() {
                 label: "xGI / £m",
                 val: (liveFpl.xgi_per_m ?? 0).toFixed(2),
               },
-              {
-                label: liveFpl.next_gw ? `GW ${liveFpl.next_gw} xP` : "Next xP",
-                val: (liveFpl.ep_next ?? 0).toFixed(1),
-              },
+              fipScored
+                ? {
+                    label: liveFpl.next_gw
+                      ? `GW ${liveFpl.next_gw} FIP xP`
+                      : "FIP xP",
+                    val: fipScored.projectedPts.toFixed(1),
+                    title:
+                      "FIP Projected xP: 45% underlying per-90 + 35% Form + 20% official FPL ep_next, adjusted for venue & Opponent L5 Form (same model as FPL Hub)",
+                  }
+                : {
+                    label: liveFpl.next_gw
+                      ? `GW ${liveFpl.next_gw} FPL EP`
+                      : "FPL EP",
+                    val: (liveFpl.ep_next ?? 0).toFixed(1),
+                    title:
+                      "Official FPL ep_next (FIP Projected xP requires 450+ mins & Available status)",
+                  },
             ].map((item) => (
               <div
                 key={item.label}
+                title={item.title}
                 className="rounded-2xl border border-white/[0.07] bg-slate-950/60 p-3 text-center"
               >
                 <div className="text-[10px] uppercase tracking-wider text-slate-400">
