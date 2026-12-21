@@ -1,0 +1,815 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import PlayerAvatar from "@/components/PlayerAvatar";
+import { getClubAccent } from "@/components/clubTheme";
+import {
+  scorePlayerForFpl,
+  type HorizonMode,
+  type ScoredFplPlayer,
+} from "@/lib/fplEngine";
+import type { NextFixture, Player, RoleMetric } from "@/lib/seasonData";
+
+const STORAGE_KEY = "fip_my_fpl_team_id_v1";
+
+interface RawPick {
+  element: number;
+  position: number;
+  multiplier: number;
+  is_captain: boolean;
+  is_vice_captain: boolean;
+}
+
+interface TeamApiResponse {
+  teamId: number;
+  managerName: string;
+  teamName: string;
+  region: string | null;
+  overallPoints: number;
+  overallRank: number | null;
+  currentGw: number;
+  gwPoints: number;
+  bank: number;
+  squadValue: number;
+  activeChip: string | null;
+  picks: RawPick[];
+  error?: string;
+}
+
+interface SquadMember {
+  pick: RawPick;
+  player: Player;
+  scored: ScoredFplPlayer | null;
+  projectedPts: number;
+  isStarter: boolean;
+  status: string;
+  nextFixture: NextFixture | null;
+}
+
+interface TransferPlan {
+  outMember: SquadMember;
+  maxBudget: number;
+  reasonTag: string;
+  candidates: Array<{
+    scored: ScoredFplPlayer;
+    gain: number;
+    remainingBank: number;
+  }>;
+}
+
+function fdrPillClass(fdr: number): string {
+  if (fdr <= 2) return "border-emerald-500/40 bg-emerald-500/20 text-emerald-300";
+  if (fdr === 3) return "border-slate-500/35 bg-slate-800/80 text-slate-200";
+  if (fdr === 4) return "border-amber-500/40 bg-amber-500/20 text-amber-300";
+  return "border-rose-500/40 bg-rose-500/20 text-rose-300";
+}
+
+function statusPill(status: string): { label: string; cls: string } | null {
+  if (status === "a") return null;
+  if (status === "d") {
+    return {
+      label: "DBT",
+      cls: "border-amber-500/50 bg-amber-500/20 text-amber-200",
+    };
+  }
+  if (status === "s") {
+    return {
+      label: "SUS",
+      cls: "border-rose-500/50 bg-rose-500/25 text-rose-200",
+    };
+  }
+  return {
+    label: "INJ",
+    cls: "border-rose-500/50 bg-rose-500/25 text-rose-200",
+  };
+}
+
+function SquadPitchCard({
+  member,
+  rowSize,
+  benchLabel,
+}: {
+  member: SquadMember;
+  rowSize: number;
+  benchLabel?: string;
+}) {
+  const { pick, player, projectedPts, status, nextFixture } = member;
+  const fpl = player.fpl;
+  const badge = statusPill(status);
+  const compact = rowSize >= 5;
+
+  return (
+    <Link
+      href={`/players/${player.id}`}
+      className={`group relative flex min-w-0 flex-1 flex-col items-center rounded-xl border text-center shadow-md backdrop-blur transition hover:-translate-y-0.5 hover:border-emerald-400/60 ${
+        status !== "a"
+          ? "border-rose-500/50 bg-rose-950/35"
+          : "border-white/10 bg-slate-950/85"
+      } ${
+        compact
+          ? "max-w-[78px] px-1 py-1.5 sm:max-w-[126px] sm:p-2"
+          : "max-w-[104px] px-1.5 py-1.5 sm:max-w-[132px] sm:p-2"
+      }`}
+    >
+      {pick.is_captain && (
+        <span className="absolute -right-1 -top-1 z-10 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-emerald-400 text-[9px] sm:text-[10px] font-black text-slate-950 shadow">
+          C
+        </span>
+      )}
+      {!pick.is_captain && pick.is_vice_captain && (
+        <span className="absolute -right-1 -top-1 z-10 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-sky-400 text-[9px] sm:text-[10px] font-black text-slate-950 shadow">
+          V
+        </span>
+      )}
+      {badge && (
+        <span
+          className={`absolute -left-1 -top-1 z-10 rounded border px-1 py-0.2 text-[8px] font-black ${badge.cls}`}
+        >
+          {badge.label}
+        </span>
+      )}
+      {benchLabel && (
+        <span className="mb-0.5 text-[8px] font-bold uppercase tracking-wider text-slate-400">
+          {benchLabel}
+        </span>
+      )}
+
+      <div
+        className={
+          compact
+            ? "scale-[0.78] -my-1.5 sm:scale-100 sm:my-0"
+            : "scale-90 -my-1 sm:scale-100 sm:my-0"
+        }
+      >
+        <PlayerAvatar
+          id={player.id}
+          name={player.name}
+          team={player.team}
+          size="sm"
+        />
+      </div>
+
+      <div className="mt-1 w-full truncate text-[9px] sm:text-xs font-bold text-white group-hover:text-emerald-300">
+        {player.web_name || player.name}
+      </div>
+
+      <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 text-[8px] sm:text-[10px] leading-tight tabular-nums">
+        <span className="font-semibold text-amber-300">
+          £{(fpl?.price ?? 0).toFixed(1)}
+        </span>
+        <span className="font-bold text-emerald-300">
+          {pick.is_captain && member.isStarter
+            ? `${(projectedPts * 2).toFixed(1)}`
+            : projectedPts.toFixed(1)}
+          p
+        </span>
+      </div>
+
+      {nextFixture && (
+        <div className="mt-1 flex w-full items-center justify-center">
+          <span
+            className={`truncate rounded border px-1 py-0.5 text-[8px] sm:text-[9px] font-bold ${fdrPillClass(nextFixture.fdr)}`}
+          >
+            {nextFixture.opp}({nextFixture.is_home ? "H" : "A"})
+          </span>
+        </div>
+      )}
+    </Link>
+  );
+}
+
+export default function MyFplTeamPanel({
+  players,
+  roleMap,
+  nextGw,
+  horizon,
+}: {
+  players: Player[];
+  roleMap: Record<string, RoleMetric>;
+  nextGw: number;
+  horizon: HorizonMode;
+}) {
+  const [teamIdInput, setTeamIdInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [teamData, setTeamData] = useState<TeamApiResponse | null>(null);
+
+  const fetchTeam = useCallback(async (rawId: string) => {
+    const clean = rawId.trim();
+    if (!/^\d{1,10}$/.test(clean)) {
+      setError("Please enter a numeric FPL Team ID (e.g. 123456).");
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/fpl/team/${clean}`);
+      const json = (await res.json()) as TeamApiResponse;
+      if (!res.ok) {
+        setError(json.error || "Could not load FPL team.");
+        setTeamData(null);
+      } else {
+        setTeamData(json);
+        try {
+          window.localStorage.setItem(STORAGE_KEY, clean);
+        } catch {
+          // Ignore storage errors
+        }
+      }
+    } catch {
+      setError("Network error while loading your FPL team.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved && /^\d{1,10}$/.test(saved)) {
+        setTeamIdInput(saved);
+        void fetchTeam(saved);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [fetchTeam]);
+
+  const handleClear = () => {
+    setTeamData(null);
+    setTeamIdInput("");
+    setError(null);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const analysis = useMemo(() => {
+    if (!teamData) return null;
+
+    const playerById = new Map<number, Player>();
+    for (const p of players) {
+      playerById.set(p.id, p);
+    }
+
+    const members: SquadMember[] = [];
+    for (const pick of teamData.picks) {
+      const player = playerById.get(pick.element);
+      if (!player) continue;
+      const role = roleMap[String(player.id)];
+      const scored = scorePlayerForFpl(player, role, horizon);
+      const status = player.fpl?.status ?? "a";
+      const fallbackPts =
+        status === "i" || status === "s" || status === "u"
+          ? 0
+          : Number((player.fpl?.ep_next ?? 0).toFixed(1));
+
+      members.push({
+        pick,
+        player,
+        scored,
+        projectedPts: scored ? scored.projectedPts : fallbackPts,
+        isStarter: pick.position <= 11,
+        status,
+        nextFixture: scored?.nextFixture ?? player.fpl?.next_fixtures?.[0] ?? null,
+      });
+    }
+
+    const starters = members.filter((m) => m.isStarter);
+    const bench = members
+      .filter((m) => !m.isStarter)
+      .sort((a, b) => a.pick.position - b.pick.position);
+
+    const gk = starters.filter((m) => m.player.position === "GK");
+    const def = starters.filter((m) => m.player.position === "DEF");
+    const mid = starters.filter((m) => m.player.position === "MID");
+    const fwd = starters.filter((m) => m.player.position === "FWD");
+
+    const currentCaptain = starters.find((m) => m.pick.is_captain) ?? null;
+    const bestCaptain =
+      [...starters].sort((a, b) => b.projectedPts - a.projectedPts)[0] ?? null;
+
+    const startingProjected =
+      Math.round(
+        (starters.reduce((s, m) => s + m.projectedPts, 0) +
+          (currentCaptain?.projectedPts ?? 0)) *
+          10
+      ) / 10;
+
+    const benchProjected =
+      Math.round(bench.reduce((s, m) => s + m.projectedPts, 0) * 10) / 10;
+
+    const flaggedStarters = starters.filter((m) => m.status !== "a");
+    const toughStarters = starters.filter(
+      (m) => m.status === "a" && (m.nextFixture?.fdr ?? 3) >= 4
+    );
+
+    // Same-position bench upgrade suggestions
+    const benchSwaps: Array<{
+      starter: SquadMember;
+      benchPlayer: SquadMember;
+      gain: number;
+    }> = [];
+    for (const b of bench) {
+      if (b.status !== "a") continue;
+      const samePosStarters = starters
+        .filter((s) => s.player.position === b.player.position)
+        .sort((a, c) => a.projectedPts - c.projectedPts);
+      const weakest = samePosStarters[0];
+      if (weakest && b.projectedPts - weakest.projectedPts >= 0.4) {
+        benchSwaps.push({
+          starter: weakest,
+          benchPlayer: b,
+          gain: Math.round((b.projectedPts - weakest.projectedPts) * 10) / 10,
+        });
+      }
+    }
+
+    // Build scored pool for budget-constrained transfers
+    const squadIds = new Set(members.map((m) => m.player.id));
+    const clubCounts = new Map<string, number>();
+    for (const m of members) {
+      clubCounts.set(m.player.team, (clubCounts.get(m.player.team) ?? 0) + 1);
+    }
+
+    const allScored: ScoredFplPlayer[] = [];
+    for (const p of players) {
+      if (squadIds.has(p.id)) continue;
+      const sc = scorePlayerForFpl(p, roleMap[String(p.id)], horizon);
+      if (sc) allScored.push(sc);
+    }
+    allScored.sort((a, b) => b.projectedPts - a.projectedPts);
+
+    // Pick top 3 transfer-out priorities: flagged starters first, then lowest xP starters
+    const transferTargets = [...starters]
+      .sort((a, b) => {
+        const aFlag = a.status !== "a" ? 0 : 1;
+        const bFlag = b.status !== "a" ? 0 : 1;
+        if (aFlag !== bFlag) return aFlag - bFlag;
+        return a.projectedPts - b.projectedPts;
+      })
+      .slice(0, 3);
+
+    const transferPlans: TransferPlan[] = transferTargets
+      .map((outMember) => {
+        const outPrice = outMember.player.fpl?.price ?? 0;
+        const maxBudget = Math.round((outPrice + teamData.bank) * 10) / 10;
+
+        const candidates = allScored
+          .filter((cand) => {
+            if (cand.player.position !== outMember.player.position) return false;
+            const cPrice = cand.player.fpl?.price ?? 99;
+            if (cPrice > maxBudget + 0.001) return false;
+            const currentClubCount =
+              (clubCounts.get(cand.player.team) ?? 0) -
+              (cand.player.team === outMember.player.team ? 1 : 0);
+            if (currentClubCount >= 3) return false;
+            return cand.projectedPts > outMember.projectedPts + 0.3;
+          })
+          .slice(0, 3)
+          .map((cand) => ({
+            scored: cand,
+            gain:
+              Math.round((cand.projectedPts - outMember.projectedPts) * 10) / 10,
+            remainingBank:
+              Math.round((maxBudget - (cand.player.fpl?.price ?? 0)) * 10) / 10,
+          }));
+
+        const reasonTag =
+          outMember.status !== "a"
+            ? outMember.status === "d"
+              ? "Doubtful"
+              : "Injured / Out"
+            : (outMember.nextFixture?.fdr ?? 3) >= 4
+              ? `Tough Fixture (FDR ${outMember.nextFixture?.fdr})`
+              : "Lowest Projected Starter";
+
+        return { outMember, maxBudget, reasonTag, candidates };
+      })
+      .filter((plan) => plan.candidates.length > 0);
+
+    return {
+      gk,
+      def,
+      mid,
+      fwd,
+      bench,
+      startingProjected,
+      benchProjected,
+      currentCaptain,
+      bestCaptain,
+      flaggedStarters,
+      toughStarters,
+      benchSwaps,
+      transferPlans,
+    };
+  }, [teamData, players, roleMap, horizon]);
+
+  const horizonLabel =
+    horizon === "next3" ? `GW ${nextGw}–${nextGw + 2}` : `GW ${nextGw}`;
+
+  return (
+    <div className="space-y-6">
+      {/* Team ID Import Card */}
+      <section className="rounded-3xl border border-emerald-500/25 bg-slate-900/70 p-5 sm:p-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-400">
+              Zero-Login Squad Import
+            </p>
+            <h2 className="mt-1 text-xl font-extrabold text-white sm:text-2xl">
+              My FPL Team Analyzer
+            </h2>
+            <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+              Enter your public numeric FPL Team ID to audit your real 15-man
+              squad, flag injuries &amp; tough fixtures, and find budget-fitting
+              upgrades for <strong className="text-slate-200">{horizonLabel}</strong>.
+            </p>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void fetchTeam(teamIdInput);
+            }}
+            className="flex flex-wrap items-center gap-2"
+          >
+            <input
+              type="text"
+              inputMode="numeric"
+              value={teamIdInput}
+              onChange={(e) => setTeamIdInput(e.target.value)}
+              placeholder="Enter FPL Team ID..."
+              className="w-44 rounded-xl border border-white/15 bg-slate-950/90 px-3.5 py-2.5 text-sm font-semibold tabular-nums text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none sm:w-52"
+            />
+            <button
+              type="submit"
+              disabled={loading}
+              className="cursor-pointer rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-60 sm:text-sm"
+            >
+              {loading ? "Loading..." : "Analyze Squad"}
+            </button>
+            {teamData && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="cursor-pointer rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.08]"
+              >
+                Clear
+              </button>
+            )}
+          </form>
+        </div>
+
+        <p className="mt-3 text-[11px] text-slate-400">
+          How to find your ID: open your Points tab on{" "}
+          <span className="font-mono text-slate-300">
+            fantasy.premierleague.com/entry/
+            <strong className="text-emerald-300">YOUR_ID</strong>/event/...
+          </span>
+        </p>
+
+        {error && (
+          <div className="mt-3 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-200">
+            {error}
+          </div>
+        )}
+      </section>
+
+      {teamData && analysis && (
+        <>
+          {/* Manager KPI Strip */}
+          <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5">
+              <div className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                {teamData.managerName}
+              </div>
+              <div className="mt-1 truncate text-base font-extrabold text-white sm:text-lg">
+                {teamData.teamName}
+              </div>
+              <div className="mt-0.5 text-[11px] tabular-nums text-slate-400">
+                OR:{" "}
+                <strong className="text-slate-200">
+                  {teamData.overallRank
+                    ? `#${teamData.overallRank.toLocaleString("en-US")}`
+                    : "—"}
+                </strong>{" "}
+                · {teamData.overallPoints.toLocaleString("en-US")} pts
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300/80">
+                {horizon === "next3" ? "Avg XI xP / GW" : `GW ${nextGw} XI xP`}
+              </div>
+              <div className="mt-1 text-xl font-extrabold tabular-nums text-emerald-300">
+                {analysis.startingProjected.toFixed(1)} pts
+              </div>
+              <div className="mt-0.5 text-[11px] tabular-nums text-emerald-200/75">
+                Bench: {analysis.benchProjected.toFixed(1)} pts
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Bank / Value
+              </div>
+              <div className="mt-1 text-xl font-extrabold tabular-nums text-amber-300">
+                £{teamData.bank.toFixed(1)}m
+              </div>
+              <div className="mt-0.5 text-[11px] tabular-nums text-slate-400">
+                Squad Value: £{teamData.squadValue.toFixed(1)}m
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Starting XI Health
+              </div>
+              <div
+                className={`mt-1 text-xl font-extrabold ${
+                  analysis.flaggedStarters.length === 0
+                    ? "text-emerald-300"
+                    : "text-rose-300"
+                }`}
+              >
+                {analysis.flaggedStarters.length === 0
+                  ? "11/11 Fit"
+                  : `${analysis.flaggedStarters.length} Flagged`}
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-400">
+                {analysis.toughStarters.length} tough fixture
+                {analysis.toughStarters.length === 1 ? "" : "s"} (FDR 4+)
+              </div>
+            </div>
+          </section>
+
+          {/* Smart Actionable Insights */}
+          <section className="grid gap-3 md:grid-cols-3">
+            {/* Captaincy Check */}
+            <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-4">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                Captaincy Audit
+              </div>
+              {analysis.currentCaptain && analysis.bestCaptain ? (
+                analysis.bestCaptain.player.id ===
+                  analysis.currentCaptain.player.id ||
+                analysis.bestCaptain.projectedPts -
+                  analysis.currentCaptain.projectedPts <
+                  0.4 ? (
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                    Your captain{" "}
+                    <strong className="text-white">
+                      {analysis.currentCaptain.player.web_name}
+                    </strong>{" "}
+                    ({(analysis.currentCaptain.projectedPts * 2).toFixed(1)}p
+                    2×) is already optimal for {horizonLabel}.
+                  </p>
+                ) : (
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                    Consider switching armband from{" "}
+                    <strong className="text-slate-200">
+                      {analysis.currentCaptain.player.web_name}
+                    </strong>{" "}
+                    to{" "}
+                    <strong className="text-emerald-300">
+                      {analysis.bestCaptain.player.web_name}
+                    </strong>{" "}
+                    for{" "}
+                    <strong className="text-emerald-300">
+                      +
+                      {(
+                        analysis.bestCaptain.projectedPts -
+                        analysis.currentCaptain.projectedPts
+                      ).toFixed(1)}{" "}
+                      xP
+                    </strong>
+                    .
+                  </p>
+                )
+              ) : (
+                <p className="mt-1.5 text-xs text-slate-400">
+                  Captaincy data unavailable.
+                </p>
+              )}
+            </div>
+
+            {/* Bench Check */}
+            <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-4">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
+                Bench vs. Starters
+              </div>
+              {analysis.benchSwaps.length === 0 ? (
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                  No stronger same-position player is sitting on your bench for{" "}
+                  {horizonLabel}.
+                </p>
+              ) : (
+                <div className="mt-1.5 space-y-1 text-xs text-slate-300">
+                  {analysis.benchSwaps.slice(0, 2).map((sw) => (
+                    <p key={sw.benchPlayer.player.id}>
+                      Start{" "}
+                      <strong className="text-emerald-300">
+                        {sw.benchPlayer.player.web_name}
+                      </strong>{" "}
+                      over{" "}
+                      <strong className="text-slate-200">
+                        {sw.starter.player.web_name}
+                      </strong>{" "}
+                      (
+                      <strong className="text-emerald-300">
+                        +{sw.gain.toFixed(1)} xP
+                      </strong>
+                      )
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Flagged / Tough Fixture Alert */}
+            <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-4">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                Flags &amp; Tough Fixtures
+              </div>
+              {analysis.flaggedStarters.length === 0 &&
+              analysis.toughStarters.length === 0 ? (
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                  All 11 starters are available with favorable or neutral next
+                  fixtures.
+                </p>
+              ) : (
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {analysis.flaggedStarters.map((m) => (
+                    <span
+                      key={m.player.id}
+                      className="rounded-md border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 text-[11px] font-semibold text-rose-200"
+                    >
+                      {m.player.web_name} ({m.status.toUpperCase()})
+                    </span>
+                  ))}
+                  {analysis.toughStarters.map((m) => (
+                    <span
+                      key={m.player.id}
+                      className="rounded-md border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-200"
+                    >
+                      {m.player.web_name} vs {m.nextFixture?.opp}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* Visual Pitch: My Starting XI + Bench */}
+          <section className="relative overflow-hidden rounded-3xl border border-emerald-500/25 bg-gradient-to-b from-emerald-950/60 via-slate-900/90 to-emerald-950/50 px-2 py-4 sm:p-6">
+            <div className="relative z-10 flex flex-col gap-3.5 sm:gap-5">
+              {[analysis.gk, analysis.def, analysis.mid, analysis.fwd].map(
+                (row, rIdx) => (
+                  <div
+                    key={rIdx}
+                    className="flex flex-nowrap items-stretch justify-center gap-1 sm:gap-3"
+                  >
+                    {row.map((member) => (
+                      <SquadPitchCard
+                        key={member.player.id}
+                        member={member}
+                        rowSize={row.length}
+                      />
+                    ))}
+                  </div>
+                )
+              )}
+
+              {/* Bench Row */}
+              <div className="mt-2 border-t border-white/10 pt-3.5">
+                <div className="mb-2.5 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                  Substitutes Bench
+                </div>
+                <div className="flex flex-nowrap items-stretch justify-center gap-1.5 sm:gap-3">
+                  {analysis.bench.map((member, idx) => (
+                    <SquadPitchCard
+                      key={member.player.id}
+                      member={member}
+                      rowSize={4}
+                      benchLabel={idx === 0 ? "GK" : `Sub ${idx}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Budget-Constrained Transfer Suggestions */}
+          <section className="space-y-3">
+            <div>
+              <h3 className="text-lg font-extrabold text-white">
+                Smart Transfer Upgrades ({horizonLabel})
+              </h3>
+              <p className="text-xs text-slate-400">
+                Strictly respects your £{teamData.bank.toFixed(1)}m bank,
+                same-position slot, and Max 3 players per club.
+              </p>
+            </div>
+
+            {analysis.transferPlans.length === 0 ? (
+              <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-5 text-sm text-slate-300">
+                Your Starting XI is already very well optimized for{" "}
+                {horizonLabel} — consider rolling your free transfer!
+              </div>
+            ) : (
+              <div className="grid gap-4 lg:grid-cols-3">
+                {analysis.transferPlans.map((plan) => {
+                  const outAccent = getClubAccent(plan.outMember.player.team);
+                  return (
+                    <div
+                      key={plan.outMember.player.id}
+                      className="rounded-2xl border border-white/[0.08] bg-slate-900/65 p-4"
+                    >
+                      {/* Sell Candidate Header */}
+                      <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+                        <div className="min-w-0">
+                          <span className="rounded border border-rose-500/35 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-bold text-rose-200">
+                            SELL · {plan.reasonTag}
+                          </span>
+                          <div className="mt-1.5 flex items-center gap-2">
+                            <span
+                              className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${outAccent.badge}`}
+                            >
+                              {plan.outMember.player.position}
+                            </span>
+                            <Link
+                              href={`/players/${plan.outMember.player.id}`}
+                              className="truncate text-sm font-bold text-white hover:text-emerald-300"
+                            >
+                              {plan.outMember.player.web_name}
+                            </Link>
+                          </div>
+                        </div>
+                        <div className="shrink-0 text-right tabular-nums">
+                          <div className="text-xs font-bold text-slate-300">
+                            {plan.outMember.projectedPts.toFixed(1)} xP
+                          </div>
+                          <div className="text-[11px] text-amber-300">
+                            Max £{plan.maxBudget.toFixed(1)}m
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Top 3 Buy Replacements */}
+                      <div className="mt-3 space-y-2.5">
+                        {plan.candidates.map((cand) => (
+                          <Link
+                            key={cand.scored.player.id}
+                            href={`/players/${cand.scored.player.id}`}
+                            className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-slate-950/70 p-2.5 transition hover:border-emerald-500/40"
+                          >
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <PlayerAvatar
+                                id={cand.scored.player.id}
+                                name={cand.scored.player.name}
+                                team={cand.scored.player.team}
+                                size="sm"
+                              />
+                              <div className="min-w-0">
+                                <div className="truncate text-xs font-bold text-white">
+                                  {cand.scored.player.web_name}
+                                </div>
+                                <div className="truncate text-[10px] text-slate-400">
+                                  {cand.scored.player.team} · £
+                                  {(cand.scored.player.fpl?.price ?? 0).toFixed(1)}
+                                  m
+                                  {cand.scored.nextFixture
+                                    ? ` · ${cand.scored.nextFixture.opp}(${cand.scored.nextFixture.is_home ? "H" : "A"})`
+                                    : ""}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="shrink-0 text-right tabular-nums">
+                              <div className="text-xs font-extrabold text-emerald-300">
+                                +{cand.gain.toFixed(1)} xP
+                              </div>
+                              <div className="text-[10px] text-slate-400">
+                                {cand.scored.projectedPts.toFixed(1)}p · £
+                                {cand.remainingBank.toFixed(1)}m left
+                              </div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
