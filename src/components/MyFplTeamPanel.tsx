@@ -51,11 +51,20 @@ interface TransferPlan {
   outMember: SquadMember;
   maxBudget: number;
   reasonTag: string;
+  bestGain: number;
   candidates: Array<{
     scored: ScoredFplPlayer;
     gain: number;
     remainingBank: number;
   }>;
+}
+
+interface WeeklyVerdict {
+  badge: string;
+  headline: string;
+  detail: string;
+  tone: "rose" | "sky" | "emerald" | "amber";
+  showOptimalCta?: boolean;
 }
 
 function fdrPillClass(fdr: number): string {
@@ -83,6 +92,34 @@ function statusPill(status: string): { label: string; cls: string } | null {
     label: "INJ",
     cls: "border-rose-500/50 bg-rose-500/25 text-rose-200",
   };
+}
+
+function verdictToneClass(tone: WeeklyVerdict["tone"]): {
+  wrap: string;
+  badge: string;
+} {
+  switch (tone) {
+    case "rose":
+      return {
+        wrap: "border-rose-500/35 bg-rose-500/10",
+        badge: "border-rose-500/45 bg-rose-500/20 text-rose-200",
+      };
+    case "sky":
+      return {
+        wrap: "border-sky-500/35 bg-sky-500/10",
+        badge: "border-sky-500/45 bg-sky-500/20 text-sky-200",
+      };
+    case "amber":
+      return {
+        wrap: "border-amber-500/35 bg-amber-500/10",
+        badge: "border-amber-500/45 bg-amber-500/20 text-amber-200",
+      };
+    default:
+      return {
+        wrap: "border-emerald-500/35 bg-emerald-500/10",
+        badge: "border-emerald-500/45 bg-emerald-500/20 text-emerald-200",
+      };
+  }
 }
 
 function SquadPitchCard({
@@ -189,11 +226,13 @@ export default function MyFplTeamPanel({
   roleMap,
   nextGw,
   horizon,
+  onOpenOptimalXI,
 }: {
   players: Player[];
   roleMap: Record<string, RoleMetric>;
   nextGw: number;
   horizon: HorizonMode;
+  onOpenOptimalXI?: () => void;
 }) {
   const [teamIdInput, setTeamIdInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -252,6 +291,9 @@ export default function MyFplTeamPanel({
       // Ignore
     }
   };
+
+  const horizonLabel =
+    horizon === "next3" ? `GW ${nextGw}–${nextGw + 2}` : `GW ${nextGw}`;
 
   const analysis = useMemo(() => {
     if (!teamData) return null;
@@ -312,6 +354,7 @@ export default function MyFplTeamPanel({
     const toughStarters = starters.filter(
       (m) => m.status === "a" && (m.nextFixture?.fdr ?? 3) >= 4
     );
+    const weakStartersCount = starters.filter((m) => m.projectedPts < 3.0).length;
 
     // Same-position bench upgrade suggestions (deduplicated per starter)
     const benchSwaps: Array<{
@@ -358,17 +401,8 @@ export default function MyFplTeamPanel({
     }
     allScored.sort((a, b) => b.projectedPts - a.projectedPts);
 
-    // Pick top 3 transfer-out priorities: flagged starters first, then lowest xP starters
-    const transferTargets = [...starters]
-      .sort((a, b) => {
-        const aFlag = a.status !== "a" ? 0 : 1;
-        const bFlag = b.status !== "a" ? 0 : 1;
-        if (aFlag !== bFlag) return aFlag - bFlag;
-        return a.projectedPts - b.projectedPts;
-      })
-      .slice(0, 3);
-
-    const transferPlans: TransferPlan[] = transferTargets
+    // Evaluate all starters, then prioritize by Flagged status first and highest +xP gain
+    const allPlans: TransferPlan[] = starters
       .map((outMember) => {
         const outPrice = outMember.player.fpl?.price ?? 0;
         const maxBudget = Math.round((outPrice + teamData.bank) * 10) / 10;
@@ -404,11 +438,81 @@ export default function MyFplTeamPanel({
                   ? "Unavailable"
                   : (outMember.nextFixture?.fdr ?? 3) >= 4
                     ? `Tough Fixture (FDR ${outMember.nextFixture?.fdr})`
-                    : "Lowest Projected Starter";
+                    : "Upgradeable Starter";
 
-        return { outMember, maxBudget, reasonTag, candidates };
+        return {
+          outMember,
+          maxBudget,
+          reasonTag,
+          bestGain: candidates[0]?.gain ?? 0,
+          candidates,
+        };
       })
-      .filter((plan) => plan.candidates.length > 0);
+      .filter((plan) => plan.candidates.length > 0)
+      .sort((a, b) => {
+        const aFlag = a.outMember.status !== "a" ? 0 : 1;
+        const bFlag = b.outMember.status !== "a" ? 0 : 1;
+        if (aFlag !== bFlag) return aFlag - bFlag;
+        return b.bestGain - a.bestGain;
+      });
+
+    const transferPlans = allPlans.slice(0, 3);
+    const topPlan = transferPlans[0] ?? null;
+    const topCand = topPlan?.candidates[0] ?? null;
+    const allBenchFit = bench.length > 0 && bench.every((b) => b.status === "a");
+
+    // Weekly Action Verdict (Chip / Transfer Triage)
+    let verdict: WeeklyVerdict;
+    if (
+      flaggedStarters.length >= 4 ||
+      (startingProjected < 45 && flaggedStarters.length >= 2) ||
+      weakStartersCount >= 6
+    ) {
+      verdict = {
+        badge: "Wildcard / Free Hit Alert",
+        headline: `${flaggedStarters.length} flagged & ${weakStartersCount} low-projected starters (${startingProjected.toFixed(1)} xP)`,
+        detail: `Too many fires to fix with 1 free transfer for ${horizonLabel}. Consider using Wildcard or Free Hit — or prioritize the #1 highest-gain swap below.`,
+        tone: "rose",
+        showOptimalCta: true,
+      };
+    } else if (
+      flaggedStarters.length === 0 &&
+      allBenchFit &&
+      benchProjected >= 16
+    ) {
+      verdict = {
+        badge: "Bench Boost Window",
+        headline: `All 15 players fit · Strong ${benchProjected.toFixed(1)} xP bench`,
+        detail: `Your entire squad is available with high projected bench output for ${horizonLabel}. Strong candidate week to activate Bench Boost.`,
+        tone: "sky",
+      };
+    } else if (
+      flaggedStarters.length === 0 &&
+      (!topPlan || topPlan.bestGain < 1.5)
+    ) {
+      verdict = {
+        badge: "Roll Free Transfer",
+        headline: `11/11 fit · No urgent upgrade available`,
+        detail: topPlan
+          ? `Best same-position upgrade adds only +${topPlan.bestGain.toFixed(1)} xP for ${horizonLabel}. Banking your free transfer is the highest-EV play.`
+          : `Your Starting XI is well set for ${horizonLabel}. Banking your free transfer is the highest-EV play.`,
+        tone: "emerald",
+      };
+    } else if (topPlan && topCand) {
+      verdict = {
+        badge: "Priority Transfer",
+        headline: `Top move: ${topPlan.outMember.player.web_name} → ${topCand.scored.player.web_name} (+${topCand.gain.toFixed(1)} xP)`,
+        detail: `Highest single-transfer impact within your £${teamData.bank.toFixed(1)}m bank (${topPlan.reasonTag}; leaves £${topCand.remainingBank.toFixed(1)}m ITB).`,
+        tone: flaggedStarters.length > 0 ? "amber" : "emerald",
+      };
+    } else {
+      verdict = {
+        badge: "Hold Squad",
+        headline: `Projected ${startingProjected.toFixed(1)} xP for ${horizonLabel}`,
+        detail: `Check Captaincy Audit and Bench vs. Starters below before the Gameweek deadline.`,
+        tone: "emerald",
+      };
+    }
 
     return {
       gk,
@@ -424,11 +528,9 @@ export default function MyFplTeamPanel({
       toughStarters,
       benchSwaps,
       transferPlans,
+      verdict,
     };
-  }, [teamData, players, roleMap, horizon]);
-
-  const horizonLabel =
-    horizon === "next3" ? `GW ${nextGw}–${nextGw + 2}` : `GW ${nextGw}`;
+  }, [teamData, players, roleMap, horizon, horizonLabel]);
 
   return (
     <div className="space-y-6">
@@ -503,6 +605,42 @@ export default function MyFplTeamPanel({
 
       {teamData && analysis && (
         <>
+          {/* Weekly Action Verdict Banner */}
+          {(() => {
+            const toneCls = verdictToneClass(analysis.verdict.tone);
+            return (
+              <section
+                className={`flex flex-col justify-between gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center ${toneCls.wrap}`}
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded-md border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${toneCls.badge}`}
+                    >
+                      {analysis.verdict.badge}
+                    </span>
+                    <span className="text-sm font-extrabold text-white">
+                      {analysis.verdict.headline}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                    {analysis.verdict.detail}
+                  </p>
+                </div>
+
+                {analysis.verdict.showOptimalCta && onOpenOptimalXI && (
+                  <button
+                    type="button"
+                    onClick={onOpenOptimalXI}
+                    className="shrink-0 cursor-pointer rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
+                  >
+                    View Optimal XI →
+                  </button>
+                )}
+              </section>
+            );
+          })()}
+
           {/* Manager KPI Strip */}
           <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5">
@@ -725,15 +863,16 @@ export default function MyFplTeamPanel({
             </div>
           </section>
 
-          {/* Budget-Constrained Transfer Suggestions */}
+          {/* Budget-Constrained Transfer Suggestions (Ranked by Highest +xP Impact) */}
           <section className="space-y-3">
             <div>
               <h3 className="text-lg font-extrabold text-white">
                 Smart Transfer Upgrades ({horizonLabel})
               </h3>
               <p className="text-xs text-slate-400">
-                Strictly respects your £{teamData.bank.toFixed(1)}m bank,
-                same-position slot, and Max 3 players per club.
+                Prioritized by highest +xP impact within your £
+                {teamData.bank.toFixed(1)}m bank, same-position slot, and Max 3
+                players per club.
               </p>
             </div>
 
@@ -744,7 +883,7 @@ export default function MyFplTeamPanel({
               </div>
             ) : (
               <div className="grid gap-4 lg:grid-cols-3">
-                {analysis.transferPlans.map((plan) => {
+                {analysis.transferPlans.map((plan, idx) => {
                   const outAccent = getClubAccent(plan.outMember.player.team);
                   return (
                     <div
@@ -754,9 +893,14 @@ export default function MyFplTeamPanel({
                       {/* Sell Candidate Header */}
                       <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
                         <div className="min-w-0">
-                          <span className="rounded border border-rose-500/35 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-bold text-rose-200">
-                            SELL · {plan.reasonTag}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="rounded border border-emerald-500/35 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-black text-emerald-300">
+                              #{idx + 1} Priority
+                            </span>
+                            <span className="rounded border border-rose-500/35 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-bold text-rose-200">
+                              SELL · {plan.reasonTag}
+                            </span>
+                          </div>
                           <div className="mt-1.5 flex items-center gap-2">
                             <span
                               className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${outAccent.badge}`}

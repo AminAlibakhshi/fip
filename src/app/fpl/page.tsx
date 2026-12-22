@@ -517,6 +517,7 @@ export default function FplPlannerPage() {
           roleMap={data.roleMetrics}
           nextGw={nextGw}
           horizon={horizon}
+          onOpenOptimalXI={() => setMainView("planner")}
         />
       ) : mainView === "fixtures" ? (
         <FixtureSwingMatrix
@@ -536,15 +537,17 @@ export default function FplPlannerPage() {
                 {bestXI.formation}
               </div>
             </div>
-            <div
-              title="Starting XI cost (out of £83m budget, leaving ~£17m for 4 bench players)"
-              className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5"
-            >
+            <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Starting XI Cost
               </div>
               <div className="mt-1 text-xl font-extrabold tabular-nums text-amber-300">
                 £{bestXI.totalCost.toFixed(1)}m
+              </div>
+              <div className="mt-0.5 text-[10px] text-slate-400">
+                {mode === "budget"
+                  ? "Cap £83m (~£17m bench)"
+                  : "Uncapped Free Hit XI"}
               </div>
             </div>
             <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5">
