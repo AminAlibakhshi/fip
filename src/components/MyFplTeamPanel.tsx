@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import PlayerAvatar from "@/components/PlayerAvatar";
+import RivalSpyPanel from "@/components/RivalSpyPanel";
 import { getClubAccent } from "@/components/clubTheme";
 import {
   evaluateFplChips,
@@ -297,6 +298,11 @@ export default function MyFplTeamPanel({
     } catch {
       // Ignore
     }
+  };
+
+  const scrollToRivalSpy = () => {
+    const el = document.getElementById("rival-spy");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const horizonLabel =
@@ -639,13 +645,22 @@ export default function MyFplTeamPanel({
               {loading ? "Loading..." : "Analyze Squad"}
             </button>
             {teamData && (
-              <button
-                type="button"
-                onClick={handleClear}
-                className="cursor-pointer rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.08]"
-              >
-                Clear
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={scrollToRivalSpy}
+                  className="cursor-pointer rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-2.5 text-xs font-bold text-sky-300 transition hover:bg-sky-500/25"
+                >
+                  ⚔️ Rival Spy
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="cursor-pointer rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.08]"
+                >
+                  Clear
+                </button>
+              </>
             )}
           </form>
         </div>
@@ -1167,6 +1182,16 @@ export default function MyFplTeamPanel({
               </div>
             )}
           </section>
+
+          {/* Mini-League Rival Spy */}
+          <RivalSpyPanel
+            myTeam={teamData}
+            myStartingProjected={analysis.startingProjected}
+            players={players}
+            roleMap={roleMap}
+            nextGw={nextGw}
+            horizon={horizon}
+          />
         </>
       )}
     </div>
