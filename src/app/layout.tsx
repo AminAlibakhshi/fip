@@ -9,10 +9,46 @@ import FipLogo from "@/components/FipLogo";
 import { DesktopNav, MobileNav } from "@/components/NavLinks";
 import "./globals.css";
 
+const SITE_URL = "https://fip-theta.vercel.app";
+
 export const metadata: Metadata = {
-  title: "FIP — Football Intelligence Platform",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "FIP — Football Intelligence Platform",
+    template: "%s | FIP",
+  },
   description:
-    "Data-first football scouting, player profiles, club intelligence, FPL planner, and comparison powered by FDL.",
+    "Premier League & FPL data-first scouting, live squad analyzer, Smart Chip Advisor, Mini-League Rival Spy, and 5-season player intelligence powered by FDL.",
+  keywords: [
+    "Premier League",
+    "FPL",
+    "Fantasy Premier League",
+    "FPL Team Analyzer",
+    "FPL Chip Advisor",
+    "Mini-League Rival Spy",
+    "Football Scouting",
+    "xG",
+    "Player Comparison",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: SITE_URL,
+    siteName: "FIP — Football Intelligence Platform",
+    title: "FIP — Premier League & FPL Intelligence Platform",
+    description:
+      "Audit your FPL squad with zero login, track live GW points, spy on mini-league rivals, and scout 2,900+ Premier League player-seasons.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "FIP — Premier League & FPL Intelligence Platform",
+    description:
+      "Zero-login FPL Team Analyzer, Live GW Points, Smart Chip Advisor, Mini-League Rival Spy, and 5-season Premier League scouting.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({
