@@ -5,6 +5,10 @@ import Link from "next/link";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { getClubAccent } from "@/components/clubTheme";
 import {
+  evaluateFplChips,
+  type ChipHistoryItem,
+} from "@/lib/chipAdvisor";
+import {
   scorePlayerForFpl,
   type HorizonMode,
   type ScoredFplPlayer,
@@ -33,6 +37,7 @@ interface TeamApiResponse {
   bank: number;
   squadValue: number;
   activeChip: string | null;
+  chipsUsed?: ChipHistoryItem[];
   picks: RawPick[];
   error?: string;
 }
@@ -42,6 +47,8 @@ interface SquadMember {
   player: Player;
   scored: ScoredFplPlayer | null;
   projectedPts: number;
+  next1Pts: number;
+  next3Pts: number;
   isStarter: boolean;
   status: string;
   nextFixture: NextFixture | null;
@@ -308,21 +315,29 @@ export default function MyFplTeamPanel({
       const player = playerById.get(pick.element);
       if (!player) continue;
       const role = roleMap[String(player.id)];
-      const scored = scorePlayerForFpl(player, role, horizon);
+      const scoredNext1 = scorePlayerForFpl(player, role, "next1");
+      const scoredNext3 = scorePlayerForFpl(player, role, "next3");
+      const scored = horizon === "next3" ? scoredNext3 : scoredNext1;
       const status = player.fpl?.status ?? "a";
       const fallbackPts =
         status === "i" || status === "s" || status === "u"
           ? 0
           : Number((player.fpl?.ep_next ?? 0).toFixed(1));
 
+      const next1Pts = scoredNext1 ? scoredNext1.projectedPts : fallbackPts;
+      const next3Pts = scoredNext3 ? scoredNext3.projectedPts : fallbackPts;
+
       members.push({
         pick,
         player,
         scored,
         projectedPts: scored ? scored.projectedPts : fallbackPts,
+        next1Pts,
+        next3Pts,
         isStarter: pick.position <= 11,
         status,
-        nextFixture: scored?.nextFixture ?? player.fpl?.next_fixtures?.[0] ?? null,
+        nextFixture:
+          scoredNext1?.nextFixture ?? player.fpl?.next_fixtures?.[0] ?? null,
       });
     }
 
@@ -339,6 +354,8 @@ export default function MyFplTeamPanel({
     const currentCaptain = starters.find((m) => m.pick.is_captain) ?? null;
     const bestCaptain =
       [...starters].sort((a, b) => b.projectedPts - a.projectedPts)[0] ?? null;
+    const bestNext1Captain =
+      [...starters].sort((a, b) => b.next1Pts - a.next1Pts)[0] ?? null;
 
     const startingProjected =
       Math.round(
@@ -347,14 +364,57 @@ export default function MyFplTeamPanel({
           10
       ) / 10;
 
+    const xiNext1Xp =
+      Math.round(
+        (starters.reduce((s, m) => s + m.next1Pts, 0) +
+          (bestNext1Captain?.next1Pts ?? 0)) *
+          10
+      ) / 10;
+
+    const xiNext3AvgXp =
+      Math.round(
+        (starters.reduce((s, m) => s + m.next3Pts, 0) +
+          (bestNext1Captain?.next3Pts ?? 0)) *
+          10
+      ) / 10;
+
     const benchProjected =
       Math.round(bench.reduce((s, m) => s + m.projectedPts, 0) * 10) / 10;
+
+    const benchNext1Xp =
+      Math.round(bench.reduce((s, m) => s + m.next1Pts, 0) * 10) / 10;
+
+    const benchFitCount = bench.filter(
+      (b) => b.status === "a" && b.player.minutes >= 300
+    ).length;
 
     const flaggedStarters = starters.filter((m) => m.status !== "a");
     const toughStarters = starters.filter(
       (m) => m.status === "a" && (m.nextFixture?.fdr ?? 3) >= 4
     );
-    const weakStartersCount = starters.filter((m) => m.projectedPts < 3.0).length;
+    const weakStartersCount = starters.filter((m) => m.next1Pts < 3.0).length;
+
+    // Smart Chip Advisor (2026/27 official rules + auto-detected chip history)
+    const chipAdvice = evaluateFplChips({
+      targetGw: nextGw,
+      chipsUsed: teamData.chipsUsed ?? [],
+      xiNext1Xp,
+      xiNext3AvgXp,
+      benchNext1Xp,
+      benchFitCount,
+      flaggedStartersCount: flaggedStarters.length,
+      toughStartersCount: toughStarters.length,
+      weakStartersCount,
+      bestCaptain: bestNext1Captain
+        ? {
+            name: bestNext1Captain.player.web_name || bestNext1Captain.player.name,
+            xp: bestNext1Captain.next1Pts,
+            status: bestNext1Captain.status,
+            fdr: bestNext1Captain.nextFixture?.fdr ?? 3,
+            isHome: bestNext1Captain.nextFixture?.is_home ?? false,
+          }
+        : null,
+    });
 
     // Same-position bench upgrade suggestions (deduplicated per starter)
     const benchSwaps: Array<{
@@ -459,9 +519,8 @@ export default function MyFplTeamPanel({
     const transferPlans = allPlans.slice(0, 3);
     const topPlan = transferPlans[0] ?? null;
     const topCand = topPlan?.candidates[0] ?? null;
-    const allBenchFit = bench.length > 0 && bench.every((b) => b.status === "a");
 
-    // Weekly Action Verdict (Chip / Transfer Triage)
+    // Weekly Action Verdict (Transfer Triage, aware of Chip Advice)
     let verdict: WeeklyVerdict;
     if (
       flaggedStarters.length >= 4 ||
@@ -469,22 +528,11 @@ export default function MyFplTeamPanel({
       weakStartersCount >= 6
     ) {
       verdict = {
-        badge: "Wildcard / Free Hit Alert",
+        badge: "Squad Rebuild Alert",
         headline: `${flaggedStarters.length} flagged & ${weakStartersCount} low-projected starters (${startingProjected.toFixed(1)} xP)`,
-        detail: `Too many fires to fix with 1 free transfer for ${horizonLabel}. Consider using Wildcard or Free Hit — or prioritize the #1 highest-gain swap below.`,
+        detail: `Too many fires to fix with 1 free transfer for ${horizonLabel}. Check the Smart Chip Advisor below or prioritize the #1 highest-gain swap.`,
         tone: "rose",
         showOptimalCta: true,
-      };
-    } else if (
-      flaggedStarters.length === 0 &&
-      allBenchFit &&
-      benchProjected >= 16
-    ) {
-      verdict = {
-        badge: "Bench Boost Window",
-        headline: `All 15 players fit · Strong ${benchProjected.toFixed(1)} xP bench`,
-        detail: `Your entire squad is available with high projected bench output for ${horizonLabel}. Strong candidate week to activate Bench Boost.`,
-        tone: "sky",
       };
     } else if (
       flaggedStarters.length === 0 &&
@@ -509,7 +557,7 @@ export default function MyFplTeamPanel({
       verdict = {
         badge: "Hold Squad",
         headline: `Projected ${startingProjected.toFixed(1)} xP for ${horizonLabel}`,
-        detail: `Check Captaincy Audit and Bench vs. Starters below before the Gameweek deadline.`,
+        detail: `Check Smart Chip Advisor, Captaincy Audit, and Bench vs. Starters below before the Gameweek deadline.`,
         tone: "emerald",
       };
     }
@@ -529,8 +577,9 @@ export default function MyFplTeamPanel({
       benchSwaps,
       transferPlans,
       verdict,
+      chipAdvice,
     };
-  }, [teamData, players, roleMap, horizon, horizonLabel]);
+  }, [teamData, players, roleMap, horizon, horizonLabel, nextGw]);
 
   return (
     <div className="space-y-6">
@@ -546,7 +595,7 @@ export default function MyFplTeamPanel({
             </h2>
             <p className="mt-1 text-xs text-slate-400 sm:text-sm">
               Enter your public numeric FPL Team ID to audit your real 15-man
-              squad, flag injuries &amp; tough fixtures, and find budget-fitting
+              squad, auto-detect available chips, and find budget-fitting
               upgrades for{" "}
               <strong className="text-slate-200">{horizonLabel}</strong>.
             </p>
@@ -605,6 +654,134 @@ export default function MyFplTeamPanel({
 
       {teamData && analysis && (
         <>
+          {/* Smart Chip Advisor Card (Auto-Detected from Official FPL History) */}
+          <section
+            className={`rounded-2xl border p-4 sm:p-5 ${
+              analysis.chipAdvice.verdictTier === "USE NOW"
+                ? "border-emerald-500/40 bg-emerald-500/10"
+                : analysis.chipAdvice.verdictTier === "STRONG WINDOW"
+                  ? "border-amber-500/35 bg-amber-500/10"
+                  : "border-white/[0.08] bg-slate-900/65"
+            }`}
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+                  Smart Chip Advisor · GW {nextGw}
+                </span>
+                <span className="rounded-md border border-white/10 bg-slate-950/60 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+                  Half {analysis.chipAdvice.half} ·{" "}
+                  {analysis.chipAdvice.gwsLeftInHalf} GW
+                  {analysis.chipAdvice.gwsLeftInHalf === 1 ? "" : "s"} until GW{" "}
+                  {analysis.chipAdvice.windowEndGw} reset
+                </span>
+              </div>
+
+              {/* Auto-Detected 4-Chip Status Strip */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {analysis.chipAdvice.chips.map((c) => (
+                  <span
+                    key={c.key}
+                    title={
+                      c.status === "used"
+                        ? `${c.label}: Used in GW ${c.usedGw}`
+                        : c.status === "blocked"
+                          ? c.blockReason ?? `${c.label}: Unavailable`
+                          : `${c.label}: Available (GW ${nextGw} Signal ${c.score}/100)`
+                    }
+                    className={`rounded-lg border px-2 py-0.5 text-[10px] font-bold tabular-nums ${
+                      c.status === "available"
+                        ? analysis.chipAdvice.recommended?.key === c.key
+                          ? "border-emerald-400/60 bg-emerald-500/25 text-emerald-200"
+                          : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                        : c.status === "blocked"
+                          ? "border-amber-500/35 bg-amber-500/10 text-amber-300"
+                          : "border-white/10 bg-slate-950/50 text-slate-500 line-through"
+                    }`}
+                  >
+                    {c.shortLabel}
+                    {c.status === "used"
+                      ? ` GW${c.usedGw}`
+                      : c.status === "blocked"
+                        ? " Lock"
+                        : ` ${c.score}`}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {analysis.chipAdvice.urgencyBanner && (
+              <div className="mt-3 rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-2 text-[11px] font-medium leading-relaxed text-amber-200">
+                {analysis.chipAdvice.urgencyBanner}
+              </div>
+            )}
+
+            <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div className="min-w-0">
+                {analysis.chipAdvice.recommended ? (
+                  <>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-md border px-2 py-0.5 text-[10px] font-black uppercase tracking-wider tabular-nums ${
+                          analysis.chipAdvice.recommended.tier === "USE NOW"
+                            ? "border-emerald-400/50 bg-emerald-500/25 text-emerald-200"
+                            : "border-amber-400/50 bg-amber-500/20 text-amber-200"
+                        }`}
+                      >
+                        {analysis.chipAdvice.recommended.tier} ·{" "}
+                        {analysis.chipAdvice.recommended.score}/100
+                      </span>
+                      <span className="text-sm font-extrabold text-white">
+                        {analysis.chipAdvice.recommended.headline}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-200">
+                      {analysis.chipAdvice.recommended.reason}
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      Rule: {analysis.chipAdvice.recommended.ruleNote}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-md border border-slate-500/40 bg-slate-800/80 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-200">
+                        HOLD CHIPS
+                      </span>
+                      <span className="text-sm font-extrabold text-white">
+                        {analysis.chipAdvice.availableCount === 0
+                          ? `All Half ${analysis.chipAdvice.half} chips already used`
+                          : `No standout chip trigger in GW ${nextGw}`}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                      {analysis.chipAdvice.availableCount === 0
+                        ? `Your fresh set of 4 chips unlocks in GW ${analysis.chipAdvice.half === 1 ? 20 : "next season"}.`
+                        : `You have ${analysis.chipAdvice.availableCount} chip${
+                            analysis.chipAdvice.availableCount === 1 ? "" : "s"
+                          } remaining with ${analysis.chipAdvice.gwsLeftInHalf} GWs before the GW ${
+                            analysis.chipAdvice.windowEndGw
+                          } reset. Saving them for a higher-upside week is the disciplined play.`}
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {analysis.chipAdvice.recommended &&
+                (analysis.chipAdvice.recommended.key === "wildcard" ||
+                  analysis.chipAdvice.recommended.key === "freehit") &&
+                onOpenOptimalXI && (
+                  <button
+                    type="button"
+                    onClick={onOpenOptimalXI}
+                    className="shrink-0 cursor-pointer rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
+                  >
+                    View Optimal XI →
+                  </button>
+                )}
+            </div>
+          </section>
+
           {/* Weekly Action Verdict Banner */}
           {(() => {
             const toneCls = verdictToneClass(analysis.verdict.tone);

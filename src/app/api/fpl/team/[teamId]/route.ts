@@ -33,6 +33,14 @@ interface FplPicksResponse {
   picks?: FplPickRaw[];
 }
 
+interface FplHistoryResponse {
+  chips?: Array<{
+    name?: string;
+    event?: number;
+    time?: string;
+  }>;
+}
+
 const FPL_HEADERS = {
   "User-Agent": "Mozilla/5.0 (compatible; FIP-FootballIntelligence/1.0)",
   Accept: "application/json",
@@ -75,11 +83,18 @@ export async function GET(
     const entry = (await entryRes.json()) as FplEntryResponse;
     const gw = entry.current_event ?? 1;
 
-    let picksRes = await fetch(
-      `https://fantasy.premierleague.com/api/entry/${cleanId}/event/${gw}/picks/`,
-      { headers: FPL_HEADERS, cache: "no-store" }
-    );
+    const [initialPicksRes, historyRes] = await Promise.all([
+      fetch(
+        `https://fantasy.premierleague.com/api/entry/${cleanId}/event/${gw}/picks/`,
+        { headers: FPL_HEADERS, cache: "no-store" }
+      ),
+      fetch(
+        `https://fantasy.premierleague.com/api/entry/${cleanId}/history/`,
+        { headers: FPL_HEADERS, cache: "no-store" }
+      ).catch(() => null),
+    ]);
 
+    let picksRes = initialPicksRes;
     let resolvedGw = gw;
     if (!picksRes.ok && gw > 1) {
       resolvedGw = gw - 1;
@@ -97,6 +112,22 @@ export async function GET(
     }
 
     const picksData = (await picksRes.json()) as FplPicksResponse;
+
+    let chipsUsed: Array<{ name: string; event: number }> = [];
+    if (historyRes && historyRes.ok) {
+      try {
+        const historyData = (await historyRes.json()) as FplHistoryResponse;
+        chipsUsed = (historyData.chips ?? [])
+          .filter(
+            (c): c is { name: string; event: number } =>
+              typeof c.name === "string" && typeof c.event === "number"
+          )
+          .map((c) => ({ name: c.name, event: c.event }));
+      } catch {
+        chipsUsed = [];
+      }
+    }
+
     const rawBank =
       picksData.entry_history?.bank ?? entry.last_deadline_bank ?? 0;
     const rawValue =
@@ -122,6 +153,7 @@ export async function GET(
       bank: Math.round((rawBank / 10) * 10) / 10,
       squadValue: Math.round((rawValue / 10) * 10) / 10,
       activeChip: picksData.active_chip ?? null,
+      chipsUsed,
       picks: (picksData.picks ?? []).map((p) => ({
         element: p.element,
         position: p.position,
