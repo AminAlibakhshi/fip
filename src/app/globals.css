@@ -99,9 +99,17 @@ html.light .text-slate-500 {
   color: #64748b;
 }
 
+html.light .text-emerald-200 {
+  color: #065f46;
+}
+
 html.light .text-emerald-300,
 html.light .text-emerald-400 {
   color: #047857;
+}
+
+html.light .text-sky-200 {
+  color: #075985;
 }
 
 html.light .text-sky-300 {

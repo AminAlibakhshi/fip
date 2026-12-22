@@ -352,10 +352,22 @@ export default function MyFplTeamPanel({
     const fwd = starters.filter((m) => m.player.position === "FWD");
 
     const currentCaptain = starters.find((m) => m.pick.is_captain) ?? null;
+
+    // Attacking MID/FWD pool for captaincy & Triple Captain ceiling (never TC a GK/DEF)
+    const attackingStarters = starters.filter(
+      (m) => m.player.position === "MID" || m.player.position === "FWD"
+    );
+    const outfieldStarters = starters.filter((m) => m.player.position !== "GK");
+
     const bestCaptain =
-      [...starters].sort((a, b) => b.projectedPts - a.projectedPts)[0] ?? null;
-    const bestNext1Captain =
-      [...starters].sort((a, b) => b.next1Pts - a.next1Pts)[0] ?? null;
+      [...(outfieldStarters.length > 0 ? outfieldStarters : starters)].sort(
+        (a, b) => b.projectedPts - a.projectedPts
+      )[0] ?? null;
+
+    const bestNext1TcCandidate =
+      [...(attackingStarters.length > 0 ? attackingStarters : starters)].sort(
+        (a, b) => b.next1Pts - a.next1Pts
+      )[0] ?? null;
 
     const startingProjected =
       Math.round(
@@ -364,17 +376,18 @@ export default function MyFplTeamPanel({
           10
       ) / 10;
 
+    // Keep xiNext1Xp aligned with currentCaptain so all KPI cards show consistent numbers
     const xiNext1Xp =
       Math.round(
         (starters.reduce((s, m) => s + m.next1Pts, 0) +
-          (bestNext1Captain?.next1Pts ?? 0)) *
+          (currentCaptain?.next1Pts ?? bestNext1TcCandidate?.next1Pts ?? 0)) *
           10
       ) / 10;
 
     const xiNext3AvgXp =
       Math.round(
         (starters.reduce((s, m) => s + m.next3Pts, 0) +
-          (bestNext1Captain?.next3Pts ?? 0)) *
+          (currentCaptain?.next3Pts ?? bestNext1TcCandidate?.next3Pts ?? 0)) *
           10
       ) / 10;
 
@@ -405,13 +418,15 @@ export default function MyFplTeamPanel({
       flaggedStartersCount: flaggedStarters.length,
       toughStartersCount: toughStarters.length,
       weakStartersCount,
-      bestCaptain: bestNext1Captain
+      bestCaptain: bestNext1TcCandidate
         ? {
-            name: bestNext1Captain.player.web_name || bestNext1Captain.player.name,
-            xp: bestNext1Captain.next1Pts,
-            status: bestNext1Captain.status,
-            fdr: bestNext1Captain.nextFixture?.fdr ?? 3,
-            isHome: bestNext1Captain.nextFixture?.is_home ?? false,
+            name:
+              bestNext1TcCandidate.player.web_name ||
+              bestNext1TcCandidate.player.name,
+            xp: bestNext1TcCandidate.next1Pts,
+            status: bestNext1TcCandidate.status,
+            fdr: bestNext1TcCandidate.nextFixture?.fdr ?? 3,
+            isHome: bestNext1TcCandidate.nextFixture?.is_home ?? false,
           }
         : null,
     });
@@ -530,7 +545,7 @@ export default function MyFplTeamPanel({
       verdict = {
         badge: "Squad Rebuild Alert",
         headline: `${flaggedStarters.length} flagged & ${weakStartersCount} low-projected starters (${startingProjected.toFixed(1)} xP)`,
-        detail: `Too many fires to fix with 1 free transfer for ${horizonLabel}. Check the Smart Chip Advisor below or prioritize the #1 highest-gain swap.`,
+        detail: `Too many fires to fix with 1 free transfer for ${horizonLabel}. Check the Smart Chip Advisor above or prioritize the #1 highest-gain swap.`,
         tone: "rose",
         showOptimalCta: true,
       };
