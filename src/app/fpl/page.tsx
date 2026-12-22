@@ -6,6 +6,7 @@ import { useSeason } from "@/components/SeasonContext";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { WatchlistButton } from "@/components/WatchlistButton";
 import MyFplTeamPanel from "@/components/MyFplTeamPanel";
+import FixtureSwingMatrix from "@/components/FixtureSwingMatrix";
 import { getClubAccent } from "@/components/clubTheme";
 import {
   buildFplPlanner,
@@ -16,7 +17,7 @@ import {
 } from "@/lib/fplEngine";
 import type { NextFixture, SeasonId } from "@/lib/seasonData";
 
-type MainView = "planner" | "my_team";
+type MainView = "planner" | "my_team" | "fixtures";
 type DetailTab = "positions" | "captains" | "differentials";
 
 function fdrPillClass(fdr: number): string {
@@ -126,8 +127,9 @@ function PitchPlayerCard({
           £{(fpl?.price ?? 0).toFixed(1)}
         </span>
         <span className="font-bold text-emerald-300">
-          {isCaptain ? `${(projectedPts * 2).toFixed(1)}` : projectedPts.toFixed(1)}
-          p
+          {isCaptain
+            ? `${(projectedPts * 2).toFixed(1)}p·2×`
+            : `${projectedPts.toFixed(1)}p`}
         </span>
       </div>
 
@@ -321,8 +323,8 @@ export default function FplPlannerPage() {
           <p className="mx-auto mt-3 max-w-lg text-sm text-slate-400">
             You are currently browsing archived season data. Switch to the live{" "}
             <strong className="text-white">PL 26/27</strong> season to see
-            weekly Best XI picks, My Team Analyzer, opponent Last-5 form
-            matchups, and upcoming fixtures.
+            weekly Best XI picks, My Team Analyzer, Fixture Swing Matrix, and
+            upcoming matchups.
           </p>
           <button
             type="button"
@@ -380,7 +382,9 @@ export default function FplPlannerPage() {
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
             {mainView === "my_team"
               ? `My FPL Team · ${horizonLabel}`
-              : `${horizonLabel} Optimal XI & Matchup Picks`}
+              : mainView === "fixtures"
+                ? `Fixture Swing Matrix · GW ${nextGw}+`
+                : `${horizonLabel} Optimal XI & Matchup Picks`}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-400">
             Built deterministically from underlying xGI/DefCon per 90, player
@@ -393,67 +397,71 @@ export default function FplPlannerPage() {
         </div>
 
         {/* Horizon & Mode Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          {mainView === "planner" && (
+        {mainView !== "fixtures" && (
+          <div className="flex flex-wrap items-center gap-2">
+            {mainView === "planner" && (
+              <div className="inline-flex rounded-xl border border-white/[0.08] bg-slate-900/80 p-1 text-xs">
+                <button
+                  type="button"
+                  title="£100m total squad budget minus ~£17m for 4 bench players"
+                  onClick={() => setMode("budget")}
+                  className={`cursor-pointer rounded-lg px-3 py-1.5 font-semibold transition ${
+                    mode === "budget"
+                      ? "bg-emerald-500 text-slate-950"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  £83m Budget XI
+                </button>
+                <button
+                  type="button"
+                  title="Uncapped Starting XI budget (ideal for Free Hit or Wildcard ceiling)"
+                  onClick={() => setMode("free_hit")}
+                  className={`cursor-pointer rounded-lg px-3 py-1.5 font-semibold transition ${
+                    mode === "free_hit"
+                      ? "bg-emerald-500 text-slate-950"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  Free Hit XI
+                </button>
+              </div>
+            )}
+
             <div className="inline-flex rounded-xl border border-white/[0.08] bg-slate-900/80 p-1 text-xs">
               <button
                 type="button"
-                onClick={() => setMode("budget")}
+                onClick={() => setHorizon("next1")}
                 className={`cursor-pointer rounded-lg px-3 py-1.5 font-semibold transition ${
-                  mode === "budget"
-                    ? "bg-emerald-500 text-slate-950"
+                  horizon === "next1"
+                    ? "bg-amber-400 text-slate-950"
                     : "text-slate-300 hover:text-white"
                 }`}
               >
-                £83m Budget XI
+                GW {nextGw} Only
               </button>
               <button
                 type="button"
-                onClick={() => setMode("free_hit")}
+                onClick={() => setHorizon("next3")}
                 className={`cursor-pointer rounded-lg px-3 py-1.5 font-semibold transition ${
-                  mode === "free_hit"
-                    ? "bg-emerald-500 text-slate-950"
+                  horizon === "next3"
+                    ? "bg-amber-400 text-slate-950"
                     : "text-slate-300 hover:text-white"
                 }`}
               >
-                Free Hit XI
+                Next 3 GWs
               </button>
             </div>
-          )}
-
-          <div className="inline-flex rounded-xl border border-white/[0.08] bg-slate-900/80 p-1 text-xs">
-            <button
-              type="button"
-              onClick={() => setHorizon("next1")}
-              className={`cursor-pointer rounded-lg px-3 py-1.5 font-semibold transition ${
-                horizon === "next1"
-                  ? "bg-amber-400 text-slate-950"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              GW {nextGw} Only
-            </button>
-            <button
-              type="button"
-              onClick={() => setHorizon("next3")}
-              className={`cursor-pointer rounded-lg px-3 py-1.5 font-semibold transition ${
-                horizon === "next3"
-                  ? "bg-amber-400 text-slate-950"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              Next 3 GWs
-            </button>
           </div>
-        </div>
+        )}
       </section>
 
       {/* Top-Level Hub View Switcher */}
-      <div className="mb-6 inline-flex rounded-2xl border border-white/[0.08] bg-slate-900/80 p-1 text-xs sm:text-sm font-bold">
+      <div className="mb-6 inline-flex flex-wrap gap-1 rounded-2xl border border-white/[0.08] bg-slate-900/80 p-1 text-xs sm:text-sm font-bold">
         <button
           type="button"
           onClick={() => setMainView("planner")}
-          className={`cursor-pointer rounded-xl px-4 py-2 transition ${
+          className={`cursor-pointer rounded-xl px-3.5 py-2 transition sm:px-4 ${
             mainView === "planner"
               ? "bg-emerald-500 text-slate-950 shadow"
               : "text-slate-300 hover:text-white"
@@ -464,7 +472,7 @@ export default function FplPlannerPage() {
         <button
           type="button"
           onClick={() => setMainView("my_team")}
-          className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 transition ${
+          className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 transition sm:px-4 ${
             mainView === "my_team"
               ? "bg-emerald-500 text-slate-950 shadow"
               : "text-slate-300 hover:text-white"
@@ -481,6 +489,26 @@ export default function FplPlannerPage() {
             Live
           </span>
         </button>
+        <button
+          type="button"
+          onClick={() => setMainView("fixtures")}
+          className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 transition sm:px-4 ${
+            mainView === "fixtures"
+              ? "bg-emerald-500 text-slate-950 shadow"
+              : "text-slate-300 hover:text-white"
+          }`}
+        >
+          <span>Fixture Swing</span>
+          <span
+            className={`rounded px-1.5 py-0.2 text-[9px] font-black uppercase ${
+              mainView === "fixtures"
+                ? "bg-slate-950/20 text-slate-950"
+                : "bg-sky-500/20 text-sky-300"
+            }`}
+          >
+            5 GW
+          </span>
+        </button>
       </div>
 
       {mainView === "my_team" ? (
@@ -489,6 +517,12 @@ export default function FplPlannerPage() {
           roleMap={data.roleMetrics}
           nextGw={nextGw}
           horizon={horizon}
+        />
+      ) : mainView === "fixtures" ? (
+        <FixtureSwingMatrix
+          players={data.players}
+          roleMap={data.roleMetrics}
+          nextGw={nextGw}
         />
       ) : (
         <>
@@ -502,7 +536,10 @@ export default function FplPlannerPage() {
                 {bestXI.formation}
               </div>
             </div>
-            <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5">
+            <div
+              title="Starting XI cost (out of £83m budget, leaving ~£17m for 4 bench players)"
+              className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5"
+            >
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Starting XI Cost
               </div>

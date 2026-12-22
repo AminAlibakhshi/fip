@@ -98,10 +98,16 @@ function SquadPitchCard({
   const fpl = player.fpl;
   const badge = statusPill(status);
   const compact = rowSize >= 5;
+  const isDoubledCaptain = pick.is_captain && member.isStarter;
 
   return (
     <Link
       href={`/players/${player.id}`}
+      title={
+        isDoubledCaptain
+          ? `Captain 2× (Base ${projectedPts.toFixed(1)} × 2 = ${(projectedPts * 2).toFixed(1)} xP)`
+          : `${player.name} · ${projectedPts.toFixed(1)} xP`
+      }
       className={`group relative flex min-w-0 flex-1 flex-col items-center rounded-xl border text-center shadow-md backdrop-blur transition hover:-translate-y-0.5 hover:border-emerald-400/60 ${
         status !== "a"
           ? "border-rose-500/50 bg-rose-950/35"
@@ -159,10 +165,9 @@ function SquadPitchCard({
           £{(fpl?.price ?? 0).toFixed(1)}
         </span>
         <span className="font-bold text-emerald-300">
-          {pick.is_captain && member.isStarter
-            ? `${(projectedPts * 2).toFixed(1)}`
-            : projectedPts.toFixed(1)}
-          p
+          {isDoubledCaptain
+            ? `${(projectedPts * 2).toFixed(1)}p·2×`
+            : `${projectedPts.toFixed(1)}p`}
         </span>
       </div>
 
@@ -308,19 +313,28 @@ export default function MyFplTeamPanel({
       (m) => m.status === "a" && (m.nextFixture?.fdr ?? 3) >= 4
     );
 
-    // Same-position bench upgrade suggestions
+    // Same-position bench upgrade suggestions (deduplicated per starter)
     const benchSwaps: Array<{
       starter: SquadMember;
       benchPlayer: SquadMember;
       gain: number;
     }> = [];
-    for (const b of bench) {
-      if (b.status !== "a") continue;
+    const usedStarterIds = new Set<number>();
+    const fitBenchSorted = [...bench]
+      .filter((b) => b.status === "a")
+      .sort((a, b) => b.projectedPts - a.projectedPts);
+
+    for (const b of fitBenchSorted) {
       const samePosStarters = starters
-        .filter((s) => s.player.position === b.player.position)
+        .filter(
+          (s) =>
+            s.player.position === b.player.position &&
+            !usedStarterIds.has(s.player.id)
+        )
         .sort((a, c) => a.projectedPts - c.projectedPts);
       const weakest = samePosStarters[0];
       if (weakest && b.projectedPts - weakest.projectedPts >= 0.4) {
+        usedStarterIds.add(weakest.player.id);
         benchSwaps.push({
           starter: weakest,
           benchPlayer: b,
@@ -380,13 +394,17 @@ export default function MyFplTeamPanel({
           }));
 
         const reasonTag =
-          outMember.status !== "a"
-            ? outMember.status === "d"
-              ? "Doubtful"
-              : "Injured / Out"
-            : (outMember.nextFixture?.fdr ?? 3) >= 4
-              ? `Tough Fixture (FDR ${outMember.nextFixture?.fdr})`
-              : "Lowest Projected Starter";
+          outMember.status === "s"
+            ? "Suspended"
+            : outMember.status === "i"
+              ? "Injured"
+              : outMember.status === "d"
+                ? "Doubtful"
+                : outMember.status !== "a"
+                  ? "Unavailable"
+                  : (outMember.nextFixture?.fdr ?? 3) >= 4
+                    ? `Tough Fixture (FDR ${outMember.nextFixture?.fdr})`
+                    : "Lowest Projected Starter";
 
         return { outMember, maxBudget, reasonTag, candidates };
       })
@@ -427,7 +445,8 @@ export default function MyFplTeamPanel({
             <p className="mt-1 text-xs text-slate-400 sm:text-sm">
               Enter your public numeric FPL Team ID to audit your real 15-man
               squad, flag injuries &amp; tough fixtures, and find budget-fitting
-              upgrades for <strong className="text-slate-200">{horizonLabel}</strong>.
+              upgrades for{" "}
+              <strong className="text-slate-200">{horizonLabel}</strong>.
             </p>
           </div>
 
@@ -466,11 +485,13 @@ export default function MyFplTeamPanel({
         </div>
 
         <p className="mt-3 text-[11px] text-slate-400">
-          How to find your ID: open your Points tab on{" "}
+          How to find your ID: open Points on{" "}
           <span className="font-mono text-slate-300">
             fantasy.premierleague.com/entry/
             <strong className="text-emerald-300">YOUR_ID</strong>/event/...
-          </span>
+          </span>{" "}
+          (Using the PL mobile app? Sign in once in your browser to copy it —
+          FIP remembers your ID automatically.)
         </p>
 
         {error && (
@@ -575,11 +596,11 @@ export default function MyFplTeamPanel({
                     <strong className="text-slate-200">
                       {analysis.currentCaptain.player.web_name}
                     </strong>{" "}
-                    to{" "}
+                    ({analysis.currentCaptain.projectedPts.toFixed(1)}p base) to{" "}
                     <strong className="text-emerald-300">
                       {analysis.bestCaptain.player.web_name}
                     </strong>{" "}
-                    for{" "}
+                    ({analysis.bestCaptain.projectedPts.toFixed(1)}p base) for{" "}
                     <strong className="text-emerald-300">
                       +
                       {(
@@ -781,7 +802,9 @@ export default function MyFplTeamPanel({
                                 </div>
                                 <div className="truncate text-[10px] text-slate-400">
                                   {cand.scored.player.team} · £
-                                  {(cand.scored.player.fpl?.price ?? 0).toFixed(1)}
+                                  {(cand.scored.player.fpl?.price ?? 0).toFixed(
+                                    1
+                                  )}
                                   m
                                   {cand.scored.nextFixture
                                     ? ` · ${cand.scored.nextFixture.opp}(${cand.scored.nextFixture.is_home ? "H" : "A"})`
