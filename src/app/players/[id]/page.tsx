@@ -9,6 +9,7 @@ import { WatchlistButton } from "@/components/WatchlistButton";
 import RadarChart, { type RadarAxis } from "@/components/RadarChart";
 import { getClubAccent } from "@/components/clubTheme";
 import { scorePlayerForFpl } from "@/lib/fplEngine";
+import { downloadPlayerCardPng } from "@/lib/exportCardPng";
 import {
   ALL_SEASONS,
   findMatchingPlayer,
@@ -506,9 +507,38 @@ function PlayerProfileContent() {
     router.push(`/players/${targetId}`);
   };
 
+  const handleDownloadCard = () => {
+    const slug = `${getName(player)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")}-${season}`;
+
+    const fplSummary = liveFpl
+      ? `FPL Live: £${(liveFpl.price ?? 0).toFixed(1)}m · ${(liveFpl.ownership ?? 0).toFixed(1)}% Own · Form ${(liveFpl.form ?? 0).toFixed(1)} · ${
+          fipScored
+            ? `GW ${liveFpl.next_gw ?? ""} FIP xP: ${fipScored.projectedPts.toFixed(1)}`
+            : `FPL EP: ${(liveFpl.ep_next ?? 0).toFixed(1)}`
+        }`
+      : undefined;
+
+    downloadPlayerCardPng({
+      name: getName(player),
+      team: player.team,
+      position: player.position,
+      seasonLabel: seasonMeta.label,
+      age: player.age,
+      minutes: player.minutes,
+      accentHex: accent.hex,
+      kpis,
+      percentiles: eligible ? percentileRows : [],
+      fplSummary,
+      fileSlug: slug,
+    });
+  };
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
-      {/* Top Breadcrumb & Action */}
+      {/* Top Breadcrumb & Actions */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
@@ -516,7 +546,14 @@ function PlayerProfileContent() {
         >
           ← Back to Explore
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadCard}
+            className="cursor-pointer rounded-xl border border-white/15 bg-white/[0.05] px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-emerald-400/50 hover:bg-white/[0.1] hover:text-white"
+          >
+            ⬇ Download PNG
+          </button>
           <WatchlistButton id={player.id} season={season} variant="pill" />
           <Link
             href={`/compare?a=${player.id}&sa=${season}&sb=${season}`}

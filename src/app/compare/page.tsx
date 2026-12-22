@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSeason } from "@/components/SeasonContext";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import RadarChart, { type RadarAxis } from "@/components/RadarChart";
+import { downloadCompareCardPng } from "@/lib/exportCardPng";
 import {
   findMatchingPlayer,
   getSeasonData,
@@ -717,6 +718,36 @@ function CompareContent() {
               ]
     : [];
 
+  function handleDownloadPng() {
+    if (!isValidPair || !playerA || !playerB) return;
+    const slugify = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+    downloadCompareCardPng({
+      nameA: displayNameA,
+      metaA: `${playerA.team} · ${playerA.position} · PL ${SEASONS[seasonA].shortLabel} · ${playerA.minutes.toLocaleString("en-US")}m`,
+      nameB: displayNameB,
+      metaB: `${playerB.team} · ${playerB.position} · PL ${SEASONS[seasonB].shortLabel} · ${playerB.minutes.toLocaleString("en-US")}m`,
+      rows: metrics.slice(0, 6).map((m) => {
+        const dec = m.decimals ?? 2;
+        const fmt = (v: number) =>
+          `${m.signed && v > 0 ? "+" : ""}${v.toFixed(dec)}`;
+        return {
+          label: m.label,
+          valA: fmt(m.a),
+          valB: fmt(m.b),
+          numA: m.a,
+          numB: m.b,
+          lowerIsBetter: m.invert,
+        };
+      }),
+      fileSlug: `${slugify(playerA.web_name ?? getName(playerA))}-${seasonA}-vs-${slugify(playerB.web_name ?? getName(playerB))}-${seasonB}`,
+    });
+  }
+
   const bothEligible =
     isValidPair && playerA.minutes >= 600 && playerB.minutes >= 600;
 
@@ -931,17 +962,26 @@ function CompareContent() {
             </button>
           )}
           {isValidPair && playerA && playerB && (
-            <button
-              type="button"
-              onClick={copyShareLink}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                copiedLink
-                  ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-300"
-                  : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-emerald-500/40 hover:text-white"
-              }`}
-            >
-              {copiedLink ? "✓ Link Copied" : "Copy Share Link"}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleDownloadPng}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
+              >
+                ⬇ Download PNG
+              </button>
+              <button
+                type="button"
+                onClick={copyShareLink}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                  copiedLink
+                    ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-300"
+                    : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-emerald-500/40 hover:text-white"
+                }`}
+              >
+                {copiedLink ? "✓ Link Copied" : "Copy Share Link"}
+              </button>
+            </>
           )}
         </div>
       </div>
