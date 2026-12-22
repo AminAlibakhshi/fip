@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import PlayerAvatar from "@/components/PlayerAvatar";
-import RivalSpyPanel from "@/components/RivalSpyPanel";
+import RivalSpyPanel, {
+  type LiveGwSummary,
+  type LivePlayerStat,
+} from "@/components/RivalSpyPanel";
 import { getClubAccent } from "@/components/clubTheme";
 import {
   evaluateFplChips,
@@ -17,6 +20,8 @@ import {
 import type { NextFixture, Player, RoleMetric } from "@/lib/seasonData";
 
 const STORAGE_KEY = "fip_my_fpl_team_id_v1";
+
+type PitchMode = "xp" | "live";
 
 interface RawPick {
   element: number;
@@ -40,6 +45,7 @@ interface TeamApiResponse {
   activeChip: string | null;
   chipsUsed?: ChipHistoryItem[];
   picks: RawPick[];
+  live?: LiveGwSummary | null;
   error?: string;
 }
 
@@ -53,6 +59,7 @@ interface SquadMember {
   isStarter: boolean;
   status: string;
   nextFixture: NextFixture | null;
+  liveStat: LivePlayerStat | null;
 }
 
 interface TransferPlan {
@@ -75,6 +82,13 @@ interface WeeklyVerdict {
   tone: "rose" | "sky" | "emerald" | "amber";
   showOptimalCta?: boolean;
 }
+
+const ACTIVE_CHIP_LABELS: Record<string, string> = {
+  bboost: "Bench Boost Active",
+  "3xc": "Triple Captain Active",
+  freehit: "Free Hit Active",
+  wildcard: "Wildcard Active",
+};
 
 function fdrPillClass(fdr: number): string {
   if (fdr <= 2) return "border-emerald-500/40 bg-emerald-500/20 text-emerald-300";
@@ -131,33 +145,80 @@ function verdictToneClass(tone: WeeklyVerdict["tone"]): {
   }
 }
 
+function buildLiveBadgeText(
+  stat: LivePlayerStat,
+  position: string,
+  isFinished: boolean
+): string {
+  if (stat.minutes === 0) {
+    return isFinished ? "DNP" : "0'";
+  }
+  const parts: string[] = [];
+  if (stat.goals > 0) parts.push(`⚽${stat.goals > 1 ? stat.goals : ""}`);
+  if (stat.assists > 0) parts.push(`🅰️${stat.assists > 1 ? stat.assists : ""}`);
+  if (stat.cleanSheet > 0 && (position === "GK" || position === "DEF")) {
+    parts.push("CS");
+  }
+  if (stat.bonus > 0) parts.push(`★${stat.bonus}`);
+  if (stat.redCards > 0) parts.push("🟥");
+  else if (stat.yellowCards > 0) parts.push("🟨");
+
+  if (parts.length === 0) {
+    return `${stat.minutes}'`;
+  }
+  return parts.slice(0, 3).join(" ");
+}
+
 function SquadPitchCard({
   member,
   rowSize,
   benchLabel,
+  pitchMode,
+  isGwFinished,
 }: {
   member: SquadMember;
   rowSize: number;
   benchLabel?: string;
+  pitchMode: PitchMode;
+  isGwFinished: boolean;
 }) {
-  const { pick, player, projectedPts, status, nextFixture } = member;
+  const { pick, player, projectedPts, status, nextFixture, liveStat } = member;
   const fpl = player.fpl;
   const badge = statusPill(status);
   const compact = rowSize >= 5;
   const isDoubledCaptain = pick.is_captain && member.isStarter;
+  const showLive = pitchMode === "live" && liveStat !== null;
+
+  const liveMultiplier = pick.multiplier > 1 ? pick.multiplier : 1;
+  const liveDisplayPts = showLive ? liveStat.points * liveMultiplier : 0;
+  const livePtsColor = !showLive
+    ? "text-emerald-300"
+    : liveStat.points >= 8
+      ? "text-emerald-300"
+      : liveStat.points >= 4
+        ? "text-sky-300"
+        : liveStat.points < 0
+          ? "text-rose-300"
+          : liveStat.minutes === 0
+            ? "text-slate-400"
+            : "text-slate-200";
 
   return (
     <Link
       href={`/players/${player.id}`}
       title={
-        isDoubledCaptain
-          ? `Captain 2× (Base ${projectedPts.toFixed(1)} × 2 = ${(projectedPts * 2).toFixed(1)} xP)`
-          : `${player.name} · ${projectedPts.toFixed(1)} xP`
+        showLive
+          ? `${player.name} · ${liveDisplayPts} pts (${liveStat.minutes}' · ${liveStat.goals}G ${liveStat.assists}A · Bonus ${liveStat.bonus})`
+          : isDoubledCaptain
+            ? `Captain 2× (Base ${projectedPts.toFixed(1)} × 2 = ${(projectedPts * 2).toFixed(1)} xP)`
+            : `${player.name} · ${projectedPts.toFixed(1)} xP`
       }
       className={`group relative flex min-w-0 flex-1 flex-col items-center rounded-xl border text-center shadow-md backdrop-blur transition hover:-translate-y-0.5 hover:border-emerald-400/60 ${
-        status !== "a"
-          ? "border-rose-500/50 bg-rose-950/35"
-          : "border-white/10 bg-slate-950/85"
+        showLive && liveStat.minutes === 0
+          ? "border-white/10 bg-slate-950/65 opacity-80"
+          : !showLive && status !== "a"
+            ? "border-rose-500/50 bg-rose-950/35"
+            : "border-white/10 bg-slate-950/85"
       } ${
         compact
           ? "max-w-[78px] px-1 py-1.5 sm:max-w-[126px] sm:p-2"
@@ -174,7 +235,7 @@ function SquadPitchCard({
           V
         </span>
       )}
-      {badge && (
+      {!showLive && badge && (
         <span
           className={`absolute -left-1 -top-1 z-10 rounded border px-1 py-0.2 text-[8px] font-black ${badge.cls}`}
         >
@@ -206,25 +267,52 @@ function SquadPitchCard({
         {player.web_name || player.name}
       </div>
 
-      <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 text-[8px] sm:text-[10px] leading-tight tabular-nums">
-        <span className="font-semibold text-amber-300">
-          £{(fpl?.price ?? 0).toFixed(1)}
-        </span>
-        <span className="font-bold text-emerald-300">
-          {isDoubledCaptain
-            ? `${(projectedPts * 2).toFixed(1)}p·2×`
-            : `${projectedPts.toFixed(1)}p`}
-        </span>
-      </div>
+      {showLive ? (
+        <>
+          <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 text-[9px] sm:text-[11px] leading-tight tabular-nums">
+            <span className={`font-black ${livePtsColor}`}>
+              {liveMultiplier > 1
+                ? `${liveDisplayPts}p·${liveMultiplier}×`
+                : `${liveDisplayPts}p`}
+            </span>
+          </div>
+          <div className="mt-1 flex w-full items-center justify-center">
+            <span
+              className={`truncate rounded border px-1 py-0.5 text-[8px] sm:text-[9px] font-bold tabular-nums ${
+                liveStat.minutes === 0
+                  ? "border-slate-600/40 bg-slate-900/80 text-slate-400"
+                  : liveStat.points >= 6
+                    ? "border-emerald-500/40 bg-emerald-500/20 text-emerald-300"
+                    : "border-slate-500/35 bg-slate-800/80 text-slate-200"
+              }`}
+            >
+              {buildLiveBadgeText(liveStat, player.position, isGwFinished)}
+            </span>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 text-[8px] sm:text-[10px] leading-tight tabular-nums">
+            <span className="font-semibold text-amber-300">
+              £{(fpl?.price ?? 0).toFixed(1)}
+            </span>
+            <span className="font-bold text-emerald-300">
+              {isDoubledCaptain
+                ? `${(projectedPts * 2).toFixed(1)}p·2×`
+                : `${projectedPts.toFixed(1)}p`}
+            </span>
+          </div>
 
-      {nextFixture && (
-        <div className="mt-1 flex w-full items-center justify-center">
-          <span
-            className={`truncate rounded border px-1 py-0.5 text-[8px] sm:text-[9px] font-bold ${fdrPillClass(nextFixture.fdr)}`}
-          >
-            {nextFixture.opp}({nextFixture.is_home ? "H" : "A"})
-          </span>
-        </div>
+          {nextFixture && (
+            <div className="mt-1 flex w-full items-center justify-center">
+              <span
+                className={`truncate rounded border px-1 py-0.5 text-[8px] sm:text-[9px] font-bold ${fdrPillClass(nextFixture.fdr)}`}
+              >
+                {nextFixture.opp}({nextFixture.is_home ? "H" : "A"})
+              </span>
+            </div>
+          )}
+        </>
       )}
     </Link>
   );
@@ -247,6 +335,7 @@ export default function MyFplTeamPanel({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [teamData, setTeamData] = useState<TeamApiResponse | null>(null);
+  const [pitchMode, setPitchMode] = useState<PitchMode>("xp");
 
   const fetchTeam = useCallback(async (rawId: string) => {
     const clean = rawId.trim();
@@ -265,6 +354,7 @@ export default function MyFplTeamPanel({
         setTeamData(null);
       } else {
         setTeamData(json);
+        setPitchMode(json.live?.isLive ? "live" : "xp");
         try {
           window.localStorage.setItem(STORAGE_KEY, clean);
         } catch {
@@ -294,6 +384,7 @@ export default function MyFplTeamPanel({
     setTeamData(null);
     setTeamIdInput("");
     setError(null);
+    setPitchMode("xp");
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -306,6 +397,12 @@ export default function MyFplTeamPanel({
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const jumpToLivePitch = () => {
+    setPitchMode("live");
+    const el = document.getElementById("my-squad-pitch");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   const horizonLabel =
     horizon === "next3" ? `GW ${nextGw}–${nextGw + 2}` : `GW ${nextGw}`;
 
@@ -316,6 +413,8 @@ export default function MyFplTeamPanel({
     for (const p of players) {
       playerById.set(p.id, p);
     }
+
+    const liveMap = teamData.live?.byElementId ?? null;
 
     const members: SquadMember[] = [];
     for (const pick of teamData.picks) {
@@ -345,6 +444,7 @@ export default function MyFplTeamPanel({
         status,
         nextFixture:
           scoredNext1?.nextFixture ?? player.fpl?.next_fixtures?.[0] ?? null,
+        liveStat: liveMap ? (liveMap[pick.element] ?? null) : null,
       });
     }
 
@@ -360,7 +460,6 @@ export default function MyFplTeamPanel({
 
     const currentCaptain = starters.find((m) => m.pick.is_captain) ?? null;
 
-    // Attacking MID/FWD pool for captaincy & Triple Captain ceiling (never TC a GK/DEF)
     const attackingStarters = starters.filter(
       (m) => m.player.position === "MID" || m.player.position === "FWD"
     );
@@ -383,7 +482,6 @@ export default function MyFplTeamPanel({
           10
       ) / 10;
 
-    // Keep xiNext1Xp aligned with currentCaptain so all KPI cards show consistent numbers
     const xiNext1Xp =
       Math.round(
         (starters.reduce((s, m) => s + m.next1Pts, 0) +
@@ -414,7 +512,6 @@ export default function MyFplTeamPanel({
     );
     const weakStartersCount = starters.filter((m) => m.next1Pts < 3.0).length;
 
-    // Smart Chip Advisor (2026/27 official rules + auto-detected chip history)
     const chipAdvice = evaluateFplChips({
       targetGw: nextGw,
       chipsUsed: teamData.chipsUsed ?? [],
@@ -438,7 +535,6 @@ export default function MyFplTeamPanel({
         : null,
     });
 
-    // Same-position bench upgrade suggestions (deduplicated per starter)
     const benchSwaps: Array<{
       starter: SquadMember;
       benchPlayer: SquadMember;
@@ -477,7 +573,6 @@ export default function MyFplTeamPanel({
       }
     }
 
-    // Build scored pool for budget-constrained transfers
     const squadIds = new Set(members.map((m) => m.player.id));
     const clubCounts = new Map<string, number>();
     for (const m of members) {
@@ -492,7 +587,6 @@ export default function MyFplTeamPanel({
     }
     allScored.sort((a, b) => b.projectedPts - a.projectedPts);
 
-    // Evaluate all starters, prioritizing Flagged first, then avoiding transfers beaten by a FREE bench swap
     const allPlans: TransferPlan[] = starters
       .map((outMember) => {
         const outPrice = outMember.player.fpl?.price ?? 0;
@@ -548,7 +642,6 @@ export default function MyFplTeamPanel({
         const bFlag = b.outMember.status !== "a" ? 0 : 1;
         if (aFlag !== bFlag) return aFlag - bFlag;
 
-        // Deprioritize a transfer if you already have a stronger FREE same-position bench player
         const aBeatenByBench =
           a.freeBenchAlt !== null && a.freeBenchAlt.gain >= a.bestGain ? 1 : 0;
         const bBeatenByBench =
@@ -564,7 +657,6 @@ export default function MyFplTeamPanel({
     const topCand = topPlan?.candidates[0] ?? null;
     const topBenchSwap = benchSwaps[0] ?? null;
 
-    // Weekly Action Verdict (Transfer Triage, aware of free bench swaps)
     let verdict: WeeklyVerdict;
     if (
       flaggedStarters.length >= 4 ||
@@ -636,6 +728,8 @@ export default function MyFplTeamPanel({
     };
   }, [teamData, players, roleMap, horizon, horizonLabel, nextGw]);
 
+  const liveSummary = teamData?.live ?? null;
+
   return (
     <div className="space-y-6">
       {/* Team ID Import Card */}
@@ -649,9 +743,8 @@ export default function MyFplTeamPanel({
               My FPL Team Analyzer
             </h2>
             <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-              Enter your public numeric FPL Team ID to audit your real 15-man
-              squad, auto-detect available chips, and find budget-fitting
-              upgrades for{" "}
+              Enter your public numeric FPL Team ID to track live GW points,
+              auto-detect available chips, and find budget-fitting upgrades for{" "}
               <strong className="text-slate-200">{horizonLabel}</strong>.
             </p>
           </div>
@@ -741,7 +834,6 @@ export default function MyFplTeamPanel({
                 </span>
               </div>
 
-              {/* Auto-Detected 4-Chip Status Strip */}
               <div className="flex flex-wrap items-center gap-1.5">
                 {analysis.chipAdvice.chips.map((c) => (
                   <span
@@ -887,7 +979,11 @@ export default function MyFplTeamPanel({
           })()}
 
           {/* Manager KPI Strip */}
-          <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <section
+            className={`grid grid-cols-2 gap-3 ${
+              liveSummary ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4"
+            }`}
+          >
             <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-3.5">
               <div className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 {teamData.managerName}
@@ -905,6 +1001,38 @@ export default function MyFplTeamPanel({
                 · {teamData.overallPoints.toLocaleString("en-US")} pts
               </div>
             </div>
+
+            {/* Live / Final GW Points KPI Card */}
+            {liveSummary && (
+              <button
+                type="button"
+                onClick={jumpToLivePitch}
+                title="Click to inspect player-by-player GW points on the pitch"
+                className="cursor-pointer rounded-2xl border border-sky-500/30 bg-sky-500/10 p-3.5 text-left transition hover:border-sky-400/60"
+              >
+                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                  {liveSummary.isLive && (
+                    <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                  )}
+                  GW {liveSummary.gw}{" "}
+                  {liveSummary.isLive ? "Live Pts" : "Final Pts"}
+                </div>
+                <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
+                  <span className="text-xl font-extrabold text-sky-300">
+                    {liveSummary.netPoints} pts
+                  </span>
+                  {liveSummary.transferCost > 0 && (
+                    <span className="rounded border border-rose-500/40 bg-rose-500/15 px-1 py-0.2 text-[9px] font-bold text-rose-300">
+                      -{liveSummary.transferCost} hit
+                    </span>
+                  )}
+                </div>
+                <div className="mt-0.5 text-[11px] font-semibold tabular-nums text-sky-300">
+                  {liveSummary.playersPlayed}/{liveSummary.activeSquadSize}{" "}
+                  played · Bench: {liveSummary.benchPoints}
+                </div>
+              </button>
+            )}
 
             <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
@@ -1069,8 +1197,88 @@ export default function MyFplTeamPanel({
             </div>
           </section>
 
-          {/* Visual Pitch: My Starting XI + Bench */}
-          <section className="relative overflow-hidden rounded-3xl border border-emerald-500/25 bg-gradient-to-b from-emerald-950/60 via-slate-900/90 to-emerald-950/50 px-2 py-4 sm:p-6">
+          {/* Visual Pitch: My Starting XI + Bench (Next GW xP vs Live GW Points) */}
+          <section
+            id="my-squad-pitch"
+            className="relative overflow-hidden rounded-3xl border border-emerald-500/25 bg-gradient-to-b from-emerald-950/60 via-slate-900/90 to-emerald-950/50 px-2 py-4 sm:p-6"
+          >
+            {/* Pitch Mode Header & Toggle */}
+            <div className="relative z-10 mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 px-1">
+              <div className="flex flex-wrap items-center gap-2">
+                {pitchMode === "live" && liveSummary ? (
+                  <>
+                    <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                      {liveSummary.isLive && (
+                        <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                      )}
+                      GW {liveSummary.gw}{" "}
+                      {liveSummary.isLive ? "Live Points" : "Final Points"}
+                    </span>
+                    <span className="rounded-md border border-white/10 bg-slate-950/70 px-2 py-0.5 text-[10px] font-bold tabular-nums text-slate-200">
+                      {liveSummary.netPoints} pts · {liveSummary.playersPlayed}/
+                      {liveSummary.activeSquadSize} played
+                      {liveSummary.fixturesTotal > 0
+                        ? ` · ${liveSummary.fixturesFinished}/${liveSummary.fixturesTotal} FT`
+                        : ""}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                      {horizonLabel} Projected XI
+                    </span>
+                    <span className="rounded-md border border-white/10 bg-slate-950/70 px-2 py-0.5 text-[10px] font-bold tabular-nums text-slate-200">
+                      {analysis.startingProjected.toFixed(1)} xP
+                    </span>
+                  </>
+                )}
+
+                {teamData.activeChip &&
+                  ACTIVE_CHIP_LABELS[teamData.activeChip] && (
+                    <span className="rounded-md border border-amber-400/45 bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">
+                      {ACTIVE_CHIP_LABELS[teamData.activeChip]}
+                    </span>
+                  )}
+              </div>
+
+              {liveSummary && (
+                <div className="inline-flex rounded-xl border border-white/10 bg-slate-950/80 p-0.5 text-[11px] font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setPitchMode("xp")}
+                    className={`cursor-pointer rounded-lg px-2.5 py-1 transition ${
+                      pitchMode === "xp"
+                        ? "bg-emerald-500 text-slate-950"
+                        : "text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    GW {nextGw} xP
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPitchMode("live")}
+                    className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 transition ${
+                      pitchMode === "live"
+                        ? "bg-sky-400 text-slate-950"
+                        : "text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    {liveSummary.isLive && (
+                      <span
+                        className={`inline-block h-1.5 w-1.5 rounded-full ${
+                          pitchMode === "live"
+                            ? "bg-slate-950"
+                            : "bg-emerald-400 animate-pulse"
+                        }`}
+                      />
+                    )}
+                    GW {liveSummary.gw}{" "}
+                    {liveSummary.isLive ? "Live" : "Points"}
+                  </button>
+                </div>
+              )}
+            </div>
+
             <div className="relative z-10 flex flex-col gap-3.5 sm:gap-5">
               {[analysis.gk, analysis.def, analysis.mid, analysis.fwd].map(
                 (row, rIdx) => (
@@ -1083,6 +1291,8 @@ export default function MyFplTeamPanel({
                         key={member.player.id}
                         member={member}
                         rowSize={row.length}
+                        pitchMode={pitchMode}
+                        isGwFinished={liveSummary?.isFinished ?? false}
                       />
                     ))}
                   </div>
@@ -1093,6 +1303,9 @@ export default function MyFplTeamPanel({
               <div className="mt-2 border-t border-white/10 pt-3.5">
                 <div className="mb-2.5 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
                   Substitutes Bench
+                  {pitchMode === "live" && liveSummary
+                    ? ` · ${liveSummary.benchPoints} pts`
+                    : ""}
                 </div>
                 <div className="flex flex-nowrap items-stretch justify-center gap-1.5 sm:gap-3">
                   {analysis.bench.map((member, idx) => (
@@ -1101,6 +1314,8 @@ export default function MyFplTeamPanel({
                       member={member}
                       rowSize={4}
                       benchLabel={idx === 0 ? "GK" : `Sub ${idx}`}
+                      pitchMode={pitchMode}
+                      isGwFinished={liveSummary?.isFinished ?? false}
                     />
                   ))}
                 </div>
@@ -1135,7 +1350,6 @@ export default function MyFplTeamPanel({
                       key={plan.outMember.player.id}
                       className="rounded-2xl border border-white/[0.08] bg-slate-900/65 p-4"
                     >
-                      {/* Sell Candidate Header */}
                       <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -1178,7 +1392,6 @@ export default function MyFplTeamPanel({
                           </div>
                         )}
 
-                      {/* Top 3 Buy Replacements */}
                       <div className="mt-3 space-y-2.5">
                         {plan.candidates.map((cand) => (
                           <Link

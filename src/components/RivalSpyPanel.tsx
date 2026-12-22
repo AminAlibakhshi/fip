@@ -9,6 +9,33 @@ import type { NextFixture, Player, RoleMetric } from "@/lib/seasonData";
 
 const RIVAL_STORAGE_KEY = "fip_rival_fpl_team_id_v1";
 
+export interface LivePlayerStat {
+  points: number;
+  minutes: number;
+  goals: number;
+  assists: number;
+  cleanSheet: number;
+  bonus: number;
+  yellowCards: number;
+  redCards: number;
+  saves: number;
+}
+
+export interface LiveGwSummary {
+  gw: number;
+  isLive: boolean;
+  isFinished: boolean;
+  fixturesFinished: number;
+  fixturesTotal: number;
+  grossPoints: number;
+  transferCost: number;
+  netPoints: number;
+  benchPoints: number;
+  playersPlayed: number;
+  activeSquadSize: number;
+  byElementId: Record<number, LivePlayerStat>;
+}
+
 export interface RivalRawPick {
   element: number;
   position: number;
@@ -27,6 +54,7 @@ export interface RivalTeamSummary {
   squadValue: number;
   chipsUsed?: ChipHistoryItem[];
   picks: RivalRawPick[];
+  live?: LiveGwSummary | null;
   error?: string;
 }
 
@@ -231,6 +259,21 @@ export default function RivalSpyPanel({
       !!rivalCaptain &&
       myCaptain.player.id === rivalCaptain.player.id;
 
+    const liveH2H =
+      myTeam.live && rivalTeam.live && myTeam.live.gw === rivalTeam.live.gw
+        ? {
+            gw: myTeam.live.gw,
+            isLive: myTeam.live.isLive,
+            myNet: myTeam.live.netPoints,
+            rivalNet: rivalTeam.live.netPoints,
+            diff: myTeam.live.netPoints - rivalTeam.live.netPoints,
+            myPlayed: myTeam.live.playersPlayed,
+            myActive: myTeam.live.activeSquadSize,
+            rivalPlayed: rivalTeam.live.playersPlayed,
+            rivalActive: rivalTeam.live.activeSquadSize,
+          }
+        : null;
+
     return {
       rivalStartingProjected,
       pointsGap,
@@ -245,6 +288,7 @@ export default function RivalSpyPanel({
       rivalThreatTotal,
       myAvailChips,
       rivalAvailChips,
+      liveH2H,
     };
   }, [rivalTeam, myTeam, myStartingProjected, players, roleMap, horizon, nextGw]);
 
@@ -262,9 +306,9 @@ export default function RivalSpyPanel({
             ⚔️ Mini-League Rival Spy
           </h3>
           <p className="mt-1 text-xs text-slate-400">
-            Enter a mini-league rival&apos;s Team ID to compare Starting XI
-            differentials, threats, captaincy, and remaining chips for{" "}
-            <strong className="text-slate-200">{horizonLabel}</strong>.
+            Enter a mini-league rival&apos;s Team ID to compare live GW points,
+            Starting XI differentials, threats, captaincy, and remaining chips
+            for <strong className="text-slate-200">{horizonLabel}</strong>.
           </p>
         </div>
 
@@ -311,7 +355,11 @@ export default function RivalSpyPanel({
       {rivalTeam && comparison && (
         <div className="mt-5 space-y-4">
           {/* Scoreboard KPI Row */}
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div
+            className={`grid gap-3 sm:grid-cols-2 ${
+              comparison.liveH2H ? "lg:grid-cols-4" : "lg:grid-cols-3"
+            }`}
+          >
             {/* Overall Points Gap */}
             <div className="rounded-2xl border border-white/[0.08] bg-slate-950/60 p-3.5">
               <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -337,6 +385,41 @@ export default function RivalSpyPanel({
                 {rivalTeam.overallPoints}
               </div>
             </div>
+
+            {/* Live / Final GW H2H */}
+            {comparison.liveH2H && (
+              <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5">
+                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                  {comparison.liveH2H.isLive && (
+                    <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                  )}
+                  GW {comparison.liveH2H.gw}{" "}
+                  {comparison.liveH2H.isLive ? "Live H2H" : "Final H2H"}
+                </div>
+                <div
+                  className={`mt-1 text-xl font-black tabular-nums ${
+                    comparison.liveH2H.diff > 0
+                      ? "text-emerald-300"
+                      : comparison.liveH2H.diff < 0
+                        ? "text-rose-300"
+                        : "text-slate-200"
+                  }`}
+                >
+                  {comparison.liveH2H.diff > 0
+                    ? `+${comparison.liveH2H.diff} pts`
+                    : comparison.liveH2H.diff < 0
+                      ? `${comparison.liveH2H.diff} pts`
+                      : "Level (0)"}
+                </div>
+                <div className="mt-0.5 text-[11px] tabular-nums text-slate-300">
+                  You {comparison.liveH2H.myNet} ({comparison.liveH2H.myPlayed}/
+                  {comparison.liveH2H.myActive}) vs Rival{" "}
+                  {comparison.liveH2H.rivalNet} (
+                  {comparison.liveH2H.rivalPlayed}/
+                  {comparison.liveH2H.rivalActive})
+                </div>
+              </div>
+            )}
 
             {/* Projected GW Swing */}
             <div className="rounded-2xl border border-sky-500/25 bg-sky-500/10 p-3.5">
