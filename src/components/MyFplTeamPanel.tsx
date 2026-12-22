@@ -60,6 +60,7 @@ interface TransferPlan {
   maxBudget: number;
   reasonTag: string;
   bestGain: number;
+  freeBenchAlt: { name: string; gain: number } | null;
   candidates: Array<{
     scored: ScoredFplPlayer;
     gain: number;
@@ -443,6 +444,10 @@ export default function MyFplTeamPanel({
       benchPlayer: SquadMember;
       gain: number;
     }> = [];
+    const benchSwapByStarterId = new Map<
+      number,
+      { name: string; gain: number }
+    >();
     const usedStarterIds = new Set<number>();
     const fitBenchSorted = [...bench]
       .filter((b) => b.status === "a")
@@ -458,11 +463,16 @@ export default function MyFplTeamPanel({
         .sort((a, c) => a.projectedPts - c.projectedPts);
       const weakest = samePosStarters[0];
       if (weakest && b.projectedPts - weakest.projectedPts >= 0.4) {
+        const gain = Math.round((b.projectedPts - weakest.projectedPts) * 10) / 10;
         usedStarterIds.add(weakest.player.id);
         benchSwaps.push({
           starter: weakest,
           benchPlayer: b,
-          gain: Math.round((b.projectedPts - weakest.projectedPts) * 10) / 10,
+          gain,
+        });
+        benchSwapByStarterId.set(weakest.player.id, {
+          name: b.player.web_name || b.player.name,
+          gain,
         });
       }
     }
@@ -482,7 +492,7 @@ export default function MyFplTeamPanel({
     }
     allScored.sort((a, b) => b.projectedPts - a.projectedPts);
 
-    // Evaluate all starters, then prioritize by Flagged status first and highest +xP gain
+    // Evaluate all starters, prioritizing Flagged first, then avoiding transfers beaten by a FREE bench swap
     const allPlans: TransferPlan[] = starters
       .map((outMember) => {
         const outPrice = outMember.player.fpl?.price ?? 0;
@@ -521,11 +531,14 @@ export default function MyFplTeamPanel({
                     ? `Tough Fixture (FDR ${outMember.nextFixture?.fdr})`
                     : "Upgradeable Starter";
 
+        const freeBenchAlt = benchSwapByStarterId.get(outMember.player.id) ?? null;
+
         return {
           outMember,
           maxBudget,
           reasonTag,
           bestGain: candidates[0]?.gain ?? 0,
+          freeBenchAlt,
           candidates,
         };
       })
@@ -534,14 +547,24 @@ export default function MyFplTeamPanel({
         const aFlag = a.outMember.status !== "a" ? 0 : 1;
         const bFlag = b.outMember.status !== "a" ? 0 : 1;
         if (aFlag !== bFlag) return aFlag - bFlag;
+
+        // Deprioritize a transfer if you already have a stronger FREE same-position bench player
+        const aBeatenByBench =
+          a.freeBenchAlt !== null && a.freeBenchAlt.gain >= a.bestGain ? 1 : 0;
+        const bBeatenByBench =
+          b.freeBenchAlt !== null && b.freeBenchAlt.gain >= b.bestGain ? 1 : 0;
+        if (aBeatenByBench !== bBeatenByBench) {
+          return aBeatenByBench - bBeatenByBench;
+        }
         return b.bestGain - a.bestGain;
       });
 
     const transferPlans = allPlans.slice(0, 3);
     const topPlan = transferPlans[0] ?? null;
     const topCand = topPlan?.candidates[0] ?? null;
+    const topBenchSwap = benchSwaps[0] ?? null;
 
-    // Weekly Action Verdict (Transfer Triage, aware of Chip Advice)
+    // Weekly Action Verdict (Transfer Triage, aware of free bench swaps)
     let verdict: WeeklyVerdict;
     if (
       flaggedStarters.length >= 4 ||
@@ -554,6 +577,17 @@ export default function MyFplTeamPanel({
         detail: `Too many fires to fix with 1 free transfer for ${horizonLabel}. Check the Smart Chip Advisor above or prioritize the #1 highest-gain swap.`,
         tone: "rose",
         showOptimalCta: true,
+      };
+    } else if (
+      flaggedStarters.length === 0 &&
+      topBenchSwap &&
+      (!topPlan || topBenchSwap.gain >= topPlan.bestGain)
+    ) {
+      verdict = {
+        badge: "Free Lineup Upgrade",
+        headline: `Start ${topBenchSwap.benchPlayer.player.web_name} over ${topBenchSwap.starter.player.web_name} (+${topBenchSwap.gain.toFixed(1)} xP free)`,
+        detail: `Your best move for ${horizonLabel} is already on your bench — make this free lineup swap before spending a transfer.`,
+        tone: "sky",
       };
     } else if (
       flaggedStarters.length === 0 &&
@@ -791,7 +825,11 @@ export default function MyFplTeamPanel({
                             analysis.chipAdvice.availableCount === 1 ? "" : "s"
                           } remaining with ${analysis.chipAdvice.gwsLeftInHalf} GWs before the GW ${
                             analysis.chipAdvice.windowEndGw
-                          } reset. Saving them for a higher-upside week is the disciplined play.`}
+                          } reset. Saving ${
+                            analysis.chipAdvice.availableCount === 1
+                              ? "it"
+                              : "them"
+                          } for a higher-upside week is the disciplined play.`}
                     </p>
                   </>
                 )}
@@ -869,13 +907,13 @@ export default function MyFplTeamPanel({
             </div>
 
             <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300/80">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
                 {horizon === "next3" ? "Avg XI xP / GW" : `GW ${nextGw} XI xP`}
               </div>
               <div className="mt-1 text-xl font-extrabold tabular-nums text-emerald-300">
                 {analysis.startingProjected.toFixed(1)} pts
               </div>
-              <div className="mt-0.5 text-[11px] tabular-nums text-emerald-200/75">
+              <div className="mt-0.5 text-[11px] font-semibold tabular-nums text-emerald-300">
                 Bench: {analysis.benchProjected.toFixed(1)} pts
               </div>
             </div>
@@ -1131,6 +1169,14 @@ export default function MyFplTeamPanel({
                           </div>
                         </div>
                       </div>
+
+                      {plan.freeBenchAlt &&
+                        plan.freeBenchAlt.gain >= plan.bestGain && (
+                          <div className="mt-2.5 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-[10px] font-semibold text-sky-300">
+                            Tip: Start {plan.freeBenchAlt.name} from bench first
+                            (+{plan.freeBenchAlt.gain.toFixed(1)} xP free).
+                          </div>
+                        )}
 
                       {/* Top 3 Buy Replacements */}
                       <div className="mt-3 space-y-2.5">

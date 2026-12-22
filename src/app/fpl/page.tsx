@@ -17,7 +17,7 @@ import {
 } from "@/lib/fplEngine";
 import type { NextFixture, SeasonId } from "@/lib/seasonData";
 
-type MainView = "planner" | "my_team" | "fixtures";
+type MainView = "my_team" | "planner" | "fixtures";
 type DetailTab = "positions" | "captains" | "differentials";
 
 function fdrPillClass(fdr: number): string {
@@ -285,7 +285,7 @@ function RankedPickRow({
 
 export default function FplPlannerPage() {
   const { season, setSeason, data, currentGw } = useSeason();
-  const [mainView, setMainView] = useState<MainView>("planner");
+  const [mainView, setMainView] = useState<MainView>("my_team");
   const [mode, setMode] = useState<PlannerMode>("budget");
   const [horizon, setHorizon] = useState<HorizonMode>("next1");
   const [activeTab, setActiveTab] = useState<DetailTab>("positions");
@@ -322,8 +322,8 @@ export default function FplPlannerPage() {
           </h1>
           <p className="mx-auto mt-3 max-w-lg text-sm text-slate-400">
             You are currently browsing archived season data. Switch to the live{" "}
-            <strong className="text-white">PL 26/27</strong> season to see
-            weekly Best XI picks, My Team Analyzer, Fixture Swing Matrix, and
+            <strong className="text-white">PL 26/27</strong> season to see My
+            Team Analyzer, weekly Best XI picks, Fixture Swing Matrix, and
             upcoming matchups.
           </p>
           <button
@@ -372,7 +372,7 @@ export default function FplPlannerPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
-              FDL FPL Hub · Live {horizonLabel}
+              FPL Hub · Live {horizonLabel}
             </p>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -381,7 +381,7 @@ export default function FplPlannerPage() {
           </div>
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
             {mainView === "my_team"
-              ? `My FPL Team · ${horizonLabel}`
+              ? `My FPL Team Analyzer · ${horizonLabel}`
               : mainView === "fixtures"
                 ? `Fixture Swing Matrix · GW ${nextGw}+`
                 : `${horizonLabel} Optimal XI & Matchup Picks`}
@@ -456,19 +456,8 @@ export default function FplPlannerPage() {
         )}
       </section>
 
-      {/* Top-Level Hub View Switcher */}
+      {/* Top-Level Hub View Switcher (My Team Analyzer First!) */}
       <div className="mb-6 inline-flex flex-wrap gap-1 rounded-2xl border border-white/[0.08] bg-slate-900/80 p-1 text-xs sm:text-sm font-bold">
-        <button
-          type="button"
-          onClick={() => setMainView("planner")}
-          className={`cursor-pointer rounded-xl px-3.5 py-2 transition sm:px-4 ${
-            mainView === "planner"
-              ? "bg-emerald-500 text-slate-950 shadow"
-              : "text-slate-300 hover:text-white"
-          }`}
-        >
-          GW {nextGw} Optimal XI
-        </button>
         <button
           type="button"
           onClick={() => setMainView("my_team")}
@@ -488,6 +477,17 @@ export default function FplPlannerPage() {
           >
             Live
           </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMainView("planner")}
+          className={`cursor-pointer rounded-xl px-3.5 py-2 transition sm:px-4 ${
+            mainView === "planner"
+              ? "bg-emerald-500 text-slate-950 shadow"
+              : "text-slate-300 hover:text-white"
+          }`}
+        >
+          GW {nextGw} Optimal XI
         </button>
         <button
           type="button"

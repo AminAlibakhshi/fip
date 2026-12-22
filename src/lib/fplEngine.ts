@@ -56,7 +56,7 @@ function r1(n: number): number {
 function computeSingleFixtureMultiplier(pos: FplPos, fx: NextFixture): number {
   let mult = fx.is_home ? 1.07 : 0.94;
 
-  const fdrShift = (3 - fx.fdr) * 0.06;
+  const fdrShift = (3 - fx.fdr) * (pos === "GK" ? 0.08 : 0.06);
   mult += fdrShift;
 
   const oppPts5 = fx.opp_pts5 ?? 7;
@@ -69,11 +69,11 @@ function computeSingleFixtureMultiplier(pos: FplPos, fx: NextFixture): number {
     const leakyBonus = clamp((oppGa5 - 6.5) * 0.028, -0.14, 0.18);
     mult += leakyBonus + oppSlumpBonus;
   } else {
-    const bluntBonus = clamp((6.5 - oppGf5) * 0.03, -0.14, 0.18);
+    const bluntBonus = clamp((6.5 - oppGf5) * 0.032, -0.16, 0.18);
     mult += bluntBonus + oppSlumpBonus * 0.7;
   }
 
-  return clamp(mult, 0.72, 1.38);
+  return clamp(mult, 0.72, pos === "GK" ? 1.28 : 1.38);
 }
 
 export function scorePlayerForFpl(
@@ -110,7 +110,10 @@ export function scorePlayerForFpl(
 
   let underlyingPts = 2.0;
   if (player.position === "FWD") {
-    underlyingPts += player.per90.xg_p90 * 4.2 + player.per90.xa_p90 * 2.8 + (role?.per90.bps_p90 ?? 0) * 0.03;
+    underlyingPts +=
+      player.per90.xg_p90 * 4.2 +
+      player.per90.xa_p90 * 2.8 +
+      (role?.per90.bps_p90 ?? 0) * 0.03;
   } else if (player.position === "MID") {
     underlyingPts +=
       player.per90.xg_p90 * 5.0 +
@@ -126,16 +129,30 @@ export function scorePlayerForFpl(
       Math.max(0, 1.5 - (role?.per90.xgc_p90 ?? 1.5)) * 1.0 +
       (role?.per90.bps_p90 ?? 0) * 0.035;
   } else {
+    // Calibrated GK model: exact FPL save weight (~1/3 pt per save) + xGC conceded penalty
+    const xgcPenalty = Math.max(0, (role?.per90.xgc_p90 ?? 1.35) - 0.9) * 0.85;
     underlyingPts +=
-      (role?.per90.clean_sheets_p90 ?? 0) * 3.8 +
-      (role?.per90.saves_p90 ?? 0) * 0.45 +
-      clamp(role?.per90.goals_prevented_p90 ?? 0, -0.5, 0.6) * 1.4 +
-      (role?.per90.bps_p90 ?? 0) * 0.03;
+      (role?.per90.clean_sheets_p90 ?? 0) * 3.6 +
+      (role?.per90.saves_p90 ?? 0) * 0.32 +
+      clamp(role?.per90.goals_prevented_p90 ?? 0, -0.5, 0.5) * 0.85 +
+      (role?.per90.bps_p90 ?? 0) * 0.025 -
+      xgcPenalty;
   }
 
-  const formSignal = fpl.form > 0 ? fpl.form : fpl.points_per_game;
-  const epSignal = fpl.ep_next > 0 ? fpl.ep_next : formSignal;
-  const rawBase = underlyingPts * 0.45 + formSignal * 0.35 + epSignal * 0.2;
+  const rawForm = fpl.form > 0 ? fpl.form : fpl.points_per_game;
+  // Cap short-term GK form spikes (e.g. single penalty save) to realistic levels
+  const formSignal = player.position === "GK" ? Math.min(rawForm, 5.8) : rawForm;
+  const epSignal =
+    player.position === "GK"
+      ? Math.min(fpl.ep_next > 0 ? fpl.ep_next : formSignal, 5.8)
+      : fpl.ep_next > 0
+        ? fpl.ep_next
+        : formSignal;
+
+  const rawBase =
+    player.position === "GK"
+      ? underlyingPts * 0.55 + formSignal * 0.25 + epSignal * 0.2
+      : underlyingPts * 0.45 + formSignal * 0.35 + epSignal * 0.2;
 
   let setPieceBonus = 0;
   if (fpl.penalties_order === 1) setPieceBonus += 0.45;
@@ -143,8 +160,15 @@ export function scorePlayerForFpl(
 
   const minutesFactor = player.minutes >= 900 ? 1.0 : 0.92;
 
+  const posMax =
+    player.position === "GK" ? 5.8 : player.position === "DEF" ? 8.8 : 13.5;
+
   const projectedPts = r1(
-    clamp((rawBase + setPieceBonus) * matchupFactor * teamMomentum * minutesFactor, 1.5, 13.5)
+    clamp(
+      (rawBase + setPieceBonus) * matchupFactor * teamMomentum * minutesFactor,
+      1.5,
+      posMax
+    )
   );
 
   // Always show concrete opponent L5 goal metric (GA for attackers, GF for defenders/GKs)
@@ -275,7 +299,10 @@ function pickFormationXI(
   }
 
   const allXI = [...picked.GK, ...picked.DEF, ...picked.MID, ...picked.FWD];
-  const sortedByPts = [...allXI].sort((a, b) => b.projectedPts - a.projectedPts);
+  const outfieldXI = allXI.filter((x) => x.player.position !== "GK");
+  const sortedByPts = [...(outfieldXI.length > 0 ? outfieldXI : allXI)].sort(
+    (a, b) => b.projectedPts - a.projectedPts
+  );
   const captain = sortedByPts[0];
   const viceCaptain = sortedByPts[1] ?? sortedByPts[0];
 
