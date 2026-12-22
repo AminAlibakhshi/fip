@@ -1207,7 +1207,7 @@ export default function MyFplTeamPanel({
               <div className="flex flex-wrap items-center gap-2">
                 {pitchMode === "live" && liveSummary ? (
                   <>
-                    <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-white">
+                    <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider" style={{ color: "#f8fafc" }}>
                       {liveSummary.isLive && (
                         <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
                       )}
@@ -1224,7 +1224,7 @@ export default function MyFplTeamPanel({
                   </>
                 ) : (
                   <>
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-white">
+                    <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: "#f8fafc" }}>
                       {horizonLabel} Projected XI
                     </span>
                     <span className="rounded-md border border-white/10 bg-slate-950/70 px-2 py-0.5 text-[10px] font-bold tabular-nums text-slate-200">
