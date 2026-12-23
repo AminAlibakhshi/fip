@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Analytics } from "@vercel/analytics/next";
 import ThemeToggle from "@/components/ThemeToggle";
 import SeasonSwitcher from "@/components/SeasonSwitcher";
 import { SeasonProvider } from "@/components/SeasonContext";
@@ -105,6 +106,7 @@ export default function RootLayout({
             {children}
           </WatchlistProvider>
         </SeasonProvider>
+        <Analytics />
       </body>
     </html>
   );
