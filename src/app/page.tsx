@@ -173,7 +173,10 @@ function getName(p: Player): string {
   return p.name || p.web_name || `Player #${p.id}`;
 }
 
-function getStatusBadge(status: string, chance: number): { label: string; cls: string } | null {
+function getStatusBadge(
+  status: string,
+  chance: number
+): { label: string; cls: string } | null {
   if (status === "a") return null;
   if (status === "d") {
     return {
@@ -210,7 +213,10 @@ export default function HomePage() {
 
   const players = data.players;
   const roleMap = data.roleMetrics;
-  const hasFplData = useMemo(() => players.some((p) => Boolean(p.fpl)), [players]);
+  const hasFplData = useMemo(
+    () => players.some((p) => Boolean(p.fpl)),
+    [players]
+  );
 
   const clubs = useMemo(
     () => Array.from(new Set(players.map((p) => p.team))).sort(),
@@ -264,6 +270,19 @@ export default function HomePage() {
     ) {
       setPosition(nextRule.defaultPos);
     }
+  }
+
+  function resetAllFilters() {
+    setSearch("");
+    setClub("ALL");
+    setPosition("ALL");
+    setMin600(false);
+    setSortBy("minutes");
+    setDifferentialsOnly(false);
+    setAvailableOnly(false);
+    setSetPiecesOnly(false);
+    setMaxPrice("ALL");
+    setVisibleCount(24);
   }
 
   function isPositionLocked(pos: PositionFilter): boolean {
@@ -393,7 +412,7 @@ export default function HomePage() {
             </p>
             {seasonMeta.isLive && (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
                 Live{currentGw ? ` · GW ${currentGw}` : ""}
               </span>
             )}
@@ -590,8 +609,8 @@ export default function HomePage() {
         {/* FPL Quick Filter Row (Live 26/27 only) */}
         {hasFplData && (
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">
-              FPL Filters:
+            <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              FPL Filters
             </span>
 
             <button
@@ -654,7 +673,10 @@ export default function HomePage() {
               <option value="10">Max Price: ≤ £10.0m</option>
             </select>
 
-            {(differentialsOnly || availableOnly || setPiecesOnly || maxPrice !== "ALL") && (
+            {(differentialsOnly ||
+              availableOnly ||
+              setPiecesOnly ||
+              maxPrice !== "ALL") && (
               <button
                 type="button"
                 onClick={() => {
@@ -673,231 +695,272 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Player Grid */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((player) => {
-          const accent = getClubAccent(player.team);
-          const role = roleMap[String(player.id)];
-          const fpl = player.fpl;
-          const statusBadge = fpl
-            ? getStatusBadge(fpl.status, fpl.chance_of_playing)
-            : null;
-
-          return (
-            <div
-              key={`${season}-${player.id}`}
-              className="group relative min-w-0 overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/60 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:bg-slate-900/90"
+      {/* Player Grid or Empty State */}
+      {shown.length === 0 ? (
+        <section className="rounded-3xl border border-dashed border-white/10 bg-slate-900/40 px-6 py-12 text-center">
+          <h2 className="text-base font-bold text-white">
+            No players match your current filters
+          </h2>
+          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-400">
+            {min600
+              ? 'Some players have fewer than 600 minutes played this season. Try turning off "600+ mins only" or resetting your filters.'
+              : "Try adjusting your search term, club, position, or FPL filters."}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {min600 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMin600(false);
+                  setVisibleCount(24);
+                }}
+                className="cursor-pointer rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
+              >
+                Include &lt;600m Players
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="cursor-pointer rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:bg-white/[0.08]"
             >
-              <WatchlistButton
-                id={player.id}
-                season={season}
-                className="absolute right-3 top-3 z-10"
-              />
+              Reset All Filters
+            </button>
+          </div>
+        </section>
+      ) : (
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((player) => {
+            const accent = getClubAccent(player.team);
+            const role = roleMap[String(player.id)];
+            const fpl = player.fpl;
+            const statusBadge = fpl
+              ? getStatusBadge(fpl.status, fpl.chance_of_playing)
+              : null;
 
-              <Link href={`/players/${player.id}`} className="block p-4">
-                <div className="flex items-center gap-3.5">
-                  <PlayerAvatar
-                    id={player.id}
-                    name={getName(player)}
-                    team={player.team}
-                    size="sm"
-                  />
-                  <div className="min-w-0 flex-1 pr-8">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${accent.badge}`}
-                      >
-                        {player.position}
-                      </span>
-                      <span className="truncate text-xs text-slate-400">
-                        {player.team}
-                      </span>
-                      {statusBadge && (
+            return (
+              <div
+                key={`${season}-${player.id}`}
+                className="group relative min-w-0 overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/60 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:bg-slate-900/90"
+              >
+                <WatchlistButton
+                  id={player.id}
+                  season={season}
+                  className="absolute right-3 top-3 z-10"
+                />
+
+                <Link href={`/players/${player.id}`} className="block p-4">
+                  <div className="flex items-center gap-3.5">
+                    <PlayerAvatar
+                      id={player.id}
+                      name={getName(player)}
+                      team={player.team}
+                      size="sm"
+                    />
+                    <div className="min-w-0 flex-1 pr-8">
+                      <div className="flex items-center gap-2">
                         <span
-                          title={fpl?.news || statusBadge.label}
-                          className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-bold ${statusBadge.cls}`}
+                          className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${accent.badge}`}
                         >
-                          {statusBadge.label}
+                          {player.position}
                         </span>
+                        <span className="truncate text-xs text-slate-400">
+                          {player.team}
+                        </span>
+                        {statusBadge && (
+                          <span
+                            title={fpl?.news || statusBadge.label}
+                            className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-bold ${statusBadge.cls}`}
+                          >
+                            {statusBadge.label}
+                          </span>
+                        )}
+                      </div>
+                      <h2 className="mt-1 truncate text-base font-bold text-white transition group-hover:text-emerald-300">
+                        {getName(player)}
+                      </h2>
+                      <p className="text-[11px] text-slate-500">
+                        Age {player.age ?? "N/A"} ·{" "}
+                        {player.minutes.toLocaleString("en-US")} mins
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Position-Aware Card Stats */}
+                  {player.position === "GK" && role ? (
+                    <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                          Prevented
+                        </div>
+                        <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
+                          {role.goals_prevented >= 0 ? "+" : ""}
+                          {role.goals_prevented.toFixed(1)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                          CS / GC
+                        </div>
+                        <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
+                          {role.clean_sheets} / {role.goals_conceded}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                          Saves/90
+                        </div>
+                        <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
+                          {role.per90.saves_p90.toFixed(2)}
+                        </div>
+                      </div>
+                    </div>
+                  ) : player.position === "DEF" &&
+                    role &&
+                    seasonMeta.hasDefensiveStats ? (
+                    <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                          DefCon/90
+                        </div>
+                        <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
+                          {(role.per90.defcon_p90 ?? 0).toFixed(2)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                          Tkl / Rec
+                        </div>
+                        <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
+                          {(role.per90.tackles_p90 ?? 0).toFixed(1)} /{" "}
+                          {(role.per90.recoveries_p90 ?? 0).toFixed(1)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                          CBI / 90
+                        </div>
+                        <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
+                          {(role.per90.cbi_p90 ?? 0).toFixed(2)}
+                        </div>
+                      </div>
+                    </div>
+                  ) : player.position === "DEF" && role ? (
+                    <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                          xGC / 90
+                        </div>
+                        <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
+                          {role.per90.xgc_p90.toFixed(2)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                          CS / 90
+                        </div>
+                        <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
+                          {role.per90.clean_sheets_p90.toFixed(2)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                          xGI / 90
+                        </div>
+                        <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
+                          {player.per90.xgi_p90.toFixed(2)}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                          xGI / 90
+                        </div>
+                        <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
+                          {player.per90.xgi_p90.toFixed(2)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                          G / A
+                        </div>
+                        <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
+                          {player.goals} / {player.assists}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                          {seasonMeta.hasDefensiveStats &&
+                          player.position === "MID"
+                            ? "Tkl / Rec"
+                            : "xG / xA"}
+                        </div>
+                        <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
+                          {seasonMeta.hasDefensiveStats &&
+                          player.position === "MID" &&
+                          role
+                            ? `${(role.per90.tackles_p90 ?? 0).toFixed(1)} / ${(role.per90.recoveries_p90 ?? 0).toFixed(1)}`
+                            : `${player.xg.toFixed(1)} / ${player.xa.toFixed(1)}`}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Compact FPL Intelligence Strip (Live 26/27) */}
+                  {fpl && (
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-2.5 py-1.5 text-[11px] tabular-nums">
+                      <div className="flex flex-wrap items-center gap-2 text-slate-300">
+                        <span className="font-bold text-amber-300">
+                          £{fpl.price.toFixed(1)}m
+                        </span>
+                        <span className="text-slate-400">
+                          {fpl.ownership.toFixed(1)}%
+                        </span>
+                        <span className="text-slate-400">
+                          Form{" "}
+                          <strong className="text-white">
+                            {fpl.form.toFixed(1)}
+                          </strong>
+                        </span>
+                        <span className="text-slate-400">
+                          <strong className="text-emerald-300">
+                            {fpl.total_points}
+                          </strong>{" "}
+                          pts
+                        </span>
+                      </div>
+
+                      {(fpl.penalties_order === 1 ||
+                        fpl.corners_order === 1 ||
+                        fpl.freekicks_order === 1) && (
+                        <div className="flex items-center gap-1">
+                          {fpl.penalties_order === 1 && (
+                            <span className="rounded bg-emerald-500/20 px-1 py-0.5 text-[9px] font-bold text-emerald-300">
+                              PEN
+                            </span>
+                          )}
+                          {fpl.corners_order === 1 && (
+                            <span className="rounded bg-sky-500/20 px-1 py-0.5 text-[9px] font-bold text-sky-300">
+                              CK
+                            </span>
+                          )}
+                          {fpl.freekicks_order === 1 && (
+                            <span className="rounded bg-amber-500/20 px-1 py-0.5 text-[9px] font-bold text-amber-300">
+                              FK
+                            </span>
+                          )}
+                        </div>
                       )}
                     </div>
-                    <h2 className="mt-1 truncate text-base font-bold text-white transition group-hover:text-emerald-300">
-                      {getName(player)}
-                    </h2>
-                    <p className="text-[11px] text-slate-500">
-                      Age {player.age ?? "N/A"} ·{" "}
-                      {player.minutes.toLocaleString("en-US")} mins
-                    </p>
-                  </div>
-                </div>
-
-                {/* Position-Aware Card Stats */}
-                {player.position === "GK" && role ? (
-                  <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                        Prevented
-                      </div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
-                        {role.goals_prevented >= 0 ? "+" : ""}
-                        {role.goals_prevented.toFixed(1)}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                        CS / GC
-                      </div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
-                        {role.clean_sheets} / {role.goals_conceded}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                        Saves/90
-                      </div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
-                        {role.per90.saves_p90.toFixed(2)}
-                      </div>
-                    </div>
-                  </div>
-                ) : player.position === "DEF" &&
-                  role &&
-                  seasonMeta.hasDefensiveStats ? (
-                  <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                        DefCon/90
-                      </div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
-                        {(role.per90.defcon_p90 ?? 0).toFixed(2)}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                        Tkl / Rec
-                      </div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
-                        {(role.per90.tackles_p90 ?? 0).toFixed(1)} /{" "}
-                        {(role.per90.recoveries_p90 ?? 0).toFixed(1)}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                        CBI / 90
-                      </div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
-                        {(role.per90.cbi_p90 ?? 0).toFixed(2)}
-                      </div>
-                    </div>
-                  </div>
-                ) : player.position === "DEF" && role ? (
-                  <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                        xGC / 90
-                      </div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
-                        {role.per90.xgc_p90.toFixed(2)}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                        CS / 90
-                      </div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
-                        {role.per90.clean_sheets_p90.toFixed(2)}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                        xGI / 90
-                      </div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
-                        {player.per90.xgi_p90.toFixed(2)}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.05] bg-slate-950/70 p-2.5 text-center">
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                        xGI / 90
-                      </div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-300">
-                        {player.per90.xgi_p90.toFixed(2)}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                        G / A
-                      </div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-white">
-                        {player.goals} / {player.assists}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                        {seasonMeta.hasDefensiveStats && player.position === "MID"
-                          ? "Tkl / Rec"
-                          : "xG / xA"}
-                      </div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-300">
-                        {seasonMeta.hasDefensiveStats &&
-                        player.position === "MID" &&
-                        role
-                          ? `${(role.per90.tackles_p90 ?? 0).toFixed(1)} / ${(role.per90.recoveries_p90 ?? 0).toFixed(1)}`
-                          : `${player.xg.toFixed(1)} / ${player.xa.toFixed(1)}`}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Compact FPL Intelligence Strip (Live 26/27) */}
-                {fpl && (
-                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-2.5 py-1.5 text-[11px] tabular-nums">
-                    <div className="flex flex-wrap items-center gap-2 text-slate-300">
-                      <span className="font-bold text-amber-300">
-                        £{fpl.price.toFixed(1)}m
-                      </span>
-                      <span className="text-slate-400">
-                        {fpl.ownership.toFixed(1)}%
-                      </span>
-                      <span className="text-slate-400">
-                        Form <strong className="text-white">{fpl.form.toFixed(1)}</strong>
-                      </span>
-                      <span className="text-slate-400">
-                        <strong className="text-emerald-300">{fpl.total_points}</strong> pts
-                      </span>
-                    </div>
-
-                    {(fpl.penalties_order === 1 ||
-                      fpl.corners_order === 1 ||
-                      fpl.freekicks_order === 1) && (
-                      <div className="flex items-center gap-1">
-                        {fpl.penalties_order === 1 && (
-                          <span className="rounded bg-emerald-500/20 px-1 py-0.5 text-[9px] font-bold text-emerald-300">
-                            PEN
-                          </span>
-                        )}
-                        {fpl.corners_order === 1 && (
-                          <span className="rounded bg-sky-500/20 px-1 py-0.5 text-[9px] font-bold text-sky-300">
-                            CK
-                          </span>
-                        )}
-                        {fpl.freekicks_order === 1 && (
-                          <span className="rounded bg-amber-500/20 px-1 py-0.5 text-[9px] font-bold text-amber-300">
-                            FK
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </Link>
-            </div>
-          );
-        })}
-      </section>
+                  )}
+                </Link>
+              </div>
+            );
+          })}
+        </section>
+      )}
 
       {visibleCount < filtered.length && (
         <div className="mt-8 text-center">

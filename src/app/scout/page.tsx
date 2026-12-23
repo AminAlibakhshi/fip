@@ -188,13 +188,13 @@ export default function ScoutPage() {
                   key={arch.id}
                   type="button"
                   onClick={() => setArchetypeId(arch.id)}
-                  className={`cursor-pointer rounded-2xl border p-3.5 text-left transition ${
+                  className={`flex cursor-pointer flex-col justify-start rounded-2xl border p-3.5 text-left transition ${
                     active
                       ? "border-emerald-500/50 bg-emerald-500/15 shadow-[0_0_18px_rgba(16,185,129,0.12)]"
                       : "border-white/[0.08] bg-slate-900/60 hover:border-white/20"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex w-full items-center justify-between gap-2">
                     <span
                       className={`text-sm font-bold ${
                         active ? "text-emerald-300" : "text-white"
@@ -206,7 +206,7 @@ export default function ScoutPage() {
                       {arch.shortRole}
                     </span>
                   </div>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400">
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
                     {arch.description}
                   </p>
                 </button>
@@ -436,7 +436,7 @@ export default function ScoutPage() {
                   type="text"
                   value={targetQuery}
                   onFocus={() => setTargetOpen(true)}
-                  onBlur={() => setTimeout(() => setTargetOpen(false), 150)}
+                  onBlur={() => setTimeout(() => setTargetOpen(false), 200)}
                   onChange={(e) => {
                     setTargetQuery(e.target.value);
                     setTargetOpen(true);
@@ -474,12 +474,13 @@ export default function ScoutPage() {
                         <button
                           key={p.id}
                           type="button"
-                          onMouseDown={() => {
+                          onMouseDown={(e) => {
+                            e.preventDefault();
                             setSelectedTargetId(p.id);
                             setTargetQuery("");
                             setTargetOpen(false);
                           }}
-                          className="flex w-full min-w-0 items-center justify-between gap-2.5 px-3 py-2.5 text-left transition hover:bg-white/[0.06] sm:px-3.5"
+                          className="flex w-full min-w-0 cursor-pointer items-center justify-between gap-2.5 px-3 py-2.5 text-left transition hover:bg-white/[0.06] sm:px-3.5"
                         >
                           <div className="flex min-w-0 flex-1 items-center gap-2.5">
                             <PlayerAvatar

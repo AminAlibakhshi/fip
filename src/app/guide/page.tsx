@@ -2,7 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Vazirmatn } from "next/font/google";
 import FipLogo from "@/components/FipLogo";
+
+const vazirmatn = Vazirmatn({
+  subsets: ["arabic"],
+  weight: ["400", "600", "700", "800"],
+  display: "swap",
+});
 
 type GuideLang = "en" | "fa";
 
@@ -59,7 +66,8 @@ const COPY: Record<GuideLang, GuideCopy> = {
     heroIntro: {
       beforeStrong1: "",
       strong1: "FIP (Football Intelligence Platform)",
-      between1And2: " is a data-first Premier League & FPL scouting platform powered by ",
+      between1And2:
+        " is a data-first Premier League & FPL scouting platform powered by ",
       strong2: "FDL (Football Data Lab)",
       between2And3:
         ". Every percentile, radar axis, similarity score, and FPL projection is computed deterministically across ",
@@ -71,7 +79,8 @@ const COPY: Record<GuideLang, GuideCopy> = {
     ctaFpl: "Open FPL Hub",
     ctaCompare: "Try Cross-Season Compare",
     coreToolsTitle: "Core Tools",
-    coreToolsSub: "Find → Inspect → Compare → Scout → Plan FPL → Evaluate Clubs",
+    coreToolsSub:
+      "Find → Inspect → Compare → Scout → Plan FPL → Evaluate Clubs",
     stepPrefix: "STEP",
     glossaryTitle: "Key Metrics Glossary",
     glossarySub:
@@ -308,7 +317,9 @@ export default function GuidePage() {
   return (
     <main
       dir={isFa ? "rtl" : "ltr"}
-      className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:py-8"
+      className={`mx-auto max-w-6xl space-y-8 px-4 py-6 sm:py-8 ${
+        isFa ? vazirmatn.className : ""
+      }`}
     >
       {/* Hero */}
       <section className="rounded-3xl border border-white/[0.08] bg-gradient-to-br from-emerald-500/15 via-slate-900/80 to-slate-950 p-6 sm:p-8">
@@ -352,7 +363,7 @@ export default function GuidePage() {
               type="button"
               onClick={() => setLang("fa")}
               aria-pressed={lang === "fa"}
-              className={`cursor-pointer rounded-lg px-3 py-1.5 transition ${
+              className={`${vazirmatn.className} cursor-pointer rounded-lg px-3 py-1.5 transition ${
                 lang === "fa"
                   ? "bg-emerald-500 font-bold text-slate-950 shadow-sm"
                   : "text-slate-300 hover:text-white"

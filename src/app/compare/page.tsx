@@ -298,7 +298,7 @@ function PlayerPicker({
             type="text"
             value={query}
             onFocus={() => setOpen(true)}
-            onBlur={() => setTimeout(() => setOpen(false), 150)}
+            onBlur={() => setTimeout(() => setOpen(false), 200)}
             onChange={(e) => {
               setQuery(e.target.value);
               setOpen(true);
@@ -332,12 +332,13 @@ function PlayerPicker({
                   <button
                     key={`${seasonId}-${p.id}`}
                     type="button"
-                    onMouseDown={() => {
+                    onMouseDown={(e) => {
+                      e.preventDefault();
                       onSelect(p);
                       setQuery("");
                       setOpen(false);
                     }}
-                    className="flex w-full min-w-0 items-center justify-between gap-2.5 px-3 py-2.5 text-left transition hover:bg-white/[0.06] sm:px-3.5"
+                    className="flex w-full min-w-0 cursor-pointer items-center justify-between gap-2.5 px-3 py-2.5 text-left transition hover:bg-white/[0.06] sm:px-3.5"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       <PlayerAvatar
@@ -916,9 +917,37 @@ function CompareContent() {
       ];
     } else {
       radarAxes = metrics.slice(0, 5).map((m) => {
+        const cleanLabel = m.label
+          .replace(" / ", "/")
+          .replace(" (↓)", "")
+          .replace("Goals Conceded", "GC");
+
+        if (m.invert) {
+          const valA = Math.max(0, m.a);
+          const valB = Math.max(0, m.b);
+          const minVal = Math.min(valA, valB);
+          const maxVal = Math.max(valA, valB);
+          let scoreA = 100;
+          let scoreB = 100;
+          if (maxVal > 0) {
+            if (minVal === 0) {
+              scoreA = valA === 0 ? 100 : Math.max(15, 100 - (valA / maxVal) * 80);
+              scoreB = valB === 0 ? 100 : Math.max(15, 100 - (valB / maxVal) * 80);
+            } else {
+              scoreA = Math.max(10, (minVal / valA) * 100);
+              scoreB = Math.max(10, (minVal / valB) * 100);
+            }
+          }
+          return {
+            label: `Low ${cleanLabel}`,
+            valueA: scoreA,
+            valueB: scoreB,
+          };
+        }
+
         const absMax = Math.max(Math.abs(m.a), Math.abs(m.b), 0.01);
         return {
-          label: m.label.replace(" / ", "/").replace(" (↓)", ""),
+          label: cleanLabel,
           valueA: Math.max(5, (Math.max(0, m.a) / absMax) * 100),
           valueB: Math.max(5, (Math.max(0, m.b) / absMax) * 100),
         };
@@ -1094,7 +1123,7 @@ function CompareContent() {
                     ? isCrossSeason
                       ? "Within-season positional percentiles (0–100)"
                       : `Positional percentile ranks in PL ${SEASONS[seasonA].label} (0–100)`
-                    : "Relative per-90 comparison"}
+                    : "Relative per-90 comparison (outer edge = better)"}
                 </p>
               </div>
               <div className="pt-2">
