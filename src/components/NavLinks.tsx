@@ -6,18 +6,18 @@ import { usePathname } from "next/navigation";
 
 const DESKTOP_NAV_ITEMS = [
   { href: "/", label: "Explore" },
-  { href: "/clubs", label: "Clubs" },
+  { href: "/fpl", label: "FPL Hub" },
   { href: "/compare", label: "Compare" },
   { href: "/scout", label: "Smart Scout" },
-  { href: "/fpl", label: "FPL Hub" },
+  { href: "/clubs", label: "Clubs" },
   { href: "/guide", label: "Guide" },
 ];
 
 const MOBILE_PRIMARY_ITEMS = [
   { href: "/", label: "Explore" },
+  { href: "/fpl", label: "FPL" },
   { href: "/compare", label: "Compare" },
   { href: "/scout", label: "Scout" },
-  { href: "/fpl", label: "FPL" },
 ];
 
 const MOBILE_MORE_ITEMS = [
