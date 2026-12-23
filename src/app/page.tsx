@@ -212,6 +212,7 @@ export default function HomePage() {
   const [maxPrice, setMaxPrice] = useState<MaxPriceFilter>("ALL");
 
   const players = data.players;
+  const isLoadingSeason = players.length === 0;
   const roleMap = data.roleMetrics;
   const hasFplData = useMemo(
     () => players.some((p) => Boolean(p.fpl)),
@@ -431,9 +432,12 @@ export default function HomePage() {
             Scout Players by Real Output
           </h1>
           <p className="mt-2 max-w-xl text-sm text-slate-400">
-            Filter, rank, and inspect {players.length.toLocaleString("en-US")}{" "}
-            Premier League players with role-aware metrics, positional
-            percentiles, and radar comparisons.
+            Filter, rank, and inspect{" "}
+            {isLoadingSeason
+              ? "Premier League players"
+              : `${players.length.toLocaleString("en-US")} Premier League players`}{" "}
+            with role-aware metrics, positional percentiles, and radar
+            comparisons.
           </p>
         </div>
 
@@ -478,7 +482,9 @@ export default function HomePage() {
               }}
               className="w-full rounded-xl border border-white/10 bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-200 focus:border-emerald-500 focus:outline-none"
             >
-              <option value="ALL">All Clubs ({clubs.length})</option>
+              <option value="ALL">
+                {isLoadingSeason ? "All Clubs" : `All Clubs (${clubs.length})`}
+              </option>
               {clubs.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -597,11 +603,17 @@ export default function HomePage() {
               600+ mins only
             </label>
             <span>
-              Showing{" "}
-              <strong className="text-white">
-                {filtered.length.toLocaleString("en-US")}
-              </strong>{" "}
-              players
+              {isLoadingSeason ? (
+                <span className="text-slate-400">Loading players...</span>
+              ) : (
+                <>
+                  Showing{" "}
+                  <strong className="text-white">
+                    {filtered.length.toLocaleString("en-US")}
+                  </strong>{" "}
+                  players
+                </>
+              )}
             </span>
           </div>
         </div>
@@ -695,8 +707,31 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Player Grid or Empty State */}
-      {shown.length === 0 ? (
+      {/* Loading Skeleton, Empty State, or Player Grid */}
+      {isLoadingSeason ? (
+        <section
+          aria-label="Loading players"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="animate-pulse rounded-2xl border border-white/[0.08] bg-slate-900/60 p-4"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="h-12 w-12 shrink-0 rounded-full bg-white/[0.08]" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3 w-24 rounded bg-white/[0.08]" />
+                  <div className="h-4 w-36 rounded bg-white/[0.1]" />
+                  <div className="h-2.5 w-28 rounded bg-white/[0.06]" />
+                </div>
+              </div>
+              <div className="mt-4 h-14 rounded-xl bg-slate-950/70" />
+              <div className="mt-2.5 h-8 rounded-xl bg-white/[0.04]" />
+            </div>
+          ))}
+        </section>
+      ) : shown.length === 0 ? (
         <section className="rounded-3xl border border-dashed border-white/10 bg-slate-900/40 px-6 py-12 text-center">
           <h2 className="text-base font-bold text-white">
             No players match your current filters
