@@ -34,3 +34,6 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: node fdl/sync_pl_2627_neon.mjs
+
+      - name: Lock / Grade Weekly FPL Snapshot
+        run: curl -fsS "https://fip-theta.vercel.app/api/fpl/snapshots" | head -c 300
