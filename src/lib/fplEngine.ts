@@ -54,26 +54,30 @@ function r1(n: number): number {
 }
 
 function computeSingleFixtureMultiplier(pos: FplPos, fx: NextFixture): number {
-  let mult = fx.is_home ? 1.07 : 0.94;
+  let mult = fx.is_home ? 1.05 : 0.95;
 
-  const fdrShift = (3 - fx.fdr) * (pos === "GK" ? 0.08 : 0.06);
+  // Stronger FDR impact for GK/DEF facing elite attacks (FDR 4-5)
+  const fdrWeight = pos === "GK" || pos === "DEF" ? 0.095 : 0.065;
+  const fdrShift = (3 - fx.fdr) * fdrWeight;
   mult += fdrShift;
 
   const oppPts5 = fx.opp_pts5 ?? 7;
   const oppGa5 = fx.opp_ga5 ?? 6.5;
   const oppGf5 = fx.opp_gf5 ?? 6.5;
 
-  const oppSlumpBonus = clamp((7 - oppPts5) * 0.015, -0.1, 0.12);
+  const oppSlumpBonus = clamp((7 - oppPts5) * 0.01, -0.06, 0.07);
 
   if (pos === "MID" || pos === "FWD") {
-    const leakyBonus = clamp((oppGa5 - 6.5) * 0.028, -0.14, 0.18);
+    const leakyBonus = clamp((oppGa5 - 6.5) * 0.02, -0.1, 0.12);
     mult += leakyBonus + oppSlumpBonus;
   } else {
-    const bluntBonus = clamp((6.5 - oppGf5) * 0.032, -0.16, 0.18);
-    mult += bluntBonus + oppSlumpBonus * 0.7;
+    const bluntBonus = clamp((6.5 - oppGf5) * 0.024, -0.12, 0.12);
+    mult += bluntBonus + oppSlumpBonus * 0.6;
   }
 
-  return clamp(mult, 0.72, pos === "GK" ? 1.28 : 1.38);
+  if (pos === "GK") return clamp(mult, 0.68, 1.18);
+  if (pos === "DEF") return clamp(mult, 0.68, 1.2);
+  return clamp(mult, 0.74, 1.22);
 }
 
 export function scorePlayerForFpl(
@@ -91,7 +95,10 @@ export function scorePlayerForFpl(
   const nextFixture = fixtures[0] ?? null;
   if (!nextFixture) return null;
 
-  let matchupFactor = computeSingleFixtureMultiplier(player.position, nextFixture);
+  let matchupFactor = computeSingleFixtureMultiplier(
+    player.position,
+    nextFixture
+  );
   if (horizon === "next3" && fixtures.length >= 2) {
     const slice = fixtures.slice(0, 3);
     const weights = [0.5, 0.3, 0.2];
@@ -106,7 +113,7 @@ export function scorePlayerForFpl(
   }
 
   const teamPts5 = fpl.team_pts5 ?? 7;
-  const teamMomentum = clamp(1 + (teamPts5 - 7) * 0.012, 0.9, 1.1);
+  const teamMomentum = clamp(1 + (teamPts5 - 7) * 0.008, 0.94, 1.06);
 
   let underlyingPts = 2.0;
   if (player.position === "FWD") {
@@ -118,16 +125,16 @@ export function scorePlayerForFpl(
     underlyingPts +=
       player.per90.xg_p90 * 5.0 +
       player.per90.xa_p90 * 3.0 +
-      (role?.per90.defcon_p90 ?? 0) * 0.06 +
+      (role?.per90.defcon_p90 ?? 0) * 0.045 +
       (role?.per90.clean_sheets_p90 ?? 0) * 0.8 +
       (role?.per90.bps_p90 ?? 0) * 0.03;
   } else if (player.position === "DEF") {
     underlyingPts +=
       (role?.per90.clean_sheets_p90 ?? 0) * 3.8 +
-      (role?.per90.defcon_p90 ?? 0) * 0.14 +
-      player.per90.xgi_p90 * 3.6 +
-      Math.max(0, 1.5 - (role?.per90.xgc_p90 ?? 1.5)) * 1.0 +
-      (role?.per90.bps_p90 ?? 0) * 0.035;
+      (role?.per90.defcon_p90 ?? 0) * 0.09 +
+      player.per90.xgi_p90 * 3.5 +
+      Math.max(0, 1.4 - (role?.per90.xgc_p90 ?? 1.4)) * 0.9 +
+      (role?.per90.bps_p90 ?? 0) * 0.03;
   } else {
     // Calibrated GK model: exact FPL save weight (~1/3 pt per save) + xGC conceded penalty
     const xgcPenalty = Math.max(0, (role?.per90.xgc_p90 ?? 1.35) - 0.9) * 0.85;
@@ -140,28 +147,32 @@ export function scorePlayerForFpl(
   }
 
   const rawForm = fpl.form > 0 ? fpl.form : fpl.points_per_game;
-  // Cap short-term GK form spikes (e.g. single penalty save) to realistic levels
-  const formSignal = player.position === "GK" ? Math.min(rawForm, 5.8) : rawForm;
+  // Dampen short-term form spikes so 3-match hot streaks don't overpower season-long elite underlying output
+  const dampedOutfieldForm =
+    rawForm > 6.5 ? 6.5 + (rawForm - 6.5) * 0.5 : rawForm;
+  const formSignal =
+    player.position === "GK" ? Math.min(rawForm, 5.5) : dampedOutfieldForm;
+
   const epSignal =
     player.position === "GK"
-      ? Math.min(fpl.ep_next > 0 ? fpl.ep_next : formSignal, 5.8)
+      ? Math.min(fpl.ep_next > 0 ? fpl.ep_next : formSignal, 5.5)
       : fpl.ep_next > 0
         ? fpl.ep_next
         : formSignal;
 
   const rawBase =
     player.position === "GK"
-      ? underlyingPts * 0.55 + formSignal * 0.25 + epSignal * 0.2
-      : underlyingPts * 0.45 + formSignal * 0.35 + epSignal * 0.2;
+      ? underlyingPts * 0.58 + formSignal * 0.2 + epSignal * 0.22
+      : underlyingPts * 0.55 + formSignal * 0.22 + epSignal * 0.23;
 
   let setPieceBonus = 0;
-  if (fpl.penalties_order === 1) setPieceBonus += 0.45;
-  if (fpl.corners_order === 1 || fpl.freekicks_order === 1) setPieceBonus += 0.2;
+  if (fpl.penalties_order === 1) setPieceBonus += 0.4;
+  if (fpl.corners_order === 1 || fpl.freekicks_order === 1) setPieceBonus += 0.15;
 
   const minutesFactor = player.minutes >= 900 ? 1.0 : 0.92;
 
   const posMax =
-    player.position === "GK" ? 5.8 : player.position === "DEF" ? 8.8 : 13.5;
+    player.position === "GK" ? 5.5 : player.position === "DEF" ? 7.4 : 11.5;
 
   const projectedPts = r1(
     clamp(
@@ -208,7 +219,7 @@ export function scorePlayerForFpl(
     player,
     role,
     projectedPts,
-    fdlScore: Math.round(clamp((projectedPts / 10.5) * 100, 35, 99)),
+    fdlScore: Math.round(clamp((projectedPts / 9.5) * 100, 35, 99)),
     matchupFactor: Math.round(matchupFactor * 100) / 100,
     nextFixture,
     fixtures,
@@ -222,11 +233,22 @@ function pickFormationXI(
   budgetCap: number | null
 ): BestXIResult | null {
   const [nDef, nMid, nFwd] = formation;
-  const targets: Record<FplPos, number> = { GK: 1, DEF: nDef, MID: nMid, FWD: nFwd };
-  const picked: Record<FplPos, ScoredFplPlayer[]> = { GK: [], DEF: [], MID: [], FWD: [] };
+  const targets: Record<FplPos, number> = {
+    GK: 1,
+    DEF: nDef,
+    MID: nMid,
+    FWD: nFwd,
+  };
+  const picked: Record<FplPos, ScoredFplPlayer[]> = {
+    GK: [],
+    DEF: [],
+    MID: [],
+    FWD: [],
+  };
   const clubCount = new Map<string, number>();
 
-  const canAdd = (item: ScoredFplPlayer) => (clubCount.get(item.player.team) ?? 0) < 3;
+  const canAdd = (item: ScoredFplPlayer) =>
+    (clubCount.get(item.player.team) ?? 0) < 3;
 
   const order: FplPos[] = ["MID", "FWD", "DEF", "GK"];
   for (const pos of order) {
@@ -234,7 +256,10 @@ function pickFormationXI(
       if (picked[pos].length >= targets[pos]) break;
       if (!canAdd(item)) continue;
       picked[pos].push(item);
-      clubCount.set(item.player.team, (clubCount.get(item.player.team) ?? 0) + 1);
+      clubCount.set(
+        item.player.team,
+        (clubCount.get(item.player.team) ?? 0) + 1
+      );
     }
     if (picked[pos].length < targets[pos]) return null;
   }
@@ -250,7 +275,9 @@ function pickFormationXI(
     while (getTotalCost() > budgetCap && guard < 40) {
       guard++;
       const pickedIds = new Set(
-        [...picked.GK, ...picked.DEF, ...picked.MID, ...picked.FWD].map((x) => x.player.id)
+        [...picked.GK, ...picked.DEF, ...picked.MID, ...picked.FWD].map(
+          (x) => x.player.id
+        )
       );
 
       let bestSwap: {
@@ -276,7 +303,10 @@ function pickFormationXI(
             if (candClubCount >= 3) continue;
 
             const saved = curPrice - candPrice;
-            const ptsLoss = Math.max(0.05, current.projectedPts - cand.projectedPts);
+            const ptsLoss = Math.max(
+              0.05,
+              current.projectedPts - cand.projectedPts
+            );
             const lossPerMillion = ptsLoss / saved;
 
             if (!bestSwap || lossPerMillion < bestSwap.lossPerMillion) {
@@ -289,7 +319,10 @@ function pickFormationXI(
       if (!bestSwap) break;
 
       const oldItem = picked[bestSwap.pos][bestSwap.idx];
-      clubCount.set(oldItem.player.team, (clubCount.get(oldItem.player.team) ?? 1) - 1);
+      clubCount.set(
+        oldItem.player.team,
+        (clubCount.get(oldItem.player.team) ?? 1) - 1
+      );
       picked[bestSwap.pos][bestSwap.idx] = bestSwap.candidate;
       clubCount.set(
         bestSwap.candidate.player.team,
@@ -306,7 +339,9 @@ function pickFormationXI(
   const captain = sortedByPts[0];
   const viceCaptain = sortedByPts[1] ?? sortedByPts[0];
 
-  const totalCost = r1(allXI.reduce((s, x) => s + (x.player.fpl?.price ?? 0), 0));
+  const totalCost = r1(
+    allXI.reduce((s, x) => s + (x.player.fpl?.price ?? 0), 0)
+  );
   const totalProjected = r1(
     allXI.reduce((s, x) => s + x.projectedPts, 0) + (captain?.projectedPts ?? 0)
   );
@@ -358,7 +393,8 @@ export function buildFplPlanner(
   }
   if (!bestXI) return null;
 
-  const nextGw = scored[0]?.player.fpl?.next_gw ?? scored[0]?.nextFixture?.gw ?? 1;
+  const nextGw =
+    scored[0]?.player.fpl?.next_gw ?? scored[0]?.nextFixture?.gw ?? 1;
 
   const captains = scored
     .filter((x) => x.player.position === "MID" || x.player.position === "FWD")
