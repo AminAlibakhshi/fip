@@ -233,14 +233,12 @@ export default function HomePage() {
   useEffect(() => {
     if (!seasonMeta.hasDefensiveStats && DEF_ONLY_SORTS.includes(sortBy)) {
       setSortBy("minutes");
-      setPosition("ALL");
     }
   }, [seasonMeta.hasDefensiveStats, sortBy]);
 
   useEffect(() => {
     if (!hasFplData && FPL_ONLY_SORTS.includes(sortBy)) {
       setSortBy("minutes");
-      setPosition("ALL");
     }
     if (!hasFplData) {
       setDifferentialsOnly(false);
@@ -255,20 +253,23 @@ export default function HomePage() {
   }, [season]);
 
   const rule = SORT_RULES[sortBy];
-  const allowAllTab = rule.allowed.length > 1;
+
+  function handlePositionChange(nextPos: PositionFilter) {
+    setPosition(nextPos);
+    setVisibleCount(24);
+    if (nextPos !== "ALL" && !SORT_RULES[sortBy].allowed.includes(nextPos)) {
+      setSortBy("minutes");
+    }
+  }
 
   function handleSortChange(nextSort: SortKey) {
-    const prevRule = SORT_RULES[sortBy];
     const nextRule = SORT_RULES[nextSort];
     setSortBy(nextSort);
     setVisibleCount(24);
 
-    if (nextRule.allowed.length === 1) {
+    if (position === "ALL" && nextRule.allowed.length === 1) {
       setPosition(nextRule.allowed[0]);
-    } else if (
-      prevRule.allowed.length === 1 ||
-      (position !== "ALL" && !nextRule.allowed.includes(position))
-    ) {
+    } else if (position !== "ALL" && !nextRule.allowed.includes(position)) {
       setPosition(nextRule.defaultPos);
     }
   }
@@ -286,10 +287,10 @@ export default function HomePage() {
     setVisibleCount(24);
   }
 
-  function isPositionLocked(pos: PositionFilter): boolean {
-    if (pos === "ALL") return !allowAllTab;
-    return !rule.allowed.includes(pos);
-  }
+  const showGkGroup = position === "ALL" || position === "GK";
+  const showDefGroup =
+    position === "ALL" || position === "GK" || position === "DEF";
+  const showOutfieldGroup = position !== "GK";
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -499,7 +500,13 @@ export default function HomePage() {
               onChange={(e) => handleSortChange(e.target.value as SortKey)}
               className="w-full rounded-xl border border-white/10 bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-200 focus:border-emerald-500 focus:outline-none"
             >
-              <optgroup label="General (All Positions)">
+              {position === "GK" && (
+                <optgroup label="Goalkeeping (GK)">
+                  <option value="saves_p90">Sort: Saves / 90 (GK)</option>
+                  <option value="goals_prevented">Sort: Goals Prevented (GK)</option>
+                </optgroup>
+              )}
+              <optgroup label="General">
                 <option value="minutes">Sort: Minutes Played</option>
                 <option value="bps_p90">Sort: Overall Impact (BPS / 90)</option>
               </optgroup>
@@ -507,20 +514,24 @@ export default function HomePage() {
                 <optgroup label={`FPL Intelligence (${seasonMeta.label})`}>
                   <option value="fpl_points">Sort: FPL Total Points</option>
                   <option value="fpl_form">Sort: FPL Form (Recent)</option>
-                  <option value="fpl_value">Sort: FPL Value (xGI / £m)</option>
+                  {showOutfieldGroup && (
+                    <option value="fpl_value">Sort: FPL Value (xGI / £m)</option>
+                  )}
                   <option value="fpl_ownership">Sort: Ownership %</option>
                   <option value="fpl_price_desc">Sort: Price (High → Low)</option>
                   <option value="fpl_price_asc">Sort: Budget Picks (Low → High)</option>
                 </optgroup>
               )}
-              <optgroup label="Attacking & Creative (Outfield)">
-                <option value="xgi_p90">Sort: xGI / 90</option>
-                <option value="xg_p90">Sort: xG / 90</option>
-                <option value="xa_p90">Sort: xA / 90</option>
-                <option value="goals">Sort: Goals</option>
-                <option value="assists">Sort: Assists</option>
-              </optgroup>
-              {seasonMeta.hasDefensiveStats && (
+              {showOutfieldGroup && (
+                <optgroup label="Attacking & Creative">
+                  <option value="xgi_p90">Sort: xGI / 90</option>
+                  <option value="xg_p90">Sort: xG / 90</option>
+                  <option value="xa_p90">Sort: xA / 90</option>
+                  <option value="goals">Sort: Goals</option>
+                  <option value="assists">Sort: Assists</option>
+                </optgroup>
+              )}
+              {seasonMeta.hasDefensiveStats && showOutfieldGroup && (
                 <optgroup label={`Real Defensive Actions (${seasonMeta.label})`}>
                   <option value="defcon_p90">Sort: Defensive Contrib / 90</option>
                   <option value="tackles_p90">Sort: Tackles / 90</option>
@@ -528,15 +539,19 @@ export default function HomePage() {
                   <option value="cbi_p90">Sort: Clearances / Blocks / Int (CBI / 90)</option>
                 </optgroup>
               )}
-              <optgroup label="Defensive (GK & DEF)">
-                <option value="clean_sheets_p90">Sort: Clean Sheets / 90</option>
-                <option value="xgc_p90_asc">Sort: Lowest xGC / 90 (Best Def)</option>
-                <option value="gc_p90_asc">Sort: Lowest Goals Conceded / 90</option>
-              </optgroup>
-              <optgroup label="Goalkeeping (GK Only)">
-                <option value="goals_prevented">Sort: Goals Prevented (GK)</option>
-                <option value="saves_p90">Sort: Saves / 90 (GK)</option>
-              </optgroup>
+              {showDefGroup && (
+                <optgroup label="Defensive (GK & DEF)">
+                  <option value="clean_sheets_p90">Sort: Clean Sheets / 90</option>
+                  <option value="xgc_p90_asc">Sort: Lowest xGC / 90 (Best Def)</option>
+                  <option value="gc_p90_asc">Sort: Lowest Goals Conceded / 90</option>
+                </optgroup>
+              )}
+              {showGkGroup && position !== "GK" && (
+                <optgroup label="Goalkeeping (GK Only)">
+                  <option value="goals_prevented">Sort: Goals Prevented (GK)</option>
+                  <option value="saves_p90">Sort: Saves / 90 (GK)</option>
+                </optgroup>
+              )}
             </select>
           </div>
         </div>
@@ -545,25 +560,16 @@ export default function HomePage() {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {POSITIONS.map((pos) => {
-              const locked = isPositionLocked(pos);
               const active = position === pos;
               return (
                 <button
                   key={pos}
                   type="button"
-                  disabled={locked}
-                  title={locked ? rule.note ?? "Locked by active sort" : undefined}
-                  onClick={() => {
-                    if (locked) return;
-                    setPosition(pos);
-                    setVisibleCount(24);
-                  }}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    locked
-                      ? "cursor-not-allowed bg-white/[0.02] text-slate-600 line-through"
-                      : active
-                        ? "bg-emerald-500 text-slate-950"
-                        : "bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                  onClick={() => handlePositionChange(pos)}
+                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? "bg-emerald-500 text-slate-950"
+                      : "bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white"
                   }`}
                 >
                   {pos}
@@ -571,17 +577,16 @@ export default function HomePage() {
               );
             })}
 
-            {rule.note && (
+            {position === "ALL" && rule.note && (
               <span className="inline-flex items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-[11px] text-amber-200 sm:ml-1">
                 <span>{rule.note}</span>
                 <button
                   type="button"
                   onClick={() => {
                     setSortBy("minutes");
-                    setPosition("ALL");
                     setVisibleCount(24);
                   }}
-                  className="shrink-0 font-bold text-amber-300 underline hover:text-white"
+                  className="shrink-0 cursor-pointer font-bold text-amber-300 underline hover:text-white"
                 >
                   Reset
                 </button>
