@@ -7,6 +7,7 @@ import PlayerAvatar from "@/components/PlayerAvatar";
 import { WatchlistButton } from "@/components/WatchlistButton";
 import MyFplTeamPanel from "@/components/MyFplTeamPanel";
 import FixtureSwingMatrix from "@/components/FixtureSwingMatrix";
+import FplMarketPanel from "@/components/FplMarketPanel";
 import { getClubAccent } from "@/components/clubTheme";
 import {
   buildFplPlanner,
@@ -17,7 +18,7 @@ import {
 } from "@/lib/fplEngine";
 import type { NextFixture, SeasonId } from "@/lib/seasonData";
 
-type MainView = "my_team" | "planner" | "fixtures";
+type MainView = "my_team" | "planner" | "fixtures" | "market";
 type DetailTab = "positions" | "captains" | "differentials";
 
 function fdrPillClass(fdr: number): string {
@@ -384,7 +385,9 @@ export default function FplPlannerPage() {
               ? `My FPL Team Analyzer · ${horizonLabel}`
               : mainView === "fixtures"
                 ? `Fixture Swing Matrix · GW ${nextGw}+`
-                : `${horizonLabel} Optimal XI & Matchup Picks`}
+                : mainView === "market"
+                  ? `FPL Market Pulse & Alerts · GW ${nextGw}`
+                  : `${horizonLabel} Optimal XI & Matchup Picks`}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-400">
             Built deterministically from underlying xGI/DefCon per 90, player
@@ -397,7 +400,7 @@ export default function FplPlannerPage() {
         </div>
 
         {/* Horizon & Mode Controls */}
-        {mainView !== "fixtures" && (
+        {mainView !== "fixtures" && mainView !== "market" && (
           <div className="flex flex-wrap items-center gap-2">
             {mainView === "planner" && (
               <div className="inline-flex rounded-xl border border-white/[0.08] bg-slate-900/80 p-1 text-xs">
@@ -509,6 +512,26 @@ export default function FplPlannerPage() {
             5 GW
           </span>
         </button>
+        <button
+          type="button"
+          onClick={() => setMainView("market")}
+          className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 transition sm:px-4 ${
+            mainView === "market"
+              ? "bg-emerald-500 text-slate-950 shadow"
+              : "text-slate-300 hover:text-white"
+          }`}
+        >
+          <span>Market &amp; Alerts</span>
+          <span
+            className={`rounded px-1.5 py-0.2 text-[9px] font-black uppercase ${
+              mainView === "market"
+                ? "bg-slate-950/20 text-slate-950"
+                : "bg-amber-500/20 text-amber-300"
+            }`}
+          >
+            Live
+          </span>
+        </button>
       </div>
 
       {mainView === "my_team" ? (
@@ -525,6 +548,8 @@ export default function FplPlannerPage() {
           roleMap={data.roleMetrics}
           nextGw={nextGw}
         />
+      ) : mainView === "market" ? (
+        <FplMarketPanel />
       ) : (
         <>
           {/* Summary KPI Bar */}
@@ -565,7 +590,7 @@ export default function FplPlannerPage() {
                 Rules Enforced
               </div>
               <div className="mt-1 text-sm font-bold text-sky-300">
-                Max 3/Club · Fit Only
+                Max 3/Club · Max 2 DEF
               </div>
             </div>
           </section>
@@ -736,18 +761,19 @@ export default function FplPlannerPage() {
             </h2>
             <p className="mt-1.5 leading-relaxed">
               Every available player (450+ mins) is scored from{" "}
-              <strong className="text-slate-200">45% Underlying Output</strong>{" "}
-              (xG/xA/xGI per 90 for attackers; Clean Sheets, DefCon/90, Saves
-              &amp; Goals Prevented for defenders/GKs),{" "}
-              <strong className="text-slate-200">35% Recent FPL Form</strong>,
-              and <strong className="text-slate-200">20% Official ep_next</strong>
-              , then adjusted by a{" "}
+              <strong className="text-slate-200">
+                45% Component-Based Underlying Output
+              </strong>{" "}
+              (minutes-scaled xG/xA, Clean Sheets, threshold DefCon/90, Saves,
+              and goals-conceded penalties),{" "}
+              <strong className="text-slate-200">25% Season PPG</strong>,{" "}
+              <strong className="text-slate-200">15% Damped Form</strong>, and{" "}
+              <strong className="text-slate-200">15% Official ep_next</strong>,
+              adjusted by a{" "}
               <strong className="text-emerald-300">
                 Dynamic Opponent Last-5 Form Multiplier
-              </strong>{" "}
-              (actual goals conceded/scored and points won by the opponent in
-              their last 5 league matches, plus Home/Away edge, FDR, and primary
-              set-piece duties).
+              </strong>
+              , rotation-risk detection, and primary set-piece duties.
             </p>
           </section>
         </>
