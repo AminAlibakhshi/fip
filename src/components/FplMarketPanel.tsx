@@ -20,7 +20,7 @@ function fmtPriceDelta(delta: number): string {
 }
 
 function posBadgeClass(pos: "GK" | "DEF" | "MID" | "FWD"): string {
-  if (pos === "GK") return "bg-amber-500/15 text-amber-400 border-amber-500/30";
+  if (pos === "GK") return "bg-amber-500/15 text-amber-300 border-amber-500/30";
   if (pos === "DEF") return "bg-sky-500/15 text-sky-400 border-sky-500/30";
   if (pos === "MID") return "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
   return "bg-rose-500/15 text-rose-400 border-rose-500/30";
@@ -36,13 +36,13 @@ function injuryBadge(status: string, chance: number | null) {
   if (chance === 75) {
     return {
       label: "75%",
-      cls: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+      cls: "bg-amber-500/15 text-amber-300 border-amber-500/30",
     };
   }
   if (chance === 50) {
     return {
       label: "50%",
-      cls: "bg-orange-500/15 text-orange-400 border-orange-500/30",
+      cls: "bg-orange-500/15 text-amber-300 border-orange-500/30",
     };
   }
   if (chance === 25) {
@@ -264,7 +264,7 @@ export default function FplMarketPanel() {
               <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
                 King of GW {pulse.gw}
               </div>
-              <div className="mt-1 truncate text-sm font-bold text-amber-400">
+              <div className="mt-1 truncate text-sm font-bold text-amber-300">
                 {pulse.topPlayer
                   ? `${pulse.topPlayer.name} (${pulse.topPlayer.points} pts)`
                   : "—"}
@@ -462,7 +462,7 @@ export default function FplMarketPanel() {
               </p>
             </div>
             {data.suspensionRule.active && (
-              <span className="rounded-full border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-400">
+              <span className="rounded-full border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
                 On {data.suspensionRule.warningCount} YC
               </span>
             )}
@@ -480,7 +480,7 @@ export default function FplMarketPanel() {
                   key={`susp-${p.id}`}
                   item={p}
                   rightPrimary={`${p.yellowCards} YC`}
-                  rightPrimaryClass="text-amber-400"
+                  rightPrimaryClass="text-amber-300"
                   rightSecondary={`${p.totalPoints} pts`}
                 />
               ))
